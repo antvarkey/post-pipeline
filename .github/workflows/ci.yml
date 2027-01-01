@@ -17,7 +17,7 @@ jobs:
     env:
       PQCMIG_NO_SKIPS: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: apt-get update && apt-get install -y --no-install-recommends openssl openssh-client openssh-server nginx-light
       - run: mkdir -p /run/sshd && openssl version && ssh -V && nginx -v
       - run: pip install -e ".[dev]"
@@ -28,8 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with: {python-version: "3.13"}
       - run: pip install -e .
       - run: python scripts/external_eval.py 1 --min-recall 0.92 --min-precision 0.94
@@ -44,7 +44,7 @@ jobs:
       image: python:3.13-trixie
       options: --cap-add=NET_ADMIN
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: apt-get update && apt-get install -y --no-install-recommends openssl openssh-client openssh-server iproute2
       - run: mkdir -p /run/sshd out && pip install -e ".[dev]"
       - run: python scripts/latency.py --out out/latency-loopback.json
@@ -53,6 +53,6 @@ jobs:
           ip link set lo mtu 1500
           tc qdisc add dev lo root netem delay 20ms limit 10000
           python scripts/latency.py --samples 40 --rtt-ms 40 --out out/latency-rtt40.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with: {name: latency, path: out/latency-*.json}
