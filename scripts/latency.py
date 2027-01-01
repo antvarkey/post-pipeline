@@ -162,6 +162,13 @@ def main():
         report["ssh_command"] = ssh(20)
     args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(json.dumps(report, indent=1))
+    if os.environ.get("GITHUB_ACTIONS"):   # a run annotation is readable without signing in, unlike the log
+        for part in ("tls_handshake", "ssh_command"):
+            rows = {k: v for k, v in report.get(part, {}).items() if isinstance(v, dict)}
+            if rows:
+                text = "; ".join(f"{k} {v['median_ms']} ms, p95 {v['p95_ms']}, added {v.get('added_median_ms', 0)} {v.get('added_median_ci95', '')}"
+                                 for k, v in rows.items())
+                print(f"::notice title={part}, {args.rtt_ms:g} ms added round trip::{text}")
 
 
 main()

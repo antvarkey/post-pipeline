@@ -21,7 +21,13 @@ jobs:
       - run: apt-get update && apt-get install -y --no-install-recommends openssl openssh-client openssh-server nginx-light
       - run: mkdir -p /run/sshd && openssl version && ssh -V && nginx -v
       - run: pip install -e ".[dev]"
-      - run: pytest -n 4 --cov=pqcmig --cov-report=term-missing --cov-fail-under=85
+      - name: Tests
+        shell: bash
+        run: |
+          set -o pipefail
+          echo "::notice title=versions::$(openssl version | cut -c1-14), $(ssh -V 2>&1 | cut -d, -f1), $(nginx -v 2>&1)"
+          pytest -n 4 --cov=pqcmig --cov-report=term-missing --cov-fail-under=85 | tee /tmp/out
+          echo "::notice title=tests::$(tail -1 /tmp/out), coverage $(grep ^TOTAL /tmp/out | awk '{print $NF}')"
 
   scanner:
     # Floors guard against regressions. The scanner was tuned on sets 1 and 2; only the recorded first runs estimate recall.
