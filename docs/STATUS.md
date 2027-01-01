@@ -57,12 +57,27 @@ Median TLS 1.3 handshake on loopback, 300 each, Windows, one client at a time:
 | Same, client sent an X25519 share first (one retry) | 2.50 ms | 0.52 ms (0.43-0.58) |
 | X25519MLKEM768, ML-DSA-65 chain | 3.11 ms | 1.13 ms (1.00-1.25) |
 
-Loopback hides round trips. CI also measures a 40 ms round trip; results pending.
+Loopback hides round trips. The same handshakes in CI (Linux, OpenSSL 3.5.10), 300 each on loopback and 40 each with 40 ms
+of added round trip and 1500-byte packets
+([run 53067322418](https://github.com/antvarkey/post-pipeline/actions/runs/53067322418)):
+
+| Handshake | Added, loopback | Added, 40 ms round trip |
+|---|---|---|
+| X25519MLKEM768, RSA certificate | 0.20 ms | 0.25 ms |
+| Same, client sent an X25519 share first (one retry) | 0.31 ms | **40.6 ms** |
+| X25519MLKEM768, ML-DSA-65 chain | 0.70 ms | **39.8 ms** |
+
+So the key exchange is nearly free, but a retry or the ML-DSA chain costs one more round trip. For the chain, the likely cause
+is its size (about 16 KB) exceeding TCP's usual initial window (about 14.6 KB); this was not confirmed with a packet capture.
+If so, a shorter chain or a larger initial window would avoid it.
+
 A whole `ssh host command` showed no measurable difference (69 ms against 70 ms, 20 each).
 
 ## Limits
 
-- Real nginx runs in CI only; results pending. MinIO, Kafka and NATS were not run.
+- The migration's own checks use `openssl s_server` started from nginx config. CI also runs the migrated configs on real nginx
+  1.26.3 and OpenSSH 10.0 `sshd`, and all pass. MinIO, Kafka and NATS were not run.
+- Without `sshd`, as on the Windows development machine, the SSH server is simulated with asyncssh.
 - Client certificates and broker certificates are inventoried but not migrated.
 - Approval is an audit record, not authentication.
 - Capability entries in `policy.yaml` come from web searches on 2026-12-31, mostly secondary sources. Recheck before citing.
