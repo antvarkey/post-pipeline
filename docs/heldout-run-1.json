@@ -1,0 +1,200 @@
+{
+  "date": "2026-12-31",
+  "scanner_sha256": "b6f0a5fafec89c174ad4a1999347fa9ff38de51182582113a8878891b53e7da2",
+  "note": "First and only run before any held-out tuning. The scanner and held-out set share an author, so this is not an independent evaluation.",
+  "totals": {
+    "text": {
+      "recall": {
+        "value": 0.644,
+        "hits": 29,
+        "total": 45,
+        "ci95": [
+          0.498,
+          0.768
+        ]
+      },
+      "precision": {
+        "value": 1.0,
+        "hits": 29,
+        "total": 29,
+        "ci95": [
+          0.883,
+          1
+        ]
+      }
+    }
+  },
+  "pipelines": {
+    "H1-envoy-edge": {
+      "recall": {
+        "value": 1.0,
+        "hits": 14,
+        "total": 14,
+        "ci95": [
+          0.785,
+          1
+        ]
+      },
+      "precision": {
+        "value": 1.0,
+        "hits": 14,
+        "total": 14,
+        "ci95": [
+          0.785,
+          1
+        ]
+      },
+      "missed": [],
+      "false_positives": []
+    },
+    "H2-dotnet-kotlin": {
+      "recall": {
+        "value": 0.545,
+        "hits": 6,
+        "total": 11,
+        "ci95": [
+          0.28,
+          0.787
+        ]
+      },
+      "precision": {
+        "value": 1.0,
+        "hits": 6,
+        "total": 6,
+        "ci95": [
+          0.61,
+          1.0
+        ]
+      },
+      "missed": [
+        [
+          "TokenService.cs",
+          4,
+          "RSA"
+        ],
+        [
+          "TokenService.cs",
+          5,
+          "ECDSA"
+        ],
+        [
+          "TokenService.cs",
+          6,
+          "ECDH"
+        ],
+        [
+          "TokenService.cs",
+          7,
+          "SHA1"
+        ],
+        [
+          "TokenService.cs",
+          8,
+          "RSA"
+        ]
+      ],
+      "false_positives": []
+    },
+    "H3-rust-c": {
+      "recall": {
+        "value": 0.0,
+        "hits": 0,
+        "total": 8,
+        "ci95": [
+          0,
+          0.324
+        ]
+      },
+      "precision": {
+        "value": null,
+        "hits": 0,
+        "total": 0,
+        "ci95": [
+          0.0,
+          1.0
+        ]
+      },
+      "missed": [
+        [
+          "main.rs",
+          7,
+          "RSA"
+        ],
+        [
+          "main.rs",
+          8,
+          "ECDSA"
+        ],
+        [
+          "main.rs",
+          9,
+          "ECDH"
+        ],
+        [
+          "tls.c",
+          4,
+          "ECDH"
+        ],
+        [
+          "tls.c",
+          5,
+          "ECDH"
+        ],
+        [
+          "tls.c",
+          6,
+          "TLS-LEGACY"
+        ],
+        [
+          "tls.c",
+          7,
+          "RSA"
+        ],
+        [
+          "tls.c",
+          8,
+          "SHA1"
+        ]
+      ],
+      "false_positives": []
+    },
+    "H4-infra": {
+      "recall": {
+        "value": 0.75,
+        "hits": 9,
+        "total": 12,
+        "ci95": [
+          0.468,
+          0.911
+        ]
+      },
+      "precision": {
+        "value": 1.0,
+        "hits": 9,
+        "total": 9,
+        "ci95": [
+          0.701,
+          1
+        ]
+      },
+      "missed": [
+        [
+          "ansible.yaml",
+          4,
+          "EDDSA"
+        ],
+        [
+          "main.tf",
+          12,
+          "TLS-LEGACY"
+        ],
+        [
+          "sshd_config.d/10-legacy.conf",
+          3,
+          "SHA1"
+        ]
+      ],
+      "false_positives": []
+    }
+  }
+}

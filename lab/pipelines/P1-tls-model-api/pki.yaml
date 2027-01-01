@@ -1,0 +1,5 @@
+certificates:
+  - {name: root, alg: RSA-3072, ca: true}
+  - {name: intermediate, alg: RSA-2048, ca: true, issuer: root}
+  - {name: server, alg: RSA-2048, issuer: intermediate}
+  - {name: client-batch, alg: EC-P256, issuer: intermediate}

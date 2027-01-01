@@ -1,0 +1,64 @@
+{
+ "environment": {
+  "openssl": "OpenSSL 3.5.7",
+  "platform": "win32",
+  "machine": "AMD64"
+ },
+ "scope": "Loopback, openssl s_server, one client at a time. Not a throughput or production figure.",
+ "added_rtt_ms": 0,
+ "tls_handshake": {
+  "classical": {
+   "n": 300,
+   "median_ms": 1.984,
+   "p95_ms": 2.993
+  },
+  "hybrid_kex": {
+   "n": 300,
+   "median_ms": 2.222,
+   "p95_ms": 3.088,
+   "added_median_ms": 0.238,
+   "added_median_ci95": [
+    0.165,
+    0.297
+   ]
+  },
+  "hybrid_kex_after_retry": {
+   "n": 300,
+   "median_ms": 2.503,
+   "p95_ms": 3.479,
+   "added_median_ms": 0.519,
+   "added_median_ci95": [
+    0.433,
+    0.581
+   ]
+  },
+  "hybrid_kex_mldsa_cert": {
+   "n": 300,
+   "median_ms": 3.112,
+   "p95_ms": 6.044,
+   "added_median_ms": 1.128,
+   "added_median_ci95": [
+    0.997,
+    1.252
+   ]
+  }
+ },
+ "ssh_command": {
+  "server": "simulated",
+  "classical": {
+   "n": 20,
+   "median_ms": 69.25,
+   "p95_ms": 81.8
+  },
+  "hybrid_kex": {
+   "n": 20,
+   "median_ms": 70.25,
+   "p95_ms": 81.5,
+   "added_median_ms": 1.0,
+   "added_median_ci95": [
+    -2.15,
+    6.0
+   ]
+  }
+ }
+}

@@ -1,0 +1,9 @@
+type: P2
+description: Object-store data lake (MinIO behind nginx) with KMS envelope encryption
+owner: data-platform
+exposure: partner
+sensitivity: restricted
+secrecy_years: 25
+validity_years: 2
+endpoints:
+  - {name: s3, config: nginx-minio.conf}

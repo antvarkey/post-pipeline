@@ -1,0 +1,6 @@
+- name: Create key
+  command: openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out k.pem
+- name: Create ssh key
+  openssh_keypair: {path: /k, type: ed25519}
+- name: Post news
+  debug: {msg: "RSA rotation done"}

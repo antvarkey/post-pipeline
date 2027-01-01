@@ -1,0 +1,8 @@
+{
+  "Keys": [
+    {"Alias": "lake-kek", "KeySpec": "RSA_4096", "KeyUsage": "ENCRYPT_DECRYPT"},
+    {"Alias": "lake-dek", "KeySpec": "SYMMETRIC_DEFAULT"},
+    {"Alias": "manifest", "KeySpec": "ECC_NIST_P256", "KeyUsage": "SIGN_VERIFY"}
+  ],
+  "Wrapping": {"Mode": "RSAES_OAEP_SHA_256"}
+}

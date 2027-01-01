@@ -1,0 +1,8 @@
+- [signing.yaml, "ECDSA-P256", ECDSA]
+- [release.sh, "openssl ecparam", ECDSA]
+- [release.sh, "-newkey rsa", RSA]
+- [release.sh, "cosign sign", ECDSA]
+- [release.sh, "dgst -sha1", SHA1]
+- [release.sh, "sha1sum", SHA1]
+- [ci.yaml, "SIGNING_ALG", RSA]
+- [ci.yaml, "ssh-keygen", ECDSA]

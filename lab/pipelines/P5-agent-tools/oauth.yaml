@@ -1,0 +1,8 @@
+issuer: https://auth.example.test
+token:
+  signing_alg: ES256
+  accepted: any
+clients:
+  - id: agent
+    id_token_signed_response_alg: RS256
+    note: "Partner asked about RSA keys"

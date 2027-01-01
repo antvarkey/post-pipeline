@@ -1,0 +1,3 @@
+certificates:
+  - {name: root, alg: RSA-3072, ca: true}
+  - {name: signer, alg: EC-P256, issuer: root}

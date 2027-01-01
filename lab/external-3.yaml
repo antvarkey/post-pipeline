@@ -1,0 +1,107 @@
+# External evaluation set: open-source files the scanner's author did not write.
+# Files are fetched at a pinned commit and never committed here. Labels are line numbers by family.
+#
+# Labelled by hand before the scanner was run on them, from a broad keyword search. A line counts if it
+# creates, loads, selects, signs, verifies or agrees with a vulnerable or broken algorithm that can be named
+# from the line and its file. Not counted: imports, types, error text, comparisons, constant definitions.
+# An empty label set is a file expected to be silent.
+- repo: minio/minio
+  commit: 7aac2a2c5b7c882e68c1ce017d8256be2feea27f
+  path: internal/crypto/crypto.go
+  sha256: 520fd718997f0ad7554c1897b6f4dbe60441103c468757c3dddab753479812a2
+  labels: {ECDH: [37, 38, 39, 40, 41, 42, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 77], RSA: [67, 68, 69, 70]}
+- repo: traefik/traefik
+  commit: b66bd2d9997f3e101644213552880acd6442bf78
+  path: pkg/tls/generate/generate.go
+  sha256: 82fd9a33260b173d969d8bf11eef4bcaa3c06bfea1b71835b426166d24a72b01
+  labels: {RSA: [46, 50]}
+- repo: go-gitea/gitea
+  commit: 964f977258946ef6a63dab1c2deed94edd236330
+  path: modules/generate/generate.go
+  sha256: 6e02e3cac3169a510e34545058f32219d6bc7e1ec3d0c91fa2ac7c745b9faa36
+  labels: {RSA: [112], EDDSA: [114], ECDSA: [127, 136, 138, 140]}
+- repo: go-gitea/gitea
+  commit: 964f977258946ef6a63dab1c2deed94edd236330
+  path: modules/ssh/init.go
+  sha256: a9f62d337f0e57d8c6ff59058c221fc8af1c496484466a8a5ce8a0eaf039dd6f
+  labels: {}
+- repo: hashicorp/consul
+  commit: f0d9b47d7afd4352f4a891ced1c6625fabac3f18
+  path: tlsutil/generate.go
+  sha256: 01dfc145abb4736dd36fc5cdc9b1bfbdbb14d4700dc937cce640ee5ae7e9ad74
+  labels: {}
+- repo: prometheus/exporter-toolkit
+  commit: 8381369fd070ff9ea5a628f56f9fb0fb4d952b22
+  path: web/tls_config.go
+  sha256: ddaaebfd10d556c241739468462a7003283ee260621a2a3ea54f27f84a78f92d
+  labels: {ECDH: [585, 586, 587, 588], TLS-LEGACY: [618, 619]}
+- repo: spring-projects/spring-boot
+  commit: f92bec5ab820fa1a8792bcae369f93748d67206e
+  path: core/spring-boot/src/main/java/org/springframework/boot/ssl/pem/PemPrivateKeyParser.java
+  sha256: b331ff10a99c21e6b3a45efd96f4d7b0c546d439ba4cd4cfdaffd3663280d0b3
+  labels: {RSA: [80, 81, 95, 97, 98, 100, 108], DSA: [82, 98, 100], EDDSA: [85, 86, 98, 100], ECDSA: [87, 96, 98, 100, 125], ECDH: [83, 84, 98, 100]}
+- repo: apache/zookeeper
+  commit: 2af572864349715886bac92d494926ca53c71335
+  path: zookeeper-server/src/main/java/org/apache/zookeeper/common/X509Util.java
+  sha256: 1de196d32c59f6ae91ee24dba1d1359c18407afd5d9df96c5c2acf374192b229
+  labels: {}
+- repo: jenkinsci/jenkins
+  commit: 5a05fe04a5940f9ebcd4ec49013ad004c5b699e4
+  path: core/src/main/java/jenkins/security/RSAConfidentialKey.java
+  sha256: eec2c726302dcb6fb234e02d5b605e073e5d17b2635089387c1cbbf236c4d0aa
+  labels: {RSA: [81, 88, 93]}
+- repo: keycloak/keycloak
+  commit: f78307e71a286a25f696549fb0aa08d2bcab53e7
+  path: common/src/main/java/org/keycloak/common/util/KeyUtils.java
+  sha256: 2b89ded142678e7de19e086bd9c3dc4b28775dc3f3874623a0ea35a5c8e2f416
+  labels: {RSA: [53, 69, 70], EDDSA: [79], ECDSA: [88]}
+- repo: strapi/strapi
+  commit: 34eb4370b8ca2eabd707bc86f076c7dd3397a937
+  path: packages/core/core/src/utils/open-browser.ts
+  sha256: ed826d815d3909eea2335d06d80961499dad12beea6c9e501f5f13229ab139e4
+  labels: {}
+- repo: n8n-io/n8n
+  commit: d6c603ddc25d3bcb34419432f4e49626a1413dec
+  path: packages/nodes-base/nodes/Jwt/Jwt.node.ts
+  sha256: c132eefe95504b431aefaad093d8966d59181ed549f7ae3acac102818b922831
+  labels: {ECDSA: [302, 306, 310], RSA: [326, 330, 334, 338, 342, 346]}
+- repo: fastlane/fastlane
+  commit: d2f427a6d39631e1badd636ca46ac9feba9f032c
+  path: spaceship/lib/spaceship/connect_api/token.rb
+  sha256: 4a5d4776fd3f754832d63751026e387a115edfd11a8f2ab1646b43529b566b39
+  labels: {ECDSA: [81, 125]}
+- repo: chef/chef
+  commit: a5409d714535edfeba25e53c667c355f3d447f03
+  path: lib/chef/http/auth_credentials.rb
+  sha256: 68a28d08bb9a05b23b9dc5e633a6df68cbf3f83ae915432a2a2eec33d683f095
+  labels: {}
+- repo: discourse/discourse
+  commit: 420cc43d018dec6deca0fe6191472b0e9eaf3eb9
+  path: lib/discourse_hub.rb
+  sha256: 18ba7c9037ea539a842b67f94c22d0d985ab84b20b36b1c704aad3036b006d75
+  labels: {}
+- repo: nextcloud/server
+  commit: 75089ca7d2b9b047a74c9fb628a654a37d9acfbf
+  path: lib/private/Security/IdentityProof/Manager.php
+  sha256: 8ab6cfadd95d8c210b9742e3c1eebef7831b52fb350cfe25a44933ddb6f8e492
+  labels: {RSA: [51], ECDSA: [191, 192]}
+- repo: nextcloud/server
+  commit: 75089ca7d2b9b047a74c9fb628a654a37d9acfbf
+  path: lib/private/Security/Certificate.php
+  sha256: 6b9fe33912caf93a438000525d5247ff11f7df7f7d1f688aa34af2c018e544c4
+  labels: {}
+- repo: Alamofire/Alamofire
+  commit: e2b7fd322870326a017e5612c99d66862e4256d2
+  path: Source/Features/ServerTrustEvaluation.swift
+  sha256: 3d3cfde78876f84c2ac530b02ae2d6e4becdf63871600a5ad28e0f9af40dda98
+  labels: {}
+- repo: haproxy/haproxy
+  commit: 8fb982b15cf1af93a90752c72a65cf6150475b23
+  path: src/ssl_gencert.c
+  sha256: 2a1eadc1bece955d8415cad80779e537cec357d7347e333473476b3b83b58e6d
+  labels: {SHA1: [223], DH: [282, 284], ECDH: [292, 305, 307], ECDSA: [560], RSA: [565]}
+- repo: ClickHouse/ClickHouse
+  commit: 2b742de2bd29a8c0f9b43cc0049cd01fc378da74
+  path: src/Common/OpenSSLHelpers.cpp
+  sha256: ea7c84cde6ed4e323ca9a4cc5c979e29fa6ac7157e49723f0d21acc63700ecc8
+  labels: {SHA1: [103, 110], RSA: [122, 165], ECDSA: [170]}

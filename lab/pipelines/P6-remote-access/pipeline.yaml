@@ -1,0 +1,7 @@
+type: P6
+description: SSH access to training hosts
+owner: infra
+exposure: partner
+sensitivity: confidential
+secrecy_years: 8
+validity_years: 3

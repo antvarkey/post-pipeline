@@ -1,0 +1,9 @@
+type: P1
+description: TLS-served model API (nginx in front of a FastAPI app)
+owner: ml-platform
+exposure: internet
+sensitivity: confidential
+secrecy_years: 10
+validity_years: 1
+endpoints:
+  - {name: api, config: nginx.conf}

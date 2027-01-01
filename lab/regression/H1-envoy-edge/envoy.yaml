@@ -1,0 +1,15 @@
+static_resources:
+  listeners:
+    - name: edge
+      transport_socket:
+        typed_config:
+          common_tls_context:
+            tls_params:
+              tls_minimum_protocol_version: TLSv1_0
+              ecdh_curves:
+                - X25519
+                - P-256
+              cipher_suites:
+                - ECDHE-RSA-AES128-GCM-SHA256
+                - AES128-SHA
+              signature_algorithms: [rsa_pss_rsae_sha256, ecdsa_secp256r1_sha256]

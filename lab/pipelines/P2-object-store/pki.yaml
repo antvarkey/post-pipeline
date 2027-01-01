@@ -1,0 +1,4 @@
+certificates:
+  - {name: root, alg: EC-P384, ca: true}
+  - {name: server, alg: EC-P256, issuer: root}
+  - {name: kms-client, alg: RSA-2048, issuer: root}

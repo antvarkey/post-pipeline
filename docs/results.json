@@ -1,0 +1,250 @@
+{
+  "environment": {
+    "openssl": "OpenSSL 3.5.7",
+    "platform": "win32"
+  },
+  "scope": "Lab only. TLS endpoints are openssl s_server started from nginx config, not nginx.",
+  "profile": "default",
+  "mode": "hybrid",
+  "discovery_dev": {
+    "text": {
+      "recall": {
+        "value": 1.0,
+        "hits": 78,
+        "total": 78,
+        "ci95": [
+          0.953,
+          1
+        ]
+      },
+      "precision": {
+        "value": 1.0,
+        "hits": 78,
+        "total": 78,
+        "ci95": [
+          0.953,
+          1
+        ]
+      }
+    },
+    "pem": {
+      "recall": {
+        "value": 1.0,
+        "hits": 28,
+        "total": 28,
+        "ci95": [
+          0.879,
+          1
+        ]
+      },
+      "precision": {
+        "value": 1.0,
+        "hits": 28,
+        "total": 28,
+        "ci95": [
+          0.879,
+          1
+        ]
+      }
+    }
+  },
+  "migrated_without_manual_work": {
+    "value": 0.264,
+    "hits": 28,
+    "total": 106,
+    "ci95": [
+      0.19,
+      0.355
+    ]
+  },
+  "rollback": {
+    "injected_faults": 12,
+    "restored": 12,
+    "median_seconds": 1.3450000000000002,
+    "max_seconds": 1.5
+  },
+  "pipelines": {
+    "P1-tls-model-api": {
+      "status": "migrated",
+      "dispositions": {
+        "manual": 14,
+        "auto": 9,
+        "residual": 1
+      },
+      "migrated": {
+        "value": 0.375,
+        "hits": 9,
+        "total": 24,
+        "ci95": [
+          0.212,
+          0.573
+        ]
+      },
+      "posture": {
+        "dimension": "cryptographic_posture",
+        "pq_available": 33.0,
+        "pq_only": 10.2,
+        "vulnerable_assets": 24,
+        "migrated_assets": 9
+      },
+      "handshake_bytes": {
+        "classical": {
+          "read": 2389,
+          "written": 331
+        },
+        "hybrid_kex": {
+          "read": 3463,
+          "written": 1507
+        },
+        "hybrid_kex_mldsa_cert": {
+          "read": 15855,
+          "written": 1449
+        }
+      }
+    },
+    "P2-object-store": {
+      "status": "migrated",
+      "dispositions": {
+        "manual": 13,
+        "auto": 5,
+        "residual": 1
+      },
+      "migrated": {
+        "value": 0.263,
+        "hits": 5,
+        "total": 19,
+        "ci95": [
+          0.118,
+          0.488
+        ]
+      },
+      "posture": {
+        "dimension": "cryptographic_posture",
+        "pq_available": 23.2,
+        "pq_only": 0.0,
+        "vulnerable_assets": 19,
+        "migrated_assets": 5
+      },
+      "handshake_bytes": {
+        "classical": {
+          "read": 867,
+          "written": 331
+        },
+        "hybrid_kex": {
+          "read": 1942,
+          "written": 1507
+        },
+        "hybrid_kex_mldsa_cert": {
+          "read": 10276,
+          "written": 1449
+        }
+      }
+    },
+    "P3-message-stream": {
+      "status": "nothing_to_do",
+      "dispositions": {
+        "manual": 20
+      },
+      "migrated": {
+        "value": 0.0,
+        "hits": 0,
+        "total": 20,
+        "ci95": [
+          0,
+          0.161
+        ]
+      },
+      "posture": {
+        "dimension": "cryptographic_posture",
+        "pq_available": 0.0,
+        "pq_only": 0.0,
+        "vulnerable_assets": 20,
+        "migrated_assets": 0
+      }
+    },
+    "P4-artifact-signing": {
+      "status": "migrated",
+      "dispositions": {
+        "auto": 5,
+        "manual": 7
+      },
+      "migrated": {
+        "value": 0.417,
+        "hits": 5,
+        "total": 12,
+        "ci95": [
+          0.193,
+          0.68
+        ]
+      },
+      "posture": {
+        "dimension": "cryptographic_posture",
+        "pq_available": 46.1,
+        "pq_only": 0.0,
+        "vulnerable_assets": 12,
+        "migrated_assets": 5
+      }
+    },
+    "P5-agent-tools": {
+      "status": "migrated",
+      "dispositions": {
+        "auto": 6,
+        "manual": 10
+      },
+      "migrated": {
+        "value": 0.375,
+        "hits": 6,
+        "total": 16,
+        "ci95": [
+          0.185,
+          0.614
+        ]
+      },
+      "posture": {
+        "dimension": "cryptographic_posture",
+        "pq_available": 36.0,
+        "pq_only": 5.7,
+        "vulnerable_assets": 16,
+        "migrated_assets": 6
+      },
+      "handshake_bytes": {
+        "classical": {
+          "read": 837,
+          "written": 331
+        },
+        "hybrid_kex": {
+          "read": 1911,
+          "written": 1507
+        },
+        "hybrid_kex_mldsa_cert": {
+          "read": 10276,
+          "written": 1449
+        }
+      }
+    },
+    "P6-remote-access": {
+      "status": "migrated",
+      "dispositions": {
+        "manual": 5,
+        "auto": 3,
+        "blocked": 7
+      },
+      "migrated": {
+        "value": 0.2,
+        "hits": 3,
+        "total": 15,
+        "ci95": [
+          0.07,
+          0.452
+        ]
+      },
+      "posture": {
+        "dimension": "cryptographic_posture",
+        "pq_available": 29.6,
+        "pq_only": 0.0,
+        "vulnerable_assets": 15,
+        "migrated_assets": 3
+      }
+    }
+  }
+}

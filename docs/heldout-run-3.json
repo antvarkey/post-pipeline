@@ -1,0 +1,1081 @@
+{
+ "scanner_sha256": "1536f6e9356b85b6be4b94db75e316cb57ae0bc4c217d81ab6df82b14ad6cf3b",
+ "recall": {
+  "value": 0.252,
+  "hits": 39,
+  "total": 155,
+  "ci95": [
+   0.19,
+   0.325
+  ]
+ },
+ "precision": {
+  "value": 0.672,
+  "hits": 39,
+  "total": 58,
+  "ci95": [
+   0.544,
+   0.779
+  ]
+ },
+ "mean_recall_per_file": 0.416,
+ "languages": {
+  ".c": {
+   "recall": {
+    "value": 1.0,
+    "hits": 1,
+    "total": 1,
+    "ci95": [
+     0.207,
+     1
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 1,
+    "total": 1,
+    "ci95": [
+     0.207,
+     1
+    ]
+   }
+  },
+  ".cc": {
+   "recall": {
+    "value": 1.0,
+    "hits": 2,
+    "total": 2,
+    "ci95": [
+     0.342,
+     1
+    ]
+   },
+   "precision": {
+    "value": 0.2,
+    "hits": 2,
+    "total": 10,
+    "ci95": [
+     0.057,
+     0.51
+    ]
+   }
+  },
+  ".cs": {
+   "recall": {
+    "value": 0.667,
+    "hits": 4,
+    "total": 6,
+    "ci95": [
+     0.3,
+     0.903
+    ]
+   },
+   "precision": {
+    "value": 0.571,
+    "hits": 4,
+    "total": 7,
+    "ci95": [
+     0.25,
+     0.842
+    ]
+   }
+  },
+  ".go": {
+   "recall": {
+    "value": 0.348,
+    "hits": 8,
+    "total": 23,
+    "ci95": [
+     0.188,
+     0.551
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 8,
+    "total": 8,
+    "ci95": [
+     0.676,
+     1
+    ]
+   }
+  },
+  ".java": {
+   "recall": {
+    "value": 0.0,
+    "hits": 0,
+    "total": 11,
+    "ci95": [
+     0.0,
+     0.259
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".js": {
+   "recall": {
+    "value": 0.057,
+    "hits": 2,
+    "total": 35,
+    "ci95": [
+     0.016,
+     0.186
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 2,
+    "total": 2,
+    "ci95": [
+     0.342,
+     1
+    ]
+   }
+  },
+  ".kt": {
+   "recall": {
+    "value": 0.5,
+    "hits": 2,
+    "total": 4,
+    "ci95": [
+     0.15,
+     0.85
+    ]
+   },
+   "precision": {
+    "value": 0.667,
+    "hits": 2,
+    "total": 3,
+    "ci95": [
+     0.208,
+     0.939
+    ]
+   }
+  },
+  ".php": {
+   "recall": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   },
+   "precision": {
+    "value": 0.429,
+    "hits": 3,
+    "total": 7,
+    "ci95": [
+     0.158,
+     0.75
+    ]
+   }
+  },
+  ".py": {
+   "recall": {
+    "value": 0.375,
+    "hits": 3,
+    "total": 8,
+    "ci95": [
+     0.137,
+     0.694
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   }
+  },
+  ".rb": {
+   "recall": {
+    "value": 0.571,
+    "hits": 4,
+    "total": 7,
+    "ci95": [
+     0.25,
+     0.842
+    ]
+   },
+   "precision": {
+    "value": 0.8,
+    "hits": 4,
+    "total": 5,
+    "ci95": [
+     0.376,
+     0.964
+    ]
+   }
+  },
+  ".rs": {
+   "recall": {
+    "value": 0.0,
+    "hits": 0,
+    "total": 9,
+    "ci95": [
+     0,
+     0.299
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".scala": {
+   "recall": {
+    "value": 0.0,
+    "hits": 0,
+    "total": 1,
+    "ci95": [
+     0,
+     0.793
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".swift": {
+   "recall": {
+    "value": 0.222,
+    "hits": 10,
+    "total": 45,
+    "ci95": [
+     0.125,
+     0.363
+    ]
+   },
+   "precision": {
+    "value": 0.833,
+    "hits": 10,
+    "total": 12,
+    "ci95": [
+     0.552,
+     0.953
+    ]
+   }
+  }
+ },
+ "files": {
+  "curl/curl/docs/examples/simplessl.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "warmcat/libwebsockets/lib/tls/openssl/openssl-session.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "tmux/tmux/client.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "nghttp2/nghttp2/src/tls.cc": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 10,
+   "missed": [],
+   "false_positives": [
+    [
+     56,
+     "TLS-LEGACY"
+    ],
+    [
+     57,
+     "TLS-LEGACY"
+    ],
+    [
+     58,
+     "TLS-LEGACY"
+    ],
+    [
+     65,
+     "TLS-LEGACY"
+    ],
+    [
+     66,
+     "TLS-LEGACY"
+    ],
+    [
+     67,
+     "TLS-LEGACY"
+    ],
+    [
+     68,
+     "TLS-LEGACY"
+    ],
+    [
+     254,
+     "SHA1"
+    ]
+   ]
+  },
+  "cesanta/mongoose/src/tls_openssl.c": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "yhirose/cpp-httplib/example/ssecli.cc": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "NuGet/NuGet.Client/src/NuGet.Core/NuGet.Packaging/Signing/Utility/CertificateUtility.cs": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 2,
+   "missed": [],
+   "false_positives": [
+    [
+     198,
+     "RSA"
+    ]
+   ]
+  },
+  "sshnet/SSH.NET/src/Renci.SshNet/Security/Cryptography/RsaDigitalSignature.cs": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "sshnet/SSH.NET/src/Renci.SshNet/Security/KeyExchangeECDH.cs": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [
+    [
+     52,
+     "ECDH"
+    ],
+    [
+     92,
+     "ECDH"
+    ]
+   ],
+   "false_positives": [
+    [
+     37,
+     "ECDH"
+    ],
+    [
+     72,
+     "ECDH"
+    ]
+   ]
+  },
+  "instant-labs/instant-acme/src/lib.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "cloudflare/quiche/quiche/src/crypto/mod.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "RustCrypto/RSA/src/pkcs1v15/signing_key.rs": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     64,
+     "RSA"
+    ],
+    [
+     96,
+     "RSA"
+    ],
+    [
+     164,
+     "RSA"
+    ],
+    [
+     200,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "Eugeny/russh/russh/src/kex/curve25519.rs": {
+   "hits": 0,
+   "labelled": 5,
+   "reported": 0,
+   "missed": [
+    [
+     76,
+     "ECDH"
+    ],
+    [
+     83,
+     "ECDH"
+    ],
+    [
+     100,
+     "ECDH"
+    ],
+    [
+     120,
+     "ECDH"
+    ],
+    [
+     233,
+     "ECDH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "unixcharles/acme-client/lib/acme/client/jwk/ecdsa.rb": {
+   "hits": 3,
+   "labelled": 4,
+   "reported": 3,
+   "missed": [
+    [
+     65,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "unixcharles/acme-client/lib/acme/client/jwk/rsa.rb": {
+   "hits": 1,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [
+    [
+     35,
+     "RSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     24,
+     "RSA"
+    ]
+   ]
+  },
+  "heartcombo/devise/lib/devise.rb": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "mastodon/mastodon/app/lib/request.rb": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     122,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "lcobucci/jwt/src/Signer/OpenSSL.php": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 4,
+   "missed": [],
+   "false_positives": [
+    [
+     31,
+     "RSA"
+    ],
+    [
+     32,
+     "DSA"
+    ],
+    [
+     33,
+     "DH"
+    ],
+    [
+     34,
+     "ECDSA"
+    ]
+   ]
+  },
+  "lcobucci/jwt/src/Signer/Eddsa.php": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "WordPress/wordpress-develop/src/wp-includes/class-wp-application-passwords.php": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "apple/swift-certificates/Sources/X509/Digests.swift": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "apple/swift-certificates/Sources/X509/CertificatePrivateKey.swift": {
+   "hits": 8,
+   "labelled": 31,
+   "reported": 10,
+   "missed": [
+    [
+     130,
+     "ECDSA"
+    ],
+    [
+     132,
+     "ECDSA"
+    ],
+    [
+     134,
+     "ECDSA"
+    ],
+    [
+     139,
+     "ECDSA"
+    ],
+    [
+     203,
+     "ECDSA"
+    ],
+    [
+     205,
+     "ECDSA"
+    ],
+    [
+     207,
+     "ECDSA"
+    ],
+    [
+     209,
+     "RSA"
+    ],
+    [
+     212,
+     "ECDSA"
+    ],
+    [
+     216,
+     "RSA"
+    ],
+    [
+     220,
+     "ECDSA"
+    ],
+    [
+     222,
+     "ECDSA"
+    ],
+    [
+     224,
+     "ECDSA"
+    ],
+    [
+     229,
+     "EDDSA"
+    ],
+    [
+     472,
+     "ECDSA"
+    ],
+    [
+     475,
+     "RSA"
+    ],
+    [
+     475,
+     "SHA1"
+    ],
+    [
+     479,
+     "ECDSA"
+    ],
+    [
+     484,
+     "RSA"
+    ],
+    [
+     485,
+     "RSA"
+    ],
+    [
+     485,
+     "SHA1"
+    ],
+    [
+     488,
+     "ECDSA"
+    ],
+    [
+     492,
+     "EDDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     67,
+     "RSA"
+    ],
+    [
+     283,
+     "RSA"
+    ]
+   ]
+  },
+  "orlandos-nl/Citadel/Sources/Citadel/Algorithms/RSA.swift": {
+   "hits": 1,
+   "labelled": 13,
+   "reported": 1,
+   "missed": [
+    [
+     16,
+     "DH"
+    ],
+    [
+     58,
+     "RSA"
+    ],
+    [
+     67,
+     "RSA"
+    ],
+    [
+     78,
+     "SHA1"
+    ],
+    [
+     81,
+     "RSA"
+    ],
+    [
+     82,
+     "SHA1"
+    ],
+    [
+     197,
+     "DH"
+    ],
+    [
+     213,
+     "RSA"
+    ],
+    [
+     224,
+     "RSA"
+    ],
+    [
+     237,
+     "RSA"
+    ],
+    [
+     238,
+     "SHA1"
+    ],
+    [
+     280,
+     "DH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "softwaremill/sttp/core/src/main/scala/sttp/client4/internal/DigestAuthenticator.scala": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     63,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "golang/oauth2/jws/jws.go": {
+   "hits": 1,
+   "labelled": 2,
+   "reported": 1,
+   "missed": [
+    [
+     179,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "caddyserver/certmagic/crypto.go": {
+   "hits": 7,
+   "labelled": 21,
+   "reported": 7,
+   "missed": [
+    [
+     72,
+     "RSA"
+    ],
+    [
+     337,
+     "ECDH"
+    ],
+    [
+     338,
+     "ECDH"
+    ],
+    [
+     339,
+     "ECDH"
+    ],
+    [
+     340,
+     "ECDH"
+    ],
+    [
+     341,
+     "ECDH"
+    ],
+    [
+     342,
+     "ECDH"
+    ],
+    [
+     345,
+     "ECDH"
+    ],
+    [
+     346,
+     "ECDH"
+    ],
+    [
+     347,
+     "ECDH"
+    ],
+    [
+     348,
+     "ECDH"
+    ],
+    [
+     349,
+     "ECDH"
+    ],
+    [
+     350,
+     "ECDH"
+    ],
+    [
+     390,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "auth0/java-jwt/lib/src/main/java/com/auth0/jwt/algorithms/RSAAlgorithm.java": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     62,
+     "RSA"
+    ],
+    [
+     80,
+     "RSA"
+    ],
+    [
+     93,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "apache/mina-sshd/sshd-common/src/main/java/org/apache/sshd/common/config/keys/impl/RSAPublicKeyDecoder.java": {
+   "hits": 0,
+   "labelled": 8,
+   "reported": 0,
+   "missed": [
+    [
+     56,
+     "RSA"
+    ],
+    [
+     58,
+     "RSA"
+    ],
+    [
+     59,
+     "RSA"
+    ],
+    [
+     75,
+     "RSA"
+    ],
+    [
+     93,
+     "RSA"
+    ],
+    [
+     109,
+     "RSA"
+    ],
+    [
+     122,
+     "RSA"
+    ],
+    [
+     127,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "square/okhttp/okhttp-tls/src/main/kotlin/okhttp3/tls/HeldCertificate.kt": {
+   "hits": 2,
+   "labelled": 4,
+   "reported": 3,
+   "missed": [
+    [
+     486,
+     "RSA"
+    ],
+    [
+     493,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     586,
+     "RSA"
+    ]
+   ]
+  },
+  "certbot/certbot/certbot/src/certbot/crypto_util.py": {
+   "hits": 3,
+   "labelled": 8,
+   "reported": 3,
+   "missed": [
+    [
+     46,
+     "RSA"
+    ],
+    [
+     72,
+     "ECDSA"
+    ],
+    [
+     233,
+     "RSA"
+    ],
+    [
+     356,
+     "RSA"
+    ],
+    [
+     360,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "auth0/node-jws/lib/sign-stream.js": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "brianloveswords/node-jwa/index.js": {
+   "hits": 2,
+   "labelled": 7,
+   "reported": 2,
+   "missed": [
+    [
+     177,
+     "RSA"
+    ],
+    [
+     196,
+     "RSA"
+    ],
+    [
+     202,
+     "RSA"
+    ],
+    [
+     216,
+     "RSA"
+    ],
+    [
+     220,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "mscdex/ssh2/lib/protocol/constants.js": {
+   "hits": 0,
+   "labelled": 28,
+   "reported": 0,
+   "missed": [
+    [
+     23,
+     "EDDSA"
+    ],
+    [
+     24,
+     "EDDSA"
+    ],
+    [
+     54,
+     "ECDH"
+    ],
+    [
+     55,
+     "ECDH"
+    ],
+    [
+     56,
+     "ECDH"
+    ],
+    [
+     59,
+     "DH"
+    ],
+    [
+     62,
+     "DH"
+    ],
+    [
+     63,
+     "DH"
+    ],
+    [
+     64,
+     "DH"
+    ],
+    [
+     65,
+     "DH"
+    ],
+    [
+     66,
+     "DH"
+    ],
+    [
+     69,
+     "ECDH"
+    ],
+    [
+     70,
+     "ECDH"
+    ],
+    [
+     76,
+     "DH"
+    ],
+    [
+     78,
+     "DH"
+    ],
+    [
+     79,
+     "DH"
+    ],
+    [
+     84,
+     "ECDSA"
+    ],
+    [
+     85,
+     "ECDSA"
+    ],
+    [
+     86,
+     "ECDSA"
+    ],
+    [
+     87,
+     "RSA"
+    ],
+    [
+     88,
+     "RSA"
+    ],
+    [
+     89,
+     "RSA"
+    ],
+    [
+     92,
+     "EDDSA"
+    ],
+    [
+     151,
+     "SHA1"
+    ],
+    [
+     154,
+     "SHA1"
+    ],
+    [
+     157,
+     "MD5"
+    ],
+    [
+     161,
+     "SHA1"
+    ],
+    [
+     162,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  }
+ }
+}

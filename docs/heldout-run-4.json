@@ -1,0 +1,466 @@
+{
+ "scanner_sha256": "a54f0def97ddb5f458ef39cee048f98f66ef0d88bfc5f183965e9c3a98b0608e",
+ "recall": {
+  "value": 0.774,
+  "hits": 72,
+  "total": 93,
+  "ci95": [
+   0.679,
+   0.847
+  ]
+ },
+ "precision": {
+  "value": 0.857,
+  "hits": 72,
+  "total": 84,
+  "ci95": [
+   0.767,
+   0.916
+  ]
+ },
+ "mean_recall_per_file": 0.851,
+ "languages": {
+  ".c": {
+   "recall": {
+    "value": 0.625,
+    "hits": 5,
+    "total": 8,
+    "ci95": [
+     0.306,
+     0.863
+    ]
+   },
+   "precision": {
+    "value": 0.833,
+    "hits": 5,
+    "total": 6,
+    "ci95": [
+     0.436,
+     0.97
+    ]
+   }
+  },
+  ".cpp": {
+   "recall": {
+    "value": 0.4,
+    "hits": 2,
+    "total": 5,
+    "ci95": [
+     0.118,
+     0.769
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 2,
+    "total": 2,
+    "ci95": [
+     0.342,
+     1
+    ]
+   }
+  },
+  ".go": {
+   "recall": {
+    "value": 1.0,
+    "hits": 35,
+    "total": 35,
+    "ci95": [
+     0.901,
+     1
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 35,
+    "total": 35,
+    "ci95": [
+     0.901,
+     1
+    ]
+   }
+  },
+  ".java": {
+   "recall": {
+    "value": 0.516,
+    "hits": 16,
+    "total": 31,
+    "ci95": [
+     0.348,
+     0.68
+    ]
+   },
+   "precision": {
+    "value": 0.889,
+    "hits": 16,
+    "total": 18,
+    "ci95": [
+     0.672,
+     0.969
+    ]
+   }
+  },
+  ".php": {
+   "recall": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   }
+  },
+  ".rb": {
+   "recall": {
+    "value": 1.0,
+    "hits": 2,
+    "total": 2,
+    "ci95": [
+     0.342,
+     1
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 2,
+    "total": 2,
+    "ci95": [
+     0.342,
+     1
+    ]
+   }
+  },
+  ".swift": {
+   "recall": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".ts": {
+   "recall": {
+    "value": 1.0,
+    "hits": 9,
+    "total": 9,
+    "ci95": [
+     0.701,
+     1
+    ]
+   },
+   "precision": {
+    "value": 0.5,
+    "hits": 9,
+    "total": 18,
+    "ci95": [
+     0.29,
+     0.71
+    ]
+   }
+  }
+ },
+ "files": {
+  "minio/minio/internal/crypto/crypto.go": {
+   "hits": 21,
+   "labelled": 21,
+   "reported": 21,
+   "missed": [],
+   "false_positives": []
+  },
+  "traefik/traefik/pkg/tls/generate/generate.go": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [],
+   "false_positives": []
+  },
+  "go-gitea/gitea/modules/generate/generate.go": {
+   "hits": 6,
+   "labelled": 6,
+   "reported": 6,
+   "missed": [],
+   "false_positives": []
+  },
+  "go-gitea/gitea/modules/ssh/init.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "hashicorp/consul/tlsutil/generate.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "prometheus/exporter-toolkit/web/tls_config.go": {
+   "hits": 6,
+   "labelled": 6,
+   "reported": 6,
+   "missed": [],
+   "false_positives": []
+  },
+  "spring-projects/spring-boot/core/spring-boot/src/main/java/org/springframework/boot/ssl/pem/PemPrivateKeyParser.java": {
+   "hits": 9,
+   "labelled": 23,
+   "reported": 9,
+   "missed": [
+    [
+     82,
+     "DSA"
+    ],
+    [
+     83,
+     "ECDH"
+    ],
+    [
+     84,
+     "ECDH"
+    ],
+    [
+     87,
+     "ECDSA"
+    ],
+    [
+     96,
+     "ECDSA"
+    ],
+    [
+     98,
+     "DSA"
+    ],
+    [
+     98,
+     "ECDH"
+    ],
+    [
+     98,
+     "ECDSA"
+    ],
+    [
+     98,
+     "RSA"
+    ],
+    [
+     100,
+     "DSA"
+    ],
+    [
+     100,
+     "ECDH"
+    ],
+    [
+     100,
+     "ECDSA"
+    ],
+    [
+     108,
+     "RSA"
+    ],
+    [
+     125,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "apache/zookeeper/zookeeper-server/src/main/java/org/apache/zookeeper/common/X509Util.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 1,
+   "missed": [],
+   "false_positives": [
+    [
+     73,
+     "TLS-LEGACY"
+    ]
+   ]
+  },
+  "jenkinsci/jenkins/core/src/main/java/jenkins/security/RSAConfidentialKey.java": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "keycloak/keycloak/common/src/main/java/org/keycloak/common/util/KeyUtils.java": {
+   "hits": 4,
+   "labelled": 5,
+   "reported": 5,
+   "missed": [
+    [
+     79,
+     "EDDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     90,
+     "ECDSA"
+    ]
+   ]
+  },
+  "strapi/strapi/packages/core/core/src/utils/open-browser.ts": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "n8n-io/n8n/packages/nodes-base/nodes/Jwt/Jwt.node.ts": {
+   "hits": 9,
+   "labelled": 9,
+   "reported": 18,
+   "missed": [],
+   "false_positives": [
+    [
+     301,
+     "ECDSA"
+    ],
+    [
+     305,
+     "ECDSA"
+    ],
+    [
+     309,
+     "ECDSA"
+    ],
+    [
+     325,
+     "RSA"
+    ],
+    [
+     329,
+     "RSA"
+    ],
+    [
+     333,
+     "RSA"
+    ],
+    [
+     337,
+     "RSA"
+    ],
+    [
+     341,
+     "RSA"
+    ],
+    [
+     345,
+     "RSA"
+    ]
+   ]
+  },
+  "fastlane/fastlane/spaceship/lib/spaceship/connect_api/token.rb": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [],
+   "false_positives": []
+  },
+  "chef/chef/lib/chef/http/auth_credentials.rb": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "discourse/discourse/lib/discourse_hub.rb": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "nextcloud/server/lib/private/Security/IdentityProof/Manager.php": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "nextcloud/server/lib/private/Security/Certificate.php": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "Alamofire/Alamofire/Source/Features/ServerTrustEvaluation.swift": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "haproxy/haproxy/src/ssl_gencert.c": {
+   "hits": 5,
+   "labelled": 8,
+   "reported": 6,
+   "missed": [
+    [
+     284,
+     "DH"
+    ],
+    [
+     292,
+     "ECDH"
+    ],
+    [
+     305,
+     "ECDH"
+    ]
+   ],
+   "false_positives": [
+    [
+     305,
+     "ECDSA"
+    ]
+   ]
+  },
+  "ClickHouse/ClickHouse/src/Common/OpenSSLHelpers.cpp": {
+   "hits": 2,
+   "labelled": 5,
+   "reported": 2,
+   "missed": [
+    [
+     122,
+     "RSA"
+    ],
+    [
+     165,
+     "RSA"
+    ],
+    [
+     170,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  }
+ }
+}

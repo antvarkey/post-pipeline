@@ -1,0 +1,138 @@
+# External evaluation set: open-source files the scanner's author did not write.
+# Files are fetched at a pinned commit and never committed here. Labels are line numbers by family.
+#
+# Labelled by hand before the scanner was run on them, from a broad keyword search. A line counts if it
+# creates, loads, selects, signs, verifies or agrees with a vulnerable or broken algorithm that can be named
+# from the line and its file. Not counted: imports, types, error text, comparisons, constant definitions.
+# An empty label set is a file expected to be silent.
+# Corrected after run 2: five lines the keyword search had missed (redis 667, mosquitto 746, jwt-dotnet 64, 67, 76).
+- repo: openssl/openssl
+  commit: f70aa665263435770b0ca55afc6bd80f6d547372
+  path: demos/pkey/EVP_PKEY_RSA_keygen.c
+  sha256: 5234056f32b4900540b7994fe37375eec5ccc5ddb3024e6bd7722bb140cc4c46
+  labels: {RSA: [44, 60, 73, 115]}
+- repo: openssl/openssl
+  commit: f70aa665263435770b0ca55afc6bd80f6d547372
+  path: demos/signature/EVP_EC_Signature_demo.c
+  sha256: 330c02adb70a241ddb8d9b091a0935865c9b1f798f0358bdd294c818822f3843
+  labels: {ECDSA: [57]}
+- repo: redis/redis
+  commit: 2c5cf6da318c4f6ba4d9ad4528ce8f401c336ec0
+  path: src/tls.c
+  sha256: 5e963f3fe4412b35c1532bec6e6964d1600c6db2970206720a5465c2d3920dc4
+  labels: {TLS-LEGACY: [85, 86], ECDH: [611], DH: [625, 649, 656, 667]}
+- repo: eclipse-mosquitto/mosquitto
+  commit: bc585281971cd97e7830655b57c2af93c8de4a03
+  path: lib/net_mosq.c
+  sha256: a0a902041f42aa824989baec420b69ca532415ee34e1433efd7fdf5359e2131f
+  labels: {DH: [746]}
+- repo: boostorg/beast
+  commit: 94fc9398f64bf049195e0d9ec5be8a7602c660fb
+  path: example/common/server_certificate.hpp
+  sha256: 38da7e73494f7cdfe9e4852b3475a06a2748403fea2a5d555833f6a1c2766c7e
+  labels: {DH: [121]}
+- repo: Thalhammer/jwt-cpp
+  commit: 16134c9731d8417dde6aec652d614ce1ebd1eb83
+  path: example/rsa-create.cpp
+  sha256: b6741627a9889910ee44c29f3125e4f3a64175678a154ad16a9bef33fdf3d79e
+  labels: {RSA: [42]}
+- repo: bitcoin/bitcoin
+  commit: bc8779d0269c3da882cbc0da8910e1eac7d98080
+  path: src/key.cpp
+  sha256: a523cec3962d5e22279cb8db8bd426b51c0d2565e850ab8982c2fdb771428939
+  labels: {ECDSA: [80, 101, 160, 189, 219, 224, 231, 233, 257, 265, 267, 308, 409, 416, 426, 431], ECDH: [319, 336]}
+- repo: jwt-dotnet/jwt
+  commit: ee1e3c8a50b1fd5f993b7cbe5345cdcf70cac457
+  path: src/JWT/Algorithms/RSAlgorithm.cs
+  sha256: 74f0ed9759b8ac064a49beee5f86327323434bf61f6178aa93d9ecf48c307df9
+  labels: {RSA: [45, 47, 52, 54, 59, 61, 66, 68, 86, 90]}
+- repo: jwt-dotnet/jwt
+  commit: ee1e3c8a50b1fd5f993b7cbe5345cdcf70cac457
+  path: src/JWT/Algorithms/ECDSAAlgorithm.cs
+  sha256: 32084e92bcff8108debc912eb0decf0fdfed7eec0a9ac4901833a2a6fe128234
+  labels: {ECDSA: [57, 60, 64, 67, 76]}
+- repo: dotnet/aspnetcore
+  commit: efcff2816b5bada31139f4e94b6663f94d3231f0
+  path: src/Shared/CertificateGeneration/CertificateManager.cs
+  sha256: 4cfaa0d4bcf1f6c0a6618be2fa6a2998e1d5fe0c82275cf478c24e4757beac9b
+  labels: {RSA: [683, 700, 954, 979]}
+- repo: rustls/rcgen
+  commit: 2f234ffbbae6a60b5a7a9b217844d92b5b7f4e1c
+  path: rcgen/src/key_pair.rs
+  sha256: e5ff0f20aa0ed91693945f09175c5b1191d5b85754c0d1312e19b90403eaf652
+  labels: {ECDSA: [53, 70, 73, 212, 290, 434, 436, 438, 440, 467, 469, 471, 473, 475, 477, 715, 716, 719, 720, 724, 725, 729, 730, 734, 735, 762, 763, 765, 789, 801, 802, 804, 943, 952], EDDSA: [84, 88, 209, 287, 431, 432, 464, 465, 737, 761, 800], RSA: [146, 215, 278, 280, 293, 441, 443, 444, 459, 461, 478, 480, 481, 703, 704, 707, 708, 711, 712, 767, 806]}
+- repo: sfackler/rust-native-tls
+  commit: ea5426e0847652ca3dd780b69a351b06de91dfd6
+  path: src/imp/openssl.rs
+  sha256: d832fb9ebe0cbf470a57b300ae368e285cdfa2934c10c9057ceee7d3fefd8a07
+  labels: {TLS-LEGACY: [31, 32, 33]}
+- repo: Keats/jsonwebtoken
+  commit: 086698c51620fb4fe113e3e1c0e7825b52108b25
+  path: src/crypto/mod.rs
+  sha256: f4761e7ec9df68de7813535df2d6616b344a543adad45162b9d2ad434ad90bba
+  labels: {}
+- repo: libp2p/rust-libp2p
+  commit: 0ab84a8aed6aa20aea6488381f6cd530b132ad85
+  path: identity/src/ecdsa.rs
+  sha256: 860ef9ce156c234542b5285f9cb3e677a2001a94473a865f4d9704a1bd88c451
+  labels: {ECDSA: [98, 105, 117, 124, 133, 135, 155, 158, 164, 167]}
+- repo: jwt/ruby-jwt
+  commit: 8a1ee4ed9784b58d7069e6c89a14c329adf2dd6a
+  path: lib/jwt/jwa/ecdsa.rb
+  sha256: cac0d33f3621a2d8f6022ff3fa7d148a0b4202f498b4f44518cab3cb2573135b
+  labels: {ECDSA: [21, 36, 43, 47, 51, 55, 59, 81, 85]}
+- repo: jwt/ruby-jwt
+  commit: 8a1ee4ed9784b58d7069e6c89a14c329adf2dd6a
+  path: lib/jwt/jwa/rsa.rb
+  sha256: 4ee35d3bed1a66d812ea4b42758fce4f77e0ece09491eb6e19ae48db0158a577
+  labels: {RSA: [19, 29, 36, 37, 38]}
+- repo: net-ssh/net-ssh
+  commit: e29826d3add7bc9df5002933936fc3ffdc3cbf9c
+  path: lib/net/ssh/transport/kex/curve25519_sha256.rb
+  sha256: 706f38e35debf97fbc0595b3a1beef7e668dc8586ad6cdd1bddaa557072109b1
+  labels: {ECDH: [12, 24, 30, 35, 65]}
+- repo: rubygems/rubygems
+  commit: 26c17ea8927a164624aa2a75d2f46e9e14f69799
+  path: lib/rubygems/security.rb
+  sha256: 709fae0a99d1127409101c48b73fc38364230dedad9c51b9b50f7dea73e8f55e
+  labels: {RSA: [355, 503], DSA: [505], ECDSA: [360, 507]}
+- repo: firebase/php-jwt
+  commit: 3fa0862d301f0a84395ae359332315206ae64bf3
+  path: src/JWT.php
+  sha256: 966874eca5822ade8c7d729e0b2b1679862132abeef2fde2f36b3b3269267a48
+  labels: {ECDSA: [58, 59, 60], RSA: [64, 65, 66, 67, 813, 851], EDDSA: [68, 322, 386]}
+- repo: paragonie/halite
+  commit: 070db36486f79280d97eee39eabc3c33fb9d6d3c
+  path: src/Asymmetric/Crypto.php
+  sha256: 4b7e84a82775745f041ce89e4ee5086a80a70610a32705e367e71c6b4864a665
+  labels: {}
+- repo: vapor/jwt-kit
+  commit: 5abd1384b43fbc07b337a31ab361c25c5f933294
+  path: Sources/JWTKit/ECDSA/ECDSAKeyTypes.swift
+  sha256: 123737799d233aa0b562393f5545c5b6843270a21054d3ef5e12cf78582ca0f5
+  labels: {}
+- repo: apple/swift-nio-ssl
+  commit: da6af8776f203d02736407b4cb7c0a9a34e00c66
+  path: Sources/NIOSSL/TLSConfiguration.swift
+  sha256: e826ff495ef203bf7a9ea480fdf363178d8b45e5d61500ceb9cb539d1e5b2c94
+  labels: {ECDH: [280, 281, 284, 286], DH: [282, 283, 285, 287], RSA: [288, 289], TLS-LEGACY: [715, 748, 778, 855, 888, 924, 961, 998, 1034, 1071, 1106, 1144, 1182]}
+- repo: TakeScoop/SwiftyRSA
+  commit: ac3821ac5c98b4dacb4eeb0e4c1518d75c37748d
+  path: Source/SwiftyRSA.swift
+  sha256: 1d5530c6d4365be2a93e7d27b9b9188a5cd9f1e21d6de444f53be9dbb227302a
+  labels: {RSA: [134, 168, 188, 203, 327]}
+- repo: jwt-scala/jwt-scala
+  commit: 3d59d9ca2b0add1e94e82941ef44808fe0f97502
+  path: core/shared/src/main/scala/JwtUtils.scala
+  sha256: 0f2f1c25d39b79f8ba27a0e50258d6f7fb4c185ae693053563f959d03518da54
+  labels: {RSA: [155, 250, 308], ECDSA: [251, 309], EDDSA: [252, 310]}
+- repo: playframework/playframework
+  commit: af939f2b139df794026f04d34e1be25ac9afcc20
+  path: transport/server/play-server/src/main/scala/play/core/server/ssl/FakeKeyStore.scala
+  sha256: bdb004766d98e16da3eae0f482d832c12999ebf89816535d9c0a09d626e93467
+  labels: {RSA: [64, 65, 84]}
+- repo: nodejs/undici
+  commit: 24e27aeef35993cb2dfd2fc4bdf76d0c732f659c
+  path: lib/core/connect.js
+  sha256: 266125b72199c68f93c6277b1c1e4455c3cc32803fbbce4842d74169cf4bb428
+  labels: {}

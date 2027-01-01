@@ -1,0 +1,9 @@
+type: P5
+description: Agent tool gateway (HTTPS tool APIs with OAuth and JWT)
+owner: agents
+exposure: internet
+sensitivity: restricted
+secrecy_years: 10
+validity_years: 1
+endpoints:
+  - {name: tools, config: nginx-gateway.conf}

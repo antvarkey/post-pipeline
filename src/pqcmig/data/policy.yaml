@@ -1,0 +1,63 @@
+# Algorithm policy, component capabilities and risk weights. Versioned: bump on any change.
+version: 1
+
+profiles:
+  default:
+    # "/" separates OpenSSL preference tuples. With a plain ":" list, a client that
+    # sends only an X25519 key share is given X25519 even when both ends support the
+    # hybrid. "/" makes the server request the hybrid instead.
+    tls_groups: {hybrid: "X25519MLKEM768/X25519:secp256r1:secp384r1", pq-only: "X25519MLKEM768"}
+    expect_group: X25519MLKEM768
+    signature: ML-DSA-65
+    ssh_kex:
+      hybrid: "mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256"
+      pq-only: "mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com"
+  cnsa2:
+    tls_groups: {hybrid: "MLKEM1024/secp384r1:X25519:secp256r1", pq-only: "MLKEM1024"}
+    expect_group: MLKEM1024
+    signature: ML-DSA-87
+    ssh_kex: null   # no ML-KEM-1024 key exchange in the OpenSSH release tested (10.3)
+
+tls_protocols: {hybrid: "TLSv1.2 TLSv1.3", pq-only: "TLSv1.3"}
+tls12_ciphers: "ECDHE+AESGCM:ECDHE+CHACHA20"
+
+# What can be migrated automatically. "status" is auto, manual or blocked.
+# "checked" is the date the reason was last looked at; re-check before relying on it.
+capabilities:
+  nginx: {kex: {status: auto}}
+  pki: {signature: {status: auto}}
+  signing: {signature: {status: auto}}
+  openssh:
+    kex: {status: auto}
+    signature:
+      status: blocked
+      reason: No ML-DSA host or user keys in the OpenSSH release tested (10.3)
+      checked: 2026-12-31
+  kafka:
+    kex:
+      status: manual
+      reason: Needs a JDK 27+ runtime (JEP 527) on brokers and clients
+      checked: 2026-12-31
+  nats:
+    kex:
+      status: manual
+      reason: Hybrid support depends on the nats-server build; not verified against its source
+      checked: 2026-12-31
+  jwt:
+    signature:
+      status: manual
+      reason: ML-DSA for JOSE is RFC 9964, but every token verifier must support it first
+      checked: 2026-12-31
+  source:
+    "*": {status: manual, reason: Application code change needs a developer and tests}
+  other:
+    "*": {status: manual, reason: No migration template for this component}
+
+priority:
+  crqc_year: 2035          # planning assumption, not a prediction
+  weights: {lifetime: 0.5, exposure: 0.3, sensitivity: 0.2}
+  exposure: {internet: 1.0, partner: 0.7, internal: 0.4}
+  sensitivity: {restricted: 1.0, confidential: 0.7, internal: 0.4, public: 0.1}
+  # Recorded traffic can be decrypted later; signatures only fail once a CRQC exists.
+  primitive: {kex: 1.0, pke: 1.0, signature: 0.7, hash: 0.3, cipher: 0.4, protocol: 0.5}
+  migration_years: {auto: 0.5, manual: 2, blocked: 3}

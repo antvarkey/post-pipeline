@@ -1,0 +1,5 @@
+artifact: payload/model.bin
+policy: all
+signers:
+  - alg: ECDSA-P256
+    name: signer

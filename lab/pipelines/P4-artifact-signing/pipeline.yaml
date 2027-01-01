@@ -1,0 +1,7 @@
+type: P4
+description: CI/CD release job that signs model artifacts
+owner: release-eng
+exposure: internet
+sensitivity: internal
+secrecy_years: 1
+validity_years: 12

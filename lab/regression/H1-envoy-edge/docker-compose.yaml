@@ -1,0 +1,7 @@
+services:
+  app:
+    image: registry.test/app:1
+    environment:
+      - OPENSSL_GROUPS=X25519:P-256
+      - JWT_SIGNING_ALGORITHM=RS512
+      - TEAM=ecdsa-guild

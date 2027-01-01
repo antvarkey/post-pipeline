@@ -1,0 +1,804 @@
+{
+ "note": "First run of the frozen scanner on lab/external-1.yaml. Five labels were added afterwards; the scanner had missed all five, so pooled recall is corrected from 122/200 to 122/205. Per-language and per-file counts are as first run.",
+ "scanner_sha256": "68538b2b35e1aba31240c11f4d648b707426a610e830e1c469cd660496a6c141",
+ "recall": {
+  "value": 0.595,
+  "hits": 122,
+  "total": 205,
+  "ci95": [
+   0.527,
+   0.66
+  ]
+ },
+ "precision": {
+  "value": 0.859,
+  "hits": 122,
+  "total": 142,
+  "ci95": [
+   0.792,
+   0.907
+  ]
+ },
+ "mean_recall_per_file": 0.502,
+ "languages": {
+  ".c": {
+   "recall": {
+    "value": 0.455,
+    "hits": 5,
+    "total": 11,
+    "ci95": [
+     0.213,
+     0.72
+    ]
+   },
+   "precision": {
+    "value": 0.714,
+    "hits": 5,
+    "total": 7,
+    "ci95": [
+     0.359,
+     0.918
+    ]
+   }
+  },
+  ".cpp": {
+   "recall": {
+    "value": 0.25,
+    "hits": 5,
+    "total": 20,
+    "ci95": [
+     0.112,
+     0.469
+    ]
+   },
+   "precision": {
+    "value": 0.625,
+    "hits": 5,
+    "total": 8,
+    "ci95": [
+     0.306,
+     0.863
+    ]
+   }
+  },
+  ".cs": {
+   "recall": {
+    "value": 0.75,
+    "hits": 12,
+    "total": 16,
+    "ci95": [
+     0.505,
+     0.898
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 12,
+    "total": 12,
+    "ci95": [
+     0.757,
+     1
+    ]
+   }
+  },
+  ".js": {
+   "recall": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".php": {
+   "recall": {
+    "value": 0.75,
+    "hits": 9,
+    "total": 12,
+    "ci95": [
+     0.468,
+     0.911
+    ]
+   },
+   "precision": {
+    "value": 0.6,
+    "hits": 9,
+    "total": 15,
+    "ci95": [
+     0.357,
+     0.802
+    ]
+   }
+  },
+  ".rb": {
+   "recall": {
+    "value": 0.583,
+    "hits": 14,
+    "total": 24,
+    "ci95": [
+     0.388,
+     0.755
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 14,
+    "total": 14,
+    "ci95": [
+     0.785,
+     1
+    ]
+   }
+  },
+  ".rs": {
+   "recall": {
+    "value": 0.747,
+    "hits": 59,
+    "total": 79,
+    "ci95": [
+     0.641,
+     0.83
+    ]
+   },
+   "precision": {
+    "value": 0.881,
+    "hits": 59,
+    "total": 67,
+    "ci95": [
+     0.782,
+     0.938
+    ]
+   }
+  },
+  ".scala": {
+   "recall": {
+    "value": 0.0,
+    "hits": 0,
+    "total": 10,
+    "ci95": [
+     0,
+     0.278
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".swift": {
+   "recall": {
+    "value": 0.643,
+    "hits": 18,
+    "total": 28,
+    "ci95": [
+     0.458,
+     0.793
+    ]
+   },
+   "precision": {
+    "value": 0.947,
+    "hits": 18,
+    "total": 19,
+    "ci95": [
+     0.754,
+     0.991
+    ]
+   }
+  }
+ },
+ "files": {
+  "openssl/openssl/demos/pkey/EVP_PKEY_RSA_keygen.c": {
+   "hits": 4,
+   "labelled": 4,
+   "reported": 6,
+   "missed": [],
+   "false_positives": [
+    [
+     61,
+     "RSA"
+    ],
+    [
+     74,
+     "RSA"
+    ]
+   ]
+  },
+  "openssl/openssl/demos/signature/EVP_EC_Signature_demo.c": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     57,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "redis/redis/src/tls.c": {
+   "hits": 1,
+   "labelled": 6,
+   "reported": 1,
+   "missed": [
+    [
+     85,
+     "TLS-LEGACY"
+    ],
+    [
+     86,
+     "TLS-LEGACY"
+    ],
+    [
+     611,
+     "ECDH"
+    ],
+    [
+     625,
+     "DH"
+    ],
+    [
+     656,
+     "DH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "eclipse-mosquitto/mosquitto/lib/net_mosq.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "boostorg/beast/example/common/server_certificate.hpp": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     121,
+     "DH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "Thalhammer/jwt-cpp/example/rsa-create.cpp": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     42,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "bitcoin/bitcoin/src/key.cpp": {
+   "hits": 5,
+   "labelled": 18,
+   "reported": 8,
+   "missed": [
+    [
+     80,
+     "ECDSA"
+    ],
+    [
+     101,
+     "ECDSA"
+    ],
+    [
+     160,
+     "ECDSA"
+    ],
+    [
+     189,
+     "ECDSA"
+    ],
+    [
+     231,
+     "ECDSA"
+    ],
+    [
+     265,
+     "ECDSA"
+    ],
+    [
+     308,
+     "ECDSA"
+    ],
+    [
+     319,
+     "ECDH"
+    ],
+    [
+     336,
+     "ECDH"
+    ],
+    [
+     409,
+     "ECDSA"
+    ],
+    [
+     416,
+     "ECDSA"
+    ],
+    [
+     426,
+     "ECDSA"
+    ],
+    [
+     431,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     201,
+     "ECDSA"
+    ],
+    [
+     227,
+     "ECDSA"
+    ],
+    [
+     259,
+     "ECDSA"
+    ]
+   ]
+  },
+  "jwt-dotnet/jwt/src/JWT/Algorithms/RSAlgorithm.cs": {
+   "hits": 6,
+   "labelled": 10,
+   "reported": 6,
+   "missed": [
+    [
+     47,
+     "RSA"
+    ],
+    [
+     54,
+     "RSA"
+    ],
+    [
+     59,
+     "RSA"
+    ],
+    [
+     66,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "jwt-dotnet/jwt/src/JWT/Algorithms/ECDSAAlgorithm.cs": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [],
+   "false_positives": []
+  },
+  "dotnet/aspnetcore/src/Shared/CertificateGeneration/CertificateManager.cs": {
+   "hits": 4,
+   "labelled": 4,
+   "reported": 4,
+   "missed": [],
+   "false_positives": []
+  },
+  "rustls/rcgen/rcgen/src/key_pair.rs": {
+   "hits": 53,
+   "labelled": 66,
+   "reported": 54,
+   "missed": [
+    [
+     73,
+     "ECDSA"
+    ],
+    [
+     212,
+     "ECDSA"
+    ],
+    [
+     278,
+     "RSA"
+    ],
+    [
+     280,
+     "RSA"
+    ],
+    [
+     290,
+     "ECDSA"
+    ],
+    [
+     293,
+     "RSA"
+    ],
+    [
+     432,
+     "EDDSA"
+    ],
+    [
+     459,
+     "RSA"
+    ],
+    [
+     461,
+     "RSA"
+    ],
+    [
+     465,
+     "EDDSA"
+    ],
+    [
+     478,
+     "RSA"
+    ],
+    [
+     761,
+     "EDDSA"
+    ],
+    [
+     800,
+     "EDDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     939,
+     "RSA"
+    ]
+   ]
+  },
+  "sfackler/rust-native-tls/src/imp/openssl.rs": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 9,
+   "missed": [],
+   "false_positives": [
+    [
+     63,
+     "TLS-LEGACY"
+    ],
+    [
+     64,
+     "TLS-LEGACY"
+    ],
+    [
+     65,
+     "TLS-LEGACY"
+    ],
+    [
+     85,
+     "TLS-LEGACY"
+    ],
+    [
+     86,
+     "TLS-LEGACY"
+    ],
+    [
+     87,
+     "TLS-LEGACY"
+    ]
+   ]
+  },
+  "Keats/jsonwebtoken/src/crypto/mod.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "libp2p/rust-libp2p/identity/src/ecdsa.rs": {
+   "hits": 3,
+   "labelled": 10,
+   "reported": 4,
+   "missed": [
+    [
+     98,
+     "ECDSA"
+    ],
+    [
+     105,
+     "ECDSA"
+    ],
+    [
+     124,
+     "ECDSA"
+    ],
+    [
+     133,
+     "ECDSA"
+    ],
+    [
+     155,
+     "ECDSA"
+    ],
+    [
+     158,
+     "ECDSA"
+    ],
+    [
+     164,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     78,
+     "ECDSA"
+    ]
+   ]
+  },
+  "jwt/ruby-jwt/lib/jwt/jwa/ecdsa.rb": {
+   "hits": 8,
+   "labelled": 9,
+   "reported": 8,
+   "missed": [
+    [
+     59,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "jwt/ruby-jwt/lib/jwt/jwa/rsa.rb": {
+   "hits": 3,
+   "labelled": 5,
+   "reported": 3,
+   "missed": [
+    [
+     19,
+     "RSA"
+    ],
+    [
+     29,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "net-ssh/net-ssh/lib/net/ssh/transport/kex/curve25519_sha256.rb": {
+   "hits": 0,
+   "labelled": 5,
+   "reported": 0,
+   "missed": [
+    [
+     12,
+     "ECDH"
+    ],
+    [
+     24,
+     "ECDH"
+    ],
+    [
+     30,
+     "ECDH"
+    ],
+    [
+     35,
+     "ECDH"
+    ],
+    [
+     65,
+     "ECDH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "rubygems/rubygems/lib/rubygems/security.rb": {
+   "hits": 3,
+   "labelled": 5,
+   "reported": 3,
+   "missed": [
+    [
+     355,
+     "RSA"
+    ],
+    [
+     360,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "firebase/php-jwt/src/JWT.php": {
+   "hits": 9,
+   "labelled": 12,
+   "reported": 15,
+   "missed": [
+    [
+     60,
+     "ECDSA"
+    ],
+    [
+     813,
+     "RSA"
+    ],
+    [
+     851,
+     "RSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     172,
+     "ECDSA"
+    ],
+    [
+     173,
+     "ECDSA"
+    ],
+    [
+     298,
+     "RSA"
+    ],
+    [
+     314,
+     "ECDSA"
+    ],
+    [
+     316,
+     "ECDSA"
+    ],
+    [
+     358,
+     "RSA"
+    ]
+   ]
+  },
+  "paragonie/halite/src/Asymmetric/Crypto.php": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "vapor/jwt-kit/Sources/JWTKit/ECDSA/ECDSAKeyTypes.swift": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "apple/swift-nio-ssl/Sources/NIOSSL/TLSConfiguration.swift": {
+   "hits": 13,
+   "labelled": 23,
+   "reported": 13,
+   "missed": [
+    [
+     280,
+     "ECDH"
+    ],
+    [
+     281,
+     "ECDH"
+    ],
+    [
+     282,
+     "DH"
+    ],
+    [
+     283,
+     "DH"
+    ],
+    [
+     284,
+     "ECDH"
+    ],
+    [
+     285,
+     "DH"
+    ],
+    [
+     286,
+     "ECDH"
+    ],
+    [
+     287,
+     "DH"
+    ],
+    [
+     288,
+     "RSA"
+    ],
+    [
+     289,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "TakeScoop/SwiftyRSA/Source/SwiftyRSA.swift": {
+   "hits": 5,
+   "labelled": 5,
+   "reported": 6,
+   "missed": [],
+   "false_positives": [
+    [
+     40,
+     "RSA"
+    ]
+   ]
+  },
+  "jwt-scala/jwt-scala/core/shared/src/main/scala/JwtUtils.scala": {
+   "hits": 0,
+   "labelled": 7,
+   "reported": 0,
+   "missed": [
+    [
+     155,
+     "RSA"
+    ],
+    [
+     250,
+     "RSA"
+    ],
+    [
+     251,
+     "ECDSA"
+    ],
+    [
+     252,
+     "EDDSA"
+    ],
+    [
+     308,
+     "RSA"
+    ],
+    [
+     309,
+     "ECDSA"
+    ],
+    [
+     310,
+     "EDDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "playframework/playframework/transport/server/play-server/src/main/scala/play/core/server/ssl/FakeKeyStore.scala": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     64,
+     "RSA"
+    ],
+    [
+     65,
+     "RSA"
+    ],
+    [
+     84,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "nodejs/undici/lib/core/connect.js": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  }
+ }
+}

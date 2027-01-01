@@ -1,0 +1,3 @@
+certificates:
+  - {name: root, alg: EC-P256, ca: true}
+  - {name: server, alg: EC-P256, issuer: root}

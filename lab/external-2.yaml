@@ -1,0 +1,172 @@
+# External evaluation set: open-source files the scanner's author did not write.
+# Files are fetched at a pinned commit and never committed here. Labels are line numbers by family.
+#
+# Labelled by hand before the scanner was run on them, from a broad keyword search. A line counts if it
+# creates, loads, selects, signs, verifies or agrees with a vulnerable or broken algorithm that can be named
+# from the line and its file. Not counted: imports, types, error text, comparisons, constant definitions.
+# An empty label set is a file expected to be silent.
+- repo: curl/curl
+  commit: 8674ee4e3d3400052d8e54c16910639597a7c774
+  path: docs/examples/simplessl.c
+  sha256: 5d28dcd987154d7fbca21b51439691ad6ca2dc50c66f107262a4668fe621dde6
+  labels: {}
+- repo: warmcat/libwebsockets
+  commit: 901a4007a3b40556f5109553f499ea8790ca1d1c
+  path: lib/tls/openssl/openssl-session.c
+  sha256: e11101a25d7ef4fe53916943e84d6681b452bf0056deef2be251e6c4a8dc3739
+  labels: {}
+- repo: tmux/tmux
+  commit: 2e7a5911a614c06df9d59690f4e7644101721406
+  path: client.c
+  sha256: d2d99f88177e375b218dbfd5a7fef799caa15b1a93d8f370f4c498cde03f6ac6
+  labels: {}
+- repo: nghttp2/nghttp2
+  commit: 4d0725b62fd4c1b9d950340a5e469a8ffb44a671
+  path: src/tls.cc
+  sha256: 3d46e42aafe5cbd3845903ff1722dcca22cb2b7d61b99f77a7d02454ff500a31
+  labels: {SHA1: [255, 267]}
+- repo: cesanta/mongoose
+  commit: cc0d816bc757c47cc287dde5c8fb240cfd562fc8
+  path: src/tls_openssl.c
+  sha256: f600fa2bb4ee8b90d1805967c6de37c152f35abe89c5169a5b760327868c844b
+  labels: {ECDH: [257]}
+- repo: yhirose/cpp-httplib
+  commit: 543d0527058ee459f31bd69706462bb1089fca3a
+  path: example/ssecli.cc
+  sha256: 1007939b8794412f7fb85b8ee413089d842580e19f437632c2522f6f17dea75b
+  labels: {}
+- repo: NuGet/NuGet.Client
+  commit: c818110d3e29217adde422e18795b09f7c8928f6
+  path: src/NuGet.Core/NuGet.Packaging/Signing/Utility/CertificateUtility.cs
+  sha256: d7afe17ce50716243ce6354e5d937f6f6c790c723305656997907a9ed449a9b8
+  labels: {SHA1: [444]}
+- repo: sshnet/SSH.NET
+  commit: 395519167fa0f1a4cc17b0e9d35a92e50e07de24
+  path: src/Renci.SshNet/Security/Cryptography/RsaDigitalSignature.cs
+  sha256: 3e9e6a580dc5493c5f6bdec808533822c725b5ec42eb0d8d3bfcc3361b143dcb
+  labels: {SHA1: [22], RSA: [42, 48]}
+- repo: sshnet/SSH.NET
+  commit: 395519167fa0f1a4cc17b0e9d35a92e50e07de24
+  path: src/Renci.SshNet/Security/KeyExchangeECDH.cs
+  sha256: 869ecc177f440ed4d32c51603bfc1ba3d7cf19a1a34a6f6299bab4d53f9b2630
+  labels: {ECDH: [52, 92]}
+- repo: instant-labs/instant-acme
+  commit: cd913b4ff9d24907b0ab59e0c04b7daf486bdf21
+  path: src/lib.rs
+  sha256: ce543563ae984a4e3bd1ff8fb172fba0edbbb0d36dbe7b9353b4954871f63c8b
+  labels: {}
+- repo: cloudflare/quiche
+  commit: 39247d722b59b470723cc4dad51ed2bad9f63d46
+  path: quiche/src/crypto/mod.rs
+  sha256: 27c370aaff560ffb6941d708ef4dea614c2b20aca1d7a8eaa6670bce6c43bedf
+  labels: {}
+- repo: RustCrypto/RSA
+  commit: c318d23d3832be372afa4366db954a779b678ae9
+  path: src/pkcs1v15/signing_key.rs
+  sha256: 9617e01d2d8584dfd7e8f663ecdde9af07369c5672c2656de302ce073de378d8
+  labels: {RSA: [64, 96, 164, 200]}
+- repo: Eugeny/russh
+  commit: 44cdd087752f990b02e32ed6558c39050d3bc715
+  path: russh/src/kex/curve25519.rs
+  sha256: 31a622f7b160838ea3f3ae82343adfca326930a502ada80175164fd491d9070c
+  labels: {ECDH: [76, 83, 100, 120, 233]}
+- repo: unixcharles/acme-client
+  commit: 3d78457c041cd8f6e470dc95e6a12457a9b5e9c8
+  path: lib/acme/client/jwk/ecdsa.rb
+  sha256: 461351e02759676042488c75b4118c3bce67d67ef57455c35ea4d461c9d3ed14
+  labels: {ECDSA: [7, 12, 17, 65]}
+- repo: unixcharles/acme-client
+  commit: 3d78457c041cd8f6e470dc95e6a12457a9b5e9c8
+  path: lib/acme/client/jwk/rsa.rb
+  sha256: 43c64c78802cdcec02a6cd56f6746e8728baa13960c3f5af93bf4e3159f3c073
+  labels: {RSA: [35, 44]}
+- repo: heartcombo/devise
+  commit: 05811fb8366edd08874111d0f6fb44543e1c91ef
+  path: lib/devise.rb
+  sha256: 64f6e31125a65a02632ef0f5a06027bc517b7a6bdd54f2d71673b5af06cec565
+  labels: {}
+- repo: mastodon/mastodon
+  commit: aa681189f3ef03f319cdb8674c3bdb623f6da4f1
+  path: app/lib/request.rb
+  sha256: 5d0080358db519ff33c0ce05532893025ec7d42914541641c6af9bf28500ece3
+  labels: {RSA: [122]}
+- repo: lcobucci/jwt
+  commit: 142c2ac9f6027da0816a864bc3136ef619b35666
+  path: src/Signer/OpenSSL.php
+  sha256: de91be3a604278e5f977ebeb48ed998eb83b1d2bd22804014a8124e94fc81537
+  labels: {}
+- repo: lcobucci/jwt
+  commit: 142c2ac9f6027da0816a864bc3136ef619b35666
+  path: src/Signer/Eddsa.php
+  sha256: 893c9c1b4e586f889feb61785146629ca247139cdab238097ff0675775072b31
+  labels: {EDDSA: [19, 25, 38]}
+- repo: WordPress/wordpress-develop
+  commit: dd81484fd1d6d239c75c62dce9276a8464418d3e
+  path: src/wp-includes/class-wp-application-passwords.php
+  sha256: f9b02e30cf8d949326ea4029b1e6aedc799dbef64e6b724e6593a831a50728e3
+  labels: {}
+- repo: apple/swift-certificates
+  commit: 070e94c7278b8d05578cc73e601bc13588fdaa9d
+  path: Sources/X509/Digests.swift
+  sha256: 535620f0d38cf848ccc73fed0933c6798ecf02f880335de6a603c7cf3c76f284
+  labels: {SHA1: [37]}
+- repo: apple/swift-certificates
+  commit: 070e94c7278b8d05578cc73e601bc13588fdaa9d
+  path: Sources/X509/CertificatePrivateKey.swift
+  sha256: 034d74288be2535766100152afbf98af265e72d9723c207569696f461e79e391
+  labels: {ECDSA: [130, 132, 134, 139, 203, 205, 207, 212, 220, 222, 224, 400, 402, 404, 472, 479, 488], RSA: [136, 209, 216, 379, 449, 475, 484, 485], EDDSA: [144, 229, 451, 492], SHA1: [475, 485]}
+- repo: orlandos-nl/Citadel
+  commit: ae8562f895de06ccb86fdb1cbb65fd99c8976e12
+  path: Sources/Citadel/Algorithms/RSA.swift
+  sha256: 86761dbb89799195cc9ba0b237852be82718f04583d0692c3d5d315eb0676884
+  labels: {DH: [16, 197, 280], RSA: [58, 67, 81, 213, 224, 237], SHA1: [78, 82, 233, 238]}
+- repo: softwaremill/sttp
+  commit: 34b9bb0df2bebb822b042f3ce5be8dea8a41b4b5
+  path: core/src/main/scala/sttp/client4/internal/DigestAuthenticator.scala
+  sha256: d6fdda41382a0d802884eaee9c1bb56e21eeea2d3a9f5cde595d99b3571891ce
+  labels: {MD5: [63]}
+- repo: golang/oauth2
+  commit: 0f01e8215572819016fac21b005f5f32ba407798
+  path: jws/jws.go
+  sha256: 9034dcb95fae39e25dfa3dcc1e4541a6a30241cf340744d4e63d1d97c6d94401
+  labels: {RSA: [160, 179]}
+- repo: caddyserver/certmagic
+  commit: 2c74f4260f6a4b0757f53979e507b0a4ddc1bd96
+  path: crypto.go
+  sha256: 7823bda3199b89e0707ecce2ca298b9be5d1a16f0ed80b2261fd081613fa387a
+  labels: {RSA: [72, 372, 374, 376, 378], ECDH: [337, 338, 339, 340, 341, 342, 345, 346, 347, 348, 349, 350], EDDSA: [365], ECDSA: [368, 370, 390]}
+- repo: auth0/java-jwt
+  commit: 46c4416d03dc3411fac2db234cd90cba5e5943f5
+  path: lib/src/main/java/com/auth0/jwt/algorithms/RSAAlgorithm.java
+  sha256: 221034670b043ca497a0f50deaa8edb266166c2fac090e11e30d4b16ff3c54e3
+  labels: {RSA: [62, 80, 93]}
+- repo: apache/mina-sshd
+  commit: 3544967601baf15b8bddc96650f0a2d7c02e100d
+  path: sshd-common/src/main/java/org/apache/sshd/common/config/keys/impl/RSAPublicKeyDecoder.java
+  sha256: 0f05eae5788a7362d88f32c544b7b8f8c0339dbbd37a688cf2dcdb2ee0f96b53
+  labels: {RSA: [56, 58, 59, 75, 93, 109, 122, 127]}
+- repo: square/okhttp
+  commit: d5e2c18fd2c3d9c77d1c08c184b93531685ae9dd
+  path: okhttp-tls/src/main/kotlin/okhttp3/tls/HeldCertificate.kt
+  sha256: 06a145463407725657f9bb773339e62d2c30f7015bd6612bb97e10aa5e4d77b4
+  labels: {ECDSA: [330, 493], RSA: [340, 486]}
+- repo: certbot/certbot
+  commit: 8ed2492b2d0957019e805ba392f491ab2a690d10
+  path: certbot/src/certbot/crypto_util.py
+  sha256: 4abda50525316c757145406b480c62fd63ad62030f8d87e267443529ff7cacf7
+  labels: {RSA: [46, 233, 251, 356], ECDSA: [47, 72, 261, 360]}
+- repo: auth0/node-jws
+  commit: 44e90947915a238c5bca6bf66d5d7d36edb656a6
+  path: lib/sign-stream.js
+  sha256: 75bb778ed57146e9ee1b3cb0235bbbf78c17bfc1e85d34903a9067b41207b7e5
+  labels: {}
+- repo: brianloveswords/node-jwa
+  commit: fe652576bd4dafcc72042e1f0e022098c713decd
+  path: index.js
+  sha256: 0906f68dbb0734519b3ac5dc6d8375e0e78495701ea2f8f6f43f6b50e3a0531a
+  labels: {RSA: [166, 177, 196, 202, 204, 216, 220]}
+- repo: mscdex/ssh2
+  commit: 0bd819100bae2c0fb12f447f1043b3bf9372f16a
+  path: lib/protocol/constants.js
+  sha256: 2220df1eebdd8ba19277eb0fba9bcf3960ad3f211380bae5eccd8dddf0d06908
+  labels: {EDDSA: [23, 24, 92], ECDH: [54, 55, 56, 69, 70], DH: [59, 62, 63, 64, 65, 66, 76, 78, 79], ECDSA: [84, 85, 86], RSA: [87, 88, 89], SHA1: [151, 154, 161], MD5: [157, 162]}

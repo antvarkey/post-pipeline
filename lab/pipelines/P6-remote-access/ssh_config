@@ -1,0 +1,6 @@
+Host trainer-*
+    User ml
+    IdentityFile ~/.ssh/id_ecdsa
+    KexAlgorithms ecdh-sha2-nistp256
+Host storage
+    KexAlgorithms mlkem768x25519-sha256

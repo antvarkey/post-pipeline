@@ -1,0 +1,7 @@
+type: P3
+description: Kafka feature stream with a NATS control channel
+owner: streaming
+exposure: internal
+sensitivity: confidential
+secrecy_years: 7
+validity_years: 2

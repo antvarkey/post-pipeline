@@ -1,0 +1,10 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+/out/
+# Lab keys are generated at build time and must never be committed.
+*.key
+.pqcmig/
+.coverage
+.hypothesis/

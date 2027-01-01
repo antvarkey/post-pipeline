@@ -1,0 +1,4 @@
+certificates:
+  - {name: root, alg: RSA-2048, ca: true}
+  - {name: broker, alg: RSA-2048, issuer: root}
+  - {name: consumer, alg: EC-P256, issuer: root}

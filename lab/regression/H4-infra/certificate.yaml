@@ -1,0 +1,8 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata: {name: model-api}
+spec:
+  secretName: model-api-tls
+  privateKey:
+    algorithm: RSA
+    size: 2048

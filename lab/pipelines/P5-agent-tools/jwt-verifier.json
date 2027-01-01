@@ -1,0 +1,9 @@
+{
+  "issuer": "https://auth.example.test",
+  "algorithms": [
+    "RS256",
+    "ES256",
+    "EdDSA"
+  ],
+  "leeway": 30
+}
