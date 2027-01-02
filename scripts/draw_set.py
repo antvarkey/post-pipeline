@@ -1,6 +1,7 @@
 """Draw a test set at random from release archives, without showing any file's contents.
 
 `draw_set.py lab/sources/set-N.yaml lab/external-N.yaml` writes the files with empty labels marked `todo: true`.
+Files that an earlier set already holds are left out.
 """
 import argparse
 import hashlib
@@ -100,6 +101,12 @@ def main():
     jobs = [(suffix, spec) for suffix, specs in config["packages"].items() for spec in specs]
     with ThreadPoolExecutor(6) as pool:
         rows = list(pool.map(candidates, jobs))
+    seen, names = set(), set()
+    for earlier in args.out.parent.glob("external-*.yaml"):
+        for entry in yaml.safe_load(earlier.read_text(encoding="utf-8")):
+            seen.add(entry["sha256"])
+            names.add(PurePosixPath(entry["path"]).name)
+    rows = [(s, spec, [f for f in found if f["sha256"] not in seen and PurePosixPath(f["path"]).name not in names]) for s, spec, found in rows]
     draw, chosen = random.Random(config["seed"]), []
     for suffix in config["packages"]:
         pools = [list(found) for s, _, found in rows if s == suffix and found]

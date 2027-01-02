@@ -1,4 +1,5 @@
-# Packages set 5 is drawn from. None was used in an earlier set.
+# Packages set 5 is drawn from.
+# certbot and Apache MINA SSHD also appear in set 2; the one file that was the same was removed after the draw.
 seed: 20270105
 per_language: 12
 packages:
