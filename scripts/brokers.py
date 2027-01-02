@@ -9,18 +9,15 @@ import argparse
 import json
 import os
 import re
-import socket
 import subprocess
 import sys
 import tempfile
-import time
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from pqcmig import lab, openssl, validate  # noqa: E402
+from pqcmig import brokers, lab, openssl, validate  # noqa: E402
 
 # What a client offers. "*" sends a key share for that group in the first message.
 CLIENTS = {
@@ -34,36 +31,6 @@ NATS = {"default": "", "pinned classical": 'curve_preferences: ["CurveP256", "X2
 KAFKA = {"default": "", "PQ only": "-Djdk.tls.namedGroups=X25519MLKEM768"}
 
 
-def free_port():
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        return sock.getsockname()[1]
-
-
-@contextmanager
-def running(command, port, log, env=None):
-    with log.open("w") as out:
-        proc = subprocess.Popen([str(c) for c in command], stdin=subprocess.DEVNULL, stdout=out, stderr=subprocess.STDOUT, env={**os.environ, **(env or {})})
-        try:
-            for _ in range(400):
-                with socket.socket() as probe:
-                    if probe.connect_ex(("127.0.0.1", port)) == 0:
-                        break
-                if proc.poll() is not None:
-                    raise SystemExit(f"{command[0]} stopped: {log.read_text()[-500:]}")
-                time.sleep(0.1)
-            else:
-                raise SystemExit(f"{command[0]} did not listen in time: {log.read_text()[-500:]}")
-            yield
-        finally:
-            proc.terminate()
-            try:
-                proc.wait(15)
-            except subprocess.TimeoutExpired:
-                proc.kill()
-                proc.wait()
-
-
 def probe(port):
     out = {}
     for name, groups in CLIENTS.items():
@@ -72,46 +39,33 @@ def probe(port):
     return out
 
 
-def nats(binary, tmp, certs, name, setting):
-    port, config = free_port(), tmp / f"nats-{name.replace(' ', '-')}.conf"
-    # handshake_first lets a plain TLS client connect; by default NATS sends a line of text first.
-    config.write_text(f'listen: 127.0.0.1:{port}\ntls {{\n cert_file: "{certs}/broker.crt"\n key_file: "{certs}/broker.key"\n handshake_first: true\n {setting}\n}}\n')
-    with running([binary, "-c", config], port, config.with_suffix(".log")):
+def nats(root, name, setting):
+    config = f"nats-{name.replace(' ', '-')}.conf"
+    (root / config).write_text(f'tls {{\n cert_file: "certs/broker.crt"\n key_file: "certs/broker.key"\n {setting}\n}}\n')
+    with brokers.serve(root, {"server": "nats", "config": config}) as port:
         return f"nats, {name}", probe(port)
 
 
-def minio(binary, tmp, certs):
-    port, folder = free_port(), tmp / "minio-certs"
-    folder.mkdir()
-    (folder / "public.crt").write_bytes((certs / "broker.crt").read_bytes())
-    (folder / "private.key").write_bytes((certs / "broker.key").read_bytes())
-    command = [binary, "server", "--certs-dir", folder, "--address", f"127.0.0.1:{port}", "--console-address", f"127.0.0.1:{free_port()}", tmp / "minio-data"]
-    with running(command, port, tmp / "minio.log", {"MINIO_ROOT_USER": "labuser", "MINIO_ROOT_PASSWORD": "labpassword"}):
-        return "minio, default", probe(port)
-
-
-def kafka(home, java_home, tmp, certs, name, options):
-    port, controller, slug = free_port(), free_port(), name.replace(" ", "-")
-    store, config = tmp / f"kafka-{slug}.pem", tmp / f"kafka-{slug}.properties"
-    store.write_bytes((certs / "broker.key").read_bytes() + (certs / "broker.crt").read_bytes())
-    config.write_text("\n".join([
-        "process.roles=broker,controller", "node.id=1", f"controller.quorum.bootstrap.servers=127.0.0.1:{controller}",
-        f"listeners=SSL://127.0.0.1:{port},CONTROLLER://127.0.0.1:{controller}", "controller.listener.names=CONTROLLER",
-        "inter.broker.listener.name=SSL", "listener.security.protocol.map=CONTROLLER:PLAINTEXT,SSL:SSL",
-        "ssl.keystore.type=PEM", f"ssl.keystore.location={store}", "ssl.truststore.type=PEM", f"ssl.truststore.location={certs}/root.crt",
-        "ssl.endpoint.identification.algorithm=", f"log.dirs={tmp}/kafka-{slug}-data", "offsets.topic.replication.factor=1", ""]))
-    env = {"LOG_DIR": f"{tmp}/kafka-{slug}-logs", "KAFKA_HEAP_OPTS": "-Xmx512m", "KAFKA_OPTS": options}
-    if java_home:
-        env["JAVA_HOME"] = str(java_home)
-    tool = home / "bin/kafka-storage.sh"
-    cluster = subprocess.run([tool, "random-uuid"], capture_output=True, text=True, check=True, env={**os.environ, **env}).stdout.split()[-1]
-    subprocess.run([tool, "format", "--standalone", "-t", cluster, "-c", config], capture_output=True, check=True, env={**os.environ, **env})
-    with running([home / "bin/kafka-server-start.sh", config], port, config.with_suffix(".log"), env):
+def kafka(root, name, options):
+    config, java = f"kafka-{name.replace(' ', '-')}.properties", f"kafka-{name.replace(' ', '-')}.sh"
+    (root / config).write_text("")
+    (root / java).write_text(f'KAFKA_OPTS="{options}"\n')
+    with brokers.serve(root, {"server": "kafka", "config": config, "java_options": java, "certificate": "broker"}) as port:
         return f"kafka, {name}", probe(port)
 
 
-def version(command, pattern, env=None):
-    done = subprocess.run([str(c) for c in command], capture_output=True, text=True, env={**os.environ, **(env or {})})
+def minio(root, binary):
+    port, folder = brokers.free_port(), root / "minio-certs"
+    folder.mkdir()
+    (folder / "public.crt").write_bytes((root / "certs/broker.crt").read_bytes())
+    (folder / "private.key").write_bytes((root / "certs/broker.key").read_bytes())
+    command = [binary, "server", "--certs-dir", folder, "--address", f"127.0.0.1:{port}", "--console-address", f"127.0.0.1:{brokers.free_port()}", root / "minio-data"]
+    with brokers.running(command, port, root / "minio.log", env={"MINIO_ROOT_USER": "labuser", "MINIO_ROOT_PASSWORD": "labpassword"}):
+        return "minio, default", probe(port)
+
+
+def version(command, pattern):
+    done = subprocess.run([str(c) for c in command], capture_output=True, text=True)
     found = re.search(pattern, done.stdout + done.stderr)
     return found[1] if found else "unknown"
 
@@ -126,18 +80,21 @@ def main():
     args = parser.parse_args()
     versions = {"openssl client": version([openssl.binary(), "version"], r"OpenSSL (\S+)")}
     with tempfile.TemporaryDirectory() as folder:
-        tmp = Path(folder)
-        certs, jobs = lab.build(REPO / "lab/pipelines/P3-message-stream", tmp / "p3") / "certs", []
+        root, jobs = lab.build(REPO / "lab/pipelines/P3-message-stream", Path(folder) / "p3"), []
         if args.nats:
+            os.environ["PQCMIG_NATS"] = args.nats
             versions["nats-server"] = version([args.nats, "--version"], r"v(\d\S+)")
-            jobs += [(nats, args.nats, tmp, certs, *item) for item in NATS.items()]
+            jobs += [(nats, root, *item) for item in NATS.items()]
         if args.minio:
             versions["minio"] = version([args.minio, "--version"], r"RELEASE\.(\S+)")
-            jobs.append((minio, args.minio, tmp, certs))
+            jobs.append((minio, root, args.minio))
         if args.kafka:
+            os.environ["PQCMIG_KAFKA"] = str(args.kafka)
+            if args.java_home:
+                os.environ["JAVA_HOME"] = str(args.java_home)
             versions["kafka"] = args.kafka.resolve().name.rpartition("-")[2]
             versions["java"] = version([args.java_home / "bin/java" if args.java_home else "java", "-version"], r'version "([^"]+)"')
-            jobs += [(kafka, args.kafka.resolve(), args.java_home, tmp, certs, *item) for item in KAFKA.items()]
+            jobs += [(kafka, root, *item) for item in KAFKA.items()]
         if not jobs:
             parser.error("give at least one of --nats, --minio and --kafka")
         with ThreadPoolExecutor(3) as pool:

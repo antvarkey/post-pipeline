@@ -63,6 +63,8 @@ def cmd_plan(args, policy):
     for item in plan["items"]:
         counts[item["disposition"]] = counts.get(item["disposition"], 0) + 1
     print(", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+    for note in plan["notes"]:
+        print(f"note: {note}")
     _write(args.out, plan)
 
 

@@ -37,7 +37,7 @@ def migrate(name):
                "migrated": evaluate.rate(summary["migrated_assets"], summary["vulnerable_assets"]), "posture": summary}
         endpoints = lab.context(root).get("endpoints", [])
         if endpoints:
-            with lab.serve(root, endpoints[0]["config"]) as port:
+            with validate.serve(root, endpoints[0]) as port:
                 probes = {"classical": ["-groups", "X25519", "-sigalgs", validate.CLASSICAL_SIGALGS],
                           "hybrid_kex": ["-groups", "X25519MLKEM768", "-sigalgs", validate.CLASSICAL_SIGALGS],
                           "hybrid_kex_mldsa_cert": ["-groups", "X25519MLKEM768", "-sigalgs", "mldsa65"]}

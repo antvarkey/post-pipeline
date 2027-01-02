@@ -49,19 +49,19 @@
     }
   },
   "migrated_without_manual_work": {
-    "value": 0.264,
-    "hits": 28,
+    "value": 0.311,
+    "hits": 33,
     "total": 106,
     "ci95": [
-      0.19,
-      0.355
+      0.231,
+      0.405
     ]
   },
   "rollback": {
     "injected_faults": 12,
     "restored": 12,
-    "median_seconds": 0.07,
-    "max_seconds": 0.13
+    "median_seconds": 0.08,
+    "max_seconds": 0.1
   },
   "pipelines": {
     "P1-tls-model-api": {
@@ -90,11 +90,11 @@
       "handshake_bytes": {
         "classical": {
           "read": 2389,
-          "written": 324
+          "written": 326
         },
         "hybrid_kex": {
           "read": 3463,
-          "written": 1500
+          "written": 1502
         },
         "hybrid_kex_mldsa_cert": {
           "read": 15855,
@@ -127,12 +127,12 @@
       },
       "handshake_bytes": {
         "classical": {
-          "read": 868,
-          "written": 324
+          "read": 867,
+          "written": 326
         },
         "hybrid_kex": {
-          "read": 1943,
-          "written": 1500
+          "read": 1942,
+          "written": 1502
         },
         "hybrid_kex_mldsa_cert": {
           "read": 10276,
@@ -141,25 +141,42 @@
       }
     },
     "P3-message-stream": {
-      "status": "nothing_to_do",
+      "status": "migrated",
       "dispositions": {
-        "manual": 20
+        "auto": 5,
+        "manual": 9,
+        "residual": 2,
+        "blocked": 4
       },
       "migrated": {
-        "value": 0.0,
-        "hits": 0,
+        "value": 0.25,
+        "hits": 5,
         "total": 20,
         "ci95": [
-          0,
-          0.161
+          0.112,
+          0.469
         ]
       },
       "posture": {
         "dimension": "cryptographic_posture",
-        "pq_available": 0.0,
-        "pq_only": 0.0,
+        "pq_available": 35.7,
+        "pq_only": 11.9,
         "vulnerable_assets": 20,
-        "migrated_assets": 0
+        "migrated_assets": 5
+      },
+      "handshake_bytes": {
+        "classical": {
+          "read": 1414,
+          "written": 326
+        },
+        "hybrid_kex": {
+          "read": 2488,
+          "written": 1502
+        },
+        "hybrid_kex_mldsa_cert": {
+          "read": 10276,
+          "written": 1442
+        }
       }
     },
     "P4-artifact-signing": {
@@ -209,12 +226,12 @@
       },
       "handshake_bytes": {
         "classical": {
-          "read": 835,
-          "written": 324
+          "read": 836,
+          "written": 326
         },
         "hybrid_kex": {
-          "read": 1910,
-          "written": 1500
+          "read": 1912,
+          "written": 1502
         },
         "hybrid_kex_mldsa_cert": {
           "read": 10276,

@@ -11,7 +11,7 @@ from pathlib import Path
 
 import yaml
 
-from . import lab, validate
+from . import brokers, lab, validate
 from . import plan as planning
 from .discover import scan
 
@@ -66,11 +66,13 @@ def restore(root: Path, manifest: Path) -> None:
 
 
 def _replace_line(path: Path, old: str, new: str, line: int) -> None:
-    lines = path.read_text(encoding="utf-8").split("\n")
-    matches = [i for i, text in enumerate(lines) if text == old]
+    """Replace a setting. `old` can span several lines; the match nearest to `line` is used."""
+    lines, wanted = path.read_text(encoding="utf-8").split("\n"), old.split("\n")
+    matches = [i for i in range(len(lines)) if lines[i:i + len(wanted)] == wanted]
     if not matches:
         raise ExecutionError(f"{path.name}: expected line not found")
-    lines[min(matches, key=lambda i: abs(i + 1 - line))] = new
+    start = min(matches, key=lambda i: abs(i + 1 - line))
+    lines[start:start + len(wanted)] = new.split("\n")
     path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
 
 
@@ -84,6 +86,10 @@ def apply(root: Path, action: dict) -> set[str]:
         return {p.relative_to(root).as_posix() for p in lab.issue(root / "certs", spec, action["target"], ".pq")}
     if action["kind"] == "serve_cert":
         path, name = root / action["file"], action["name"]
+        if action["server"] == "nats":
+            new = brokers.serve_certificate(path.read_text(encoding="utf-8"), name, action["mode"])
+            path.write_text(new, encoding="utf-8", newline="\n")
+            return {action["file"]}
         lines = path.read_text(encoding="utf-8").split("\n")
         out = []
         for text in lines:

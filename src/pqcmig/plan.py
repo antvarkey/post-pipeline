@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
-from . import lab
+from . import brokers, lab
 from .assess import capability
 from .model import Finding
 
@@ -85,8 +85,19 @@ def create(root: Path, findings: list[Finding], policy: dict, profile_name: str 
         add(f"cert:{name}", 2 if spec.get("ca") else 3, "issue_cert", score,
             needs=[f"cert:{parent}"] if parent else [], name=name, target=signature)
 
-    served = {}   # leaf certificate name -> nginx configs that present it
+    served = {}   # leaf certificate name -> configs that present it
+    broker_files, kafka_certs, notes = {}, set(), []   # broker_files: every file that holds a broker's TLS settings
     for endpoint in context.get("endpoints", []):
+        if server := endpoint.get("server"):
+            if not profile[server]:
+                continue
+            broker_files |= {endpoint[k]: server for k in ("config", "java_options") if k in endpoint}
+            notes += [f"{endpoint['config']}: {text}" for when, text in policy["capabilities"][server]["notes"].items() if when in ("any", mode)]
+            if server == "kafka":
+                kafka_certs.add(endpoint["certificate"])
+            else:
+                served.setdefault(brokers.certificate(root, endpoint), []).append(endpoint["config"])
+            continue
         for chain in lab.directives(root / endpoint["config"]).get("ssl_certificate", []):
             served.setdefault(Path(chain).name.split(".")[0], []).append(endpoint["config"])
 
@@ -94,28 +105,51 @@ def create(root: Path, findings: list[Finding], policy: dict, profile_name: str 
     used = set(served)
     if (root / "signing.yaml").exists():
         used |= {s["name"] for s in lab.load_yaml(root / "signing.yaml")["signers"]}
-    for name in list(used):
-        while specs[name].get("issuer"):
-            name = specs[name]["issuer"]
-            used.add(name)
+    for group in (used, kafka_certs):
+        for name in list(group):
+            while specs[name].get("issuer"):
+                name = specs[name]["issuer"]
+                group.add(name)
 
     for f in vulnerable:
         cap = capability(f, policy)
         name = Path(f.file).name.split(".")[0]
-        if f.component == "pki" and name in specs and name not in used:
+        if f.component == "pki" and name in kafka_certs and name not in used:
+            dispose(f, "blocked", policy["capabilities"]["kafka"]["signature"]["reason"])
+        elif f.component == "pki" and name in specs and name not in used:
             dispose(f, "manual", "No supported component presents this certificate; its user must be migrated by hand")
         elif f.component == "pki" and name in specs and f.family != "SHA1":
             cert_action(name, f.score)
             for config in served.get(name, []):
                 add(f"serve:{config}", 4, "serve_cert", f.score, needs=[f"cert:{name}"], file=config, name=name,
-                    mode=mode, target=signature)
-            dispose(f, "auto", action=f"cert:{name}", fallback=True)
+                    mode=mode, target=signature, server=broker_files.get(config, "nginx"))
+            if name in kafka_certs:   # not migrated while one of its users cannot be
+                dispose(f, "blocked", policy["capabilities"]["kafka"]["signature"]["reason"])
+            else:
+                dispose(f, "auto", action=f"cert:{name}", fallback=True)
         elif f.component == "signing":
             signer = next(s for s in lab.load_yaml(root / f.file)["signers"] if s["alg"].startswith(f.family))["name"]
             cert_action(signer, f.score)
             add(f"sign:{f.file}", 5, "dual_sign", f.score, needs=[f"cert:{signer}"], file=f.file, name=signer,
                 target=signature, mode=mode)
             dispose(f, "auto", action=f"sign:{f.file}", fallback=True)
+        elif f.file in broker_files and (broker_change := _broker(root, f, profile[broker_files[f.file]][mode])):
+            first, old, new, key = broker_change
+            action_id = f"set:{f.file}:{first}"
+            if old == new and f.family != "TLS-LEGACY":
+                dispose(f, "residual", "Already the target value; classical groups are the fallback")
+                continue
+            add(action_id, 1, "set_line", f.score, file=f.file, line=first, old=old, new=new, target=f"{key} for {profile['expect_group']}")
+            if key == "ssl.cipher.suites" and f.family == "ECDH" and mode == "hybrid":
+                dispose(f, "residual", "ECDHE ciphers are the TLS 1.2 fallback; remove them in pq-only mode")
+            else:
+                dispose(f, "auto", action=action_id, fallback=f.primitive == "kex" and key != "ssl.cipher.suites")
+        elif broker_files.get(f.file) == "nats" and f.family == "ECDH" and "ECDHE" in f.params:
+            pinned = next((f"set:{x.file}:{c[0]}" for x in vulnerable if x.file == f.file and (c := _broker(root, x, profile["nats"][mode]))), None)
+            if mode == "pq-only" and pinned:
+                dispose(f, "auto", "Unused once only PQ groups are allowed", pinned)
+            else:
+                dispose(f, "residual", "ECDHE ciphers are the TLS 1.2 fallback")
         elif f.component in {"nginx", "openssh"}:
             line = _line(root, f)
             change = _setting(f, line, policy, profile, mode)
@@ -145,6 +179,9 @@ def create(root: Path, findings: list[Finding], policy: dict, profile_name: str 
                         "No template for this setting in the selected profile")
             else:
                 dispose(f, cap["status"], cap["reason"])
+        elif cap["status"] == "auto" and f.component in {"nats", "kafka"}:
+            dispose(f, "manual", "No template for this setting in the selected profile" if not profile[f.component] else
+                    "No template for this setting, or the broker is not listed under endpoints in pipeline.yaml")
         elif cap["status"] == "auto":
             # Templates only cover what pki.yaml and the served configs describe, not, say, a key inside a Kubernetes Secret.
             dispose(f, "manual", "Not part of this pipeline's PKI, so there is nothing to reissue it from")
@@ -156,13 +193,20 @@ def create(root: Path, findings: list[Finding], policy: dict, profile_name: str 
     plan = {
         "schema": 1, "created": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "pipeline": root.name, "type": context.get("type", "unknown"), "profile": profile_name, "mode": mode,
-        "policy_version": policy["version"], "actions": ordered, "items": items,
+        "policy_version": policy["version"], "actions": ordered, "items": items, "notes": notes,
         "preconditions": {f: sha256(root / f) for f in files},
     }
     problems = check(plan, root, policy, {f.id for f in vulnerable})
     if problems:
         raise ValueError("planner produced an invalid plan: " + "; ".join(problems))
     return plan
+
+
+def _broker(root: Path, finding: Finding, values: dict) -> tuple[int, str, str, str] | None:
+    """(first line, old text, new text, setting) for a finding in a broker setting that the policy has a value for."""
+    first, old = brokers.block((root / finding.file).read_text(encoding="utf-8").splitlines(), finding.line)
+    key = brokers.setting(old)
+    return (first, old, brokers.rewrite(old, values[key]), key) if key in values else None
 
 
 def _tls13_only(root, finding, policy, add) -> str:
@@ -226,7 +270,12 @@ def check(plan: dict, root: Path, policy: dict, vulnerable: set[str]) -> list[st
         elif a["kind"] == "set_line":
             allowed = [profile["tls_groups"][plan["mode"]], policy["tls_protocols"][plan["mode"]], policy["tls12_ciphers"]]
             allowed += [profile["ssh_kex"][plan["mode"]]] if profile["ssh_kex"] else []
-            if a["new"] not in [_replace_value(a["old"], v) for v in allowed]:
+            if key := brokers.setting(a["old"]):
+                fine = [brokers.rewrite(a["old"], profile[s][plan["mode"]][key]) for s in ("nats", "kafka")
+                        if profile[s] and key in profile[s][plan["mode"]]]
+            else:
+                fine = [_replace_value(a["old"], v) for v in allowed]
+            if a["new"] not in fine:
                 problems.append(f"{a['id']} writes a value the policy does not allow")
         else:
             problems.append(f"{a['id']} has unknown kind {a['kind']}")

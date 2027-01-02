@@ -5,3 +5,7 @@ exposure: internal
 sensitivity: confidential
 secrecy_years: 7
 validity_years: 2
+endpoints:
+  - {name: control, config: nats.conf, server: nats}
+  # Kafka takes its TLS groups from the Java options. `certificate` is the one in its keystore.
+  - {name: events, config: server.properties, server: kafka, java_options: broker-env.sh, certificate: broker}

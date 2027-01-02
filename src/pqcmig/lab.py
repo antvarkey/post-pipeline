@@ -51,7 +51,8 @@ def key_args(alg: str) -> list[str]:
         return ["-algorithm", "RSA", "-pkeyopt", f"rsa_keygen_bits:{alg[4:]}"]
     if alg.startswith("EC-"):
         return ["-algorithm", "EC", "-pkeyopt", f"ec_paramgen_curve:{alg[3:].replace('P', 'P-').replace('--', '-')}"]
-    return ["-algorithm", alg]
+    # OpenSSL's default ML-DSA key file holds the seed and the expanded key. Go refuses it (seen with nats-server 2.15.4), so write the seed.
+    return ["-algorithm", alg, *(["-provparam", "ml-dsa.output_formats=seed-only"] if alg.startswith("ML-DSA") else [])]
 
 
 def issue(certs: Path, spec: dict, alg: str, suffix: str = "") -> list[Path]:
@@ -106,16 +107,24 @@ def directives(config: Path) -> dict[str, list[str]]:
     return found
 
 
-@contextmanager
 def serve(root: Path, config: str):
     """Serve the endpoint described by an nginx config on a free loopback port."""
     conf = directives(Path(root) / config)
     chains, keys = conf.get("ssl_certificate", []), conf.get("ssl_certificate_key", [])
-    if not chains or len(chains) != len(keys) or len(chains) > 2:
-        raise LabError(f"{config}: expected one or two matching certificate and key pairs")
+    if len(chains) != len(keys):
+        raise LabError(f"{config}: certificates and keys do not match up")
+    return tls_server(root, list(zip(chains, keys)), *(conf.get(k, [""])[0] for k in ("ssl_ecdh_curve", "ssl_ciphers")),
+                      conf.get("ssl_protocols", ["TLSv1.2 TLSv1.3"])[0].split(), config)
+
+
+@contextmanager
+def tls_server(root: Path, pairs: list[tuple[str, str]], groups: str, ciphers: str, protocols: list[str], config: str):
+    """Run `openssl s_server` with these settings and yield its port. `config` only names the source in errors."""
+    if not 1 <= len(pairs) <= 2:
+        raise LabError(f"{config}: expected one or two certificate and key pairs")
     with tempfile.TemporaryDirectory() as tmp:
         args = []
-        for prefix, chain, key in zip(("", "d"), chains, keys):
+        for prefix, chain, key in zip(("", "d"), *zip(*pairs)):
             blocks = re.findall(r"-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----\n?",
                                 (root / chain).read_text())
             if not blocks:
@@ -127,11 +136,10 @@ def serve(root: Path, config: str):
                 rest = Path(tmp) / f"{prefix}chain.crt"
                 rest.write_text("".join(blocks[1:]))
                 args += [f"-{prefix}cert_chain", rest]
-        if "ssl_ecdh_curve" in conf:
-            args += ["-groups", conf["ssl_ecdh_curve"][0]]
-        if "ssl_ciphers" in conf:
-            args += ["-cipher", conf["ssl_ciphers"][0]]
-        protocols = conf.get("ssl_protocols", ["TLSv1.2 TLSv1.3"])[0].split()
+        if groups:
+            args += ["-groups", groups]
+        if ciphers:
+            args += ["-cipher", ciphers]
         args += [flag for name, flag in (("TLSv1", "-no_tls1"), ("TLSv1.1", "-no_tls1_1"),
                                          ("TLSv1.2", "-no_tls1_2"), ("TLSv1.3", "-no_tls1_3")) if name not in protocols]
         for _ in range(3):   # another process can take the free port before we bind it
