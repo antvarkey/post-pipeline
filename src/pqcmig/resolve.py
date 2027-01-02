@@ -493,7 +493,7 @@ def _all(node: Node):
         stack += item.kids
 
 
-RELEVANT = re.compile(r"(?i)alg|[rpe]s(?:256|384|512)|rsa|dsa|ecd|25519|x448|sha_?-?1|md5|curve|crypto|tls|ssl|jw[tsk]|cipher|[\"']ec[\"']|p-?256|sign|diffie|\bdh|rc4|arcfour|des3|3des|elliptic")
+RELEVANT = re.compile(r"(?i)alg|objectidentifier|1[._]2[._]840|1[._]3[._]1[03]|[rpe]s(?:256|384|512)|rsa|dsa|ecd|25519|x448|sha_?-?1|md5|curve|crypto|tls|ssl|jw[tsk]|cipher|[\"']ec[\"']|p-?256|sign|diffie|\bdh|rc4|arcfour|des3|3des|elliptic")
 
 
 def scan(root: Path, modules: list[Module]) -> dict[Path, list[Use]]:
