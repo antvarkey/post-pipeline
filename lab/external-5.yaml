@@ -1,0 +1,360 @@
+# External evaluation set 5: 71 files drawn at random from 25 projects that sets 1 to 4 do not use, up to 3 each, from the
+# non-test source files with at least 3 lines that name a vulnerable or broken algorithm.
+#
+# Drawn and labelled by hand after the scanner was frozen in commit 9770dae, and before it was run on them, by the rule of set 4.
+# A file that implements an algorithm itself, such as sha1.c, selects nothing and is expected to be silent.
+- repo: home-assistant/core
+  commit: 6384c637bfa2230cf21ec3d17d49ab3e1d1d723e
+  path: homeassistant/helpers/template/extensions/crypto.py
+  sha256: 9ddacfa7a6f983c61cf64dbc44699f9438c039ae3d4d14ffdcb3bd3be6ba4a34
+  labels: {MD5: [22, 47], SHA1: [25, 52]}
+- repo: home-assistant/core
+  commit: 6384c637bfa2230cf21ec3d17d49ab3e1d1d723e
+  path: homeassistant/components/teslemetry/config_flow.py
+  sha256: d43da261da12bbd743cbf08fd33a6a1e084bfb393d4c85b515a99d70cdf25a3d
+  labels: {RSA: [633, 671]}
+- repo: home-assistant/core
+  commit: 6384c637bfa2230cf21ec3d17d49ab3e1d1d723e
+  path: homeassistant/util/ssl.py
+  sha256: 0ff189fdcfeb73c2e9e90a3776893ff71102ae873b025ae42c0f45e96ee0334e
+  labels: {ECDH: [59, 60, 61, 62, 63, 64, 67, 68, 69, 70, 71, 72, 73, 74, 79, 80, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 104, 105, 106, 107, 108, 109], DH: [65, 66, 75, 76, 77, 78, 81], RSA: [82, 83, 84, 85, 86, 87, 88], 3DES: [79, 80, 81, 88]}
+- repo: getsentry/sentry
+  commit: f6bf8d1e8aef0cb0563be64f35e8f543eda64c90
+  path: src/sentry/integrations/data_forwarding/splunk/forwarder.py
+  sha256: ad502f714cce10c5e1b5e9c608fc4f08b627a9ef091205af86bc5a6323cf13c5
+  labels: {MD5: [79, 124]}
+- repo: getsentry/sentry
+  commit: f6bf8d1e8aef0cb0563be64f35e8f543eda64c90
+  path: src/sentry/integrations/jira_server/client.py
+  sha256: 369f4e5806ffef0e502d38f2e44896eb07ed87173be1fe3f00c760a2e0b9c44b
+  labels: {RSA: [92, 288, 304, 348]}
+- repo: getsentry/sentry
+  commit: f6bf8d1e8aef0cb0563be64f35e8f543eda64c90
+  path: src/sentry/models/releasefile.py
+  sha256: 42247833c43332414a1067111fcc4a652e88d98e693283289a9ed8fa859b70f4
+  labels: {SHA1: [150, 151, 392]}
+- repo: apache/superset
+  commit: 635c127d7e36d348e2efe548303df670d5decd9f
+  path: superset/utils/hashing.py
+  sha256: 3259fa21daf7cdce1fd7656a8807ba34732510551a8a2c0f3ec0cdd24d4221fa
+  labels: {MD5: [55, 64]}
+- repo: apache/superset
+  commit: 635c127d7e36d348e2efe548303df670d5decd9f
+  path: superset/extensions/ssh.py
+  sha256: 54c5532389d76393ee01beacd4254066a789f09d9f73959c5b72edcf94fa9c9f
+  labels: {RSA: [54], ECDSA: [54], EDDSA: [54]}
+- repo: apache/superset
+  commit: 635c127d7e36d348e2efe548303df670d5decd9f
+  path: RELEASING/verify_release.py
+  sha256: 1dd46fbe939c9a943234867cca91aea5ecc51855124377a7609fbbe691ebddf9
+  labels: {}
+- repo: apache/airflow
+  commit: 1daa50ee06d73d36646554f0277440d9c3431fd9
+  path: airflow-core/src/airflow/models/dagbag.py
+  sha256: c8fe12dbdcacc0894996d1765545b9673b782652cd3a9502c3e0778cbaef748d
+  labels: {MD5: [388]}
+- repo: apache/airflow
+  commit: 1daa50ee06d73d36646554f0277440d9c3431fd9
+  path: providers/ssh/src/airflow/providers/ssh/hooks/ssh.py
+  sha256: 38c120fd1cb5cafc5657fb838f9c204f98b39a4a4f8618e160f463dff7abe4ec
+  labels: {RSA: [57, 108, 114, 484, 700], ECDSA: [58, 59, 60, 61, 109, 115, 116, 117, 118], EDDSA: [62, 110, 119]}
+- repo: apache/airflow
+  commit: 1daa50ee06d73d36646554f0277440d9c3431fd9
+  path: airflow-core/src/airflow/api_fastapi/auth/tokens.py
+  sha256: 4a0182f116a6a4bc8be14d707a8d36078ff314d47185cb0952b6f86818cf68cf
+  labels: {RSA: [96, 501, 517], EDDSA: [98, 519]}
+- repo: abpframework/abp
+  commit: 70ae357b3b28d2312aab40de56206974b8ef9855
+  path: framework/src/Volo.Abp.Core/Volo/Abp/Internal/Telemetry/Constants/DeviceManager.cs
+  sha256: 18a9832cc7a1f1b04024809ed0db683ef12ac16e98dd56fe07dbd8cf0cef1ca3
+  labels: {MD5: [101, 103]}
+- repo: abpframework/abp
+  commit: 70ae357b3b28d2312aab40de56206974b8ef9855
+  path: modules/identityserver/src/Volo.Abp.IdentityServer.Domain/Volo/Abp/IdentityServer/AbpIdentityServerBuilderExtensions.cs
+  sha256: 99b70bede87699ce5b56ba65b055f5a09b23593ddd5768570992a4803a03f700
+  labels: {}
+- repo: abpframework/abp
+  commit: 70ae357b3b28d2312aab40de56206974b8ef9855
+  path: modules/blogging/src/Volo.Blogging.Web/Areas/Blog/Helpers/TagHelpers/GravatarTagHelper.cs
+  sha256: 6f4a3edd606ae16de668dc89bce4eddf4ddd9d470173777166da75a139915293
+  labels: {MD5: [125]}
+- repo: umbraco/Umbraco-CMS
+  commit: 46668fd53373f6fdd40919f818f9e8e2d464e70d
+  path: src/Umbraco.Core/Security/LegacyPasswordSecurity.cs
+  sha256: f3b317b87f9c7244bf6da390cf6c585db2290e0fbe0912da8b286f22bf97c887
+  labels: {SHA1: [89, 238, 239], MD5: [243]}
+- repo: umbraco/Umbraco-CMS
+  commit: 46668fd53373f6fdd40919f818f9e8e2d464e70d
+  path: src/Umbraco.Core/HashGenerator.cs
+  sha256: e960a94083d7aee1494a8b4ae96fa06a05c8811aea2a8bcfa44ef681c9b31fdb
+  labels: {SHA1: [152], MD5: [152]}
+- repo: umbraco/Umbraco-CMS
+  commit: 46668fd53373f6fdd40919f818f9e8e2d464e70d
+  path: src/Umbraco.Infrastructure/Persistence/Repositories/Implement/RedirectUrlRepository.cs
+  sha256: ab4536e17eb368becc8eb850b0abf132cb565bb31fffcb298a50592d0a0f4270
+  labels: {SHA1: [49, 103, 132, 337]}
+- repo: nushell/nushell
+  commit: a77dd7c8f925aa209dc219a446c82dafe3b9e9a1
+  path: crates/nu-cli/src/menus/help_completions.rs
+  sha256: 4b6f339fce706fc2fdd506b72ad776c38c11a594b7639e39649b1ea8cf6d7660
+  labels: {}
+- repo: nushell/nushell
+  commit: a77dd7c8f925aa209dc219a446c82dafe3b9e9a1
+  path: crates/nu-command/src/hash/md5.rs
+  sha256: 6ae5ba0630e533e97d96df30513d9e410552fd7656b384a89bf067a4a9ba94c5
+  labels: {MD5: [75, 85, 103]}
+- repo: nushell/nushell
+  commit: a77dd7c8f925aa209dc219a446c82dafe3b9e9a1
+  path: crates/nu-command/src/random/uuid.rs
+  sha256: 38215ef79e936057e9410d3306eb69dd9919190f11ff51376cb43b3ce9e44489
+  labels: {MD5: [143]}
+- repo: RustPython/RustPython
+  commit: 753b17d11aaad6e4191588458237f9b5d7516f62
+  path: crates/wasm/src/ssl.rs
+  sha256: e2ef374d07d8f1e106a995bcf28463f7af72f78627270ac966f3516cce9d538f
+  labels: {}
+- repo: RustPython/RustPython
+  commit: 753b17d11aaad6e4191588458237f9b5d7516f62
+  path: crates/stdlib/src/md5.rs
+  sha256: 379c965087672d542640f35726458cf8d25a4e204efc73994c691228763350a2
+  labels: {MD5: [12]}
+- repo: RustPython/RustPython
+  commit: 753b17d11aaad6e4191588458237f9b5d7516f62
+  path: crates/host_env/src/ssl/config.rs
+  sha256: 1c2eaba476cfd0f6e6aeae668bf6144e6a946c9047bd08b27d8e6754cfd47dfb
+  labels: {}
+- repo: matrix-org/matrix-rust-sdk
+  commit: 760b18645c2f97d95d2c878ecf7e2cdea8ce04bc
+  path: crates/matrix-sdk-crypto/src/types/mod.rs
+  sha256: 35ab863954ebb67c9b20d21b78899021a9884906755410b9f15058fcbf7b8292
+  labels: {ECDH: [146, 251, 256, 321, 345]}
+- repo: matrix-org/matrix-rust-sdk
+  commit: 760b18645c2f97d95d2c878ecf7e2cdea8ce04bc
+  path: crates/matrix-sdk-crypto/src/x509/x509_verify.rs
+  sha256: 734fafb1141f4758f6dbe190ddd4e686cf3037b4ad24b683853aef6293f10f8b
+  labels: {EDDSA: [538, 542]}
+- repo: matrix-org/matrix-rust-sdk
+  commit: 760b18645c2f97d95d2c878ecf7e2cdea8ce04bc
+  path: crates/matrix-sdk-crypto/src/olm/group_sessions/mod.rs
+  sha256: e080ca28a924c9b33ed03b0ec27ebb9d24980ef1a139926dbcb2c0aba300ef06
+  labels: {EDDSA: [235, 309]}
+- repo: element-hq/element-x-android
+  commit: fdfdb02799cb56677ebf5fc27117e50703ea8a84
+  path: libraries/core/src/main/kotlin/io/element/android/libraries/core/hash/Hash.kt
+  sha256: cd2aabb3bf500adf9de56e5c35b89cd5a39363439dc3df16e25d6a6750b064d6
+  labels: {MD5: [18]}
+- repo: ktorio/ktor
+  commit: 5a35a5544c707a34163cff20c2ac5ea2796e7ad2
+  path: ktor-http/common/src/io/ktor/http/auth/SignatureAlgorithm.kt
+  sha256: 72203c7799c280ab4ed6e8d07fa784e3267df139d450c1ec2c0e92d35420da12
+  labels: {RSA: [219, 220, 221, 225, 226, 227], ECDSA: [222, 223, 224], EDDSA: [228, 229]}
+- repo: ktorio/ktor
+  commit: 5a35a5544c707a34163cff20c2ac5ea2796e7ad2
+  path: ktor-client/ktor-client-plugins/ktor-client-auth/common/src/io/ktor/client/plugins/auth/providers/DigestAuthProvider.kt
+  sha256: 49be43fa10c9076846a7d0fc40ced053d68c049b5212c6134e9ea38fc0fc77b9
+  labels: {MD5: [40, 100, 108, 159]}
+- repo: ktorio/ktor
+  commit: 5a35a5544c707a34163cff20c2ac5ea2796e7ad2
+  path: ktor-utils/web/src/io/ktor/util/Crypto.web.kt
+  sha256: 5e4177929f95c63c113aee45113275206463208d0aa3f8a2f1446068c548c254
+  labels: {MD5: [52], SHA1: [82]}
+- repo: akka/akka
+  commit: 87fcb0123c25cc87a9648f3da9f4b162696298b8
+  path: akka-pki/src/main/scala/akka/pki/pem/DERPrivateKeyLoader.scala
+  sha256: 91e0ed15c83a08cf8e02589af8074acf7426ddc7b0d46aa08190c76733dd5f64
+  labels: {RSA: [144, 212], ECDSA: [213, 265, 268, 271, 274, 277, 283, 284, 287, 288], ECDH: [214, 215], EDDSA: [216, 217]}
+- repo: akka/akka
+  commit: 87fcb0123c25cc87a9648f3da9f4b162696298b8
+  path: native-image-tests/local-scala/src/main/scala/com/lightbend/AkkaIOBehavior.scala
+  sha256: d9701a2ee9c01d09b116f0b90aa767f719adad822864d8e3c37e4e21db8cf63b
+  labels: {RSA: [193]}
+- repo: apache/flink
+  commit: 3e09a07c62b13fa1255c43467f140be74261f4ae
+  path: flink-core/src/main/java/org/apache/flink/configuration/SecurityOptions.java
+  sha256: f754d99afb7ed3d8d6459d94a2ec5e4ed50743505bfb36c4799ae5bcc50629fc
+  labels: {ECDH: [536]}
+- repo: apache/flink
+  commit: 3e09a07c62b13fa1255c43467f140be74261f4ae
+  path: flink-table/flink-table-common/src/main/java/org/apache/flink/table/functions/UserDefinedFunction.java
+  sha256: 043abf9a73a4fcf127984bec49d1e1b872d076fd23fd4b4681661d56bc4f19b7
+  labels: {MD5: [69]}
+- repo: apache/flink
+  commit: 3e09a07c62b13fa1255c43467f140be74261f4ae
+  path: flink-table/flink-table-common/src/main/java/org/apache/flink/table/utils/EncodingUtils.java
+  sha256: dbf10b6ee1ec22e4971b0a8b0575f1228c0a786535ef114cbe50d2afbdcc5ffb
+  labels: {MD5: [169]}
+- repo: elastic/elasticsearch
+  commit: d760e7c2441480d49327c928514f0510b2c2edfe
+  path: modules/repository-s3/src/main/java/org/elasticsearch/repositories/s3/S3ClientSettings.java
+  sha256: 916b571bc638fd775390e3b09e9ac252c44d422899046e3e9f1d4c2e130ed16a
+  labels: {}
+- repo: elastic/elasticsearch
+  commit: d760e7c2441480d49327c928514f0510b2c2edfe
+  path: x-pack/plugin/core/src/main/java/org/elasticsearch/xpack/core/XPackSettings.java
+  sha256: 3c49b9a63c5b98ec22c736f4ca2373e51edd5e737f5d42ced7ff7ec48d6a5aa2
+  labels: {ECDH: [249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288], RSA: [263, 264, 265, 266, 267, 268]}
+- repo: elastic/elasticsearch
+  commit: d760e7c2441480d49327c928514f0510b2c2edfe
+  path: modules/ip-location/src/main/java/org/elasticsearch/ingest/geoip/DatabaseReaderLazyLoader.java
+  sha256: aa84c2e2001e8099a2573bcf7a3f5d4b2f9078c5281e6961b0e3a37aaf69472d
+  labels: {}
+- repo: apache/cassandra
+  commit: afbf83d68d22b5106082adc076b26606aa33b58d
+  path: src/java/org/apache/cassandra/transport/messages/ExecuteMessage.java
+  sha256: 373b37fe93382913d1ee7baa9818836289393fa35055e445637baefd9777a8f0
+  labels: {}
+- repo: apache/cassandra
+  commit: afbf83d68d22b5106082adc076b26606aa33b58d
+  path: src/java/org/apache/cassandra/transport/messages/ResultMessage.java
+  sha256: ec1e079bd014eaebaba74968251d7a416e2c4a34d0b8c55a44f6339389b9bbd9
+  labels: {}
+- repo: apache/cassandra
+  commit: afbf83d68d22b5106082adc076b26606aa33b58d
+  path: src/java/org/apache/cassandra/cql3/QueryHandler.java
+  sha256: 4302539cb6c98da94f394281d593498471b56f576ab4425a47305e3d00af7347
+  labels: {}
+- repo: kubernetes/kubernetes
+  commit: 3d1b70f3f7e760cedf88d855849d48dfcde72bcf
+  path: staging/src/k8s.io/api/certificates/v1beta1/types_swagger_doc_generated.go
+  sha256: 03aac6c0eea1af2315423594f11a0198738e0d6a5ce2bef30dec97f5022bc00d
+  labels: {}
+- repo: kubernetes/kubernetes
+  commit: 3d1b70f3f7e760cedf88d855849d48dfcde72bcf
+  path: staging/src/k8s.io/apiserver/pkg/util/x509metrics/server_cert_deprecations.go
+  sha256: 0dfad51eb1bb70e8042269e247d1433383a59b2cd12c03936f4c0ae2fb7f5e45
+  labels: {}
+- repo: kubernetes/kubernetes
+  commit: 3d1b70f3f7e760cedf88d855849d48dfcde72bcf
+  path: staging/src/k8s.io/component-base/cli/flag/ciphersuites_flag.go
+  sha256: ca2c585ba72965d178b72f4350ae4762ea9fe200716250ff8b1e57b705f13f6a
+  labels: {ECDH: [38, 39], TLS-LEGACY: [115, 116]}
+- repo: etcd-io/etcd
+  commit: ebc79446e22b1771bc940bc5833cb7f5ecf01383
+  path: server/auth/jwt.go
+  sha256: 26e63be7d7a2168e76c31716bfe1d34a7fb5684d11bf66cc66a4cb5953d21488
+  labels: {}
+- repo: etcd-io/etcd
+  commit: ebc79446e22b1771bc940bc5833cb7f5ecf01383
+  path: server/auth/options.go
+  sha256: b7fd6583a67dd47edb937af8d007c0f7240284c47a1ca74db8b2768a8615fddb
+  labels: {RSA: [127, 134], ECDSA: [165, 172], EDDSA: [204, 213]}
+- repo: etcd-io/etcd
+  commit: ebc79446e22b1771bc940bc5833cb7f5ecf01383
+  path: client/pkg/transport/listener.go
+  sha256: 31927d05150e3bb062ca37a83c5bd4c088eb81dbe3acae4f0e8da7c638ead1b2
+  labels: {ECDSA: [322]}
+- repo: cockroachdb/cockroach
+  commit: 11147ab57483aac4cbd8bf18193ff0492f409db6
+  path: pkg/sqlproxy/authentication.go
+  sha256: f4348baccc9b30619175b18a892b3e109065a0eead9a9e8ed850726b744f504a
+  labels: {MD5: [79]}
+- repo: cockroachdb/cockroach
+  commit: 11147ab57483aac4cbd8bf18193ff0492f409db6
+  path: pkg/ccl/changefeedccl/cdctest/tls_util.go
+  sha256: d809870551b03591272a657a8f6ab7331ff1dbf4a49839b007b4647635aa2b38
+  labels: {RSA: [41, 95, 132, 142]}
+- repo: cockroachdb/cockroach
+  commit: 11147ab57483aac4cbd8bf18193ff0492f409db6
+  path: pkg/roachprod/vm/ibm/helpers.go
+  sha256: de53ba112363e2980032abeddc43493f8fb8d8740f7a85a9b9af85f6c9659277
+  labels: {SHA1: [1026], RSA: [1058], EDDSA: [1060]}
+- repo: nats-io/nats-server
+  commit: 164418744058e704ded16bd015c6804e6c06b5c0
+  path: server/tpm/js_ek_tpm_windows.go
+  sha256: bc3c1d3b28c77a2ec6196dc725e9416fac18b5076c7316f111723779d6bfa7d0
+  labels: {RSA: [57]}
+- repo: nats-io/nats-server
+  commit: 164418744058e704ded16bd015c6804e6c06b5c0
+  path: server/auth_callout.go
+  sha256: 22ee03e00633e6bafbcd330fe22240d9e2aed8647b63bb65381a58a35cf7a080
+  labels: {EDDSA: [132]}
+- repo: nats-io/nats-server
+  commit: 164418744058e704ded16bd015c6804e6c06b5c0
+  path: server/ciphersuites.go
+  sha256: 25557db1957cac272d5c6c6a6c7264f5ae308efaa1eefb667011b6515fc40c09
+  labels: {ECDH: [40, 41, 42, 43, 65, 66, 67, 74, 75, 76, 77]}
+- repo: gitlabhq/gitlabhq
+  commit: d7b9a6176ab4e279465ba3ee09922cde2b74de47
+  path: lib/api/helpers/packages/maven.rb
+  sha256: 23470c3908b2b943f5c872ed3393cd870d9b460862aa9b4811827cdc4e6ca917
+  labels: {}
+- repo: gitlabhq/gitlabhq
+  commit: d7b9a6176ab4e279465ba3ee09922cde2b74de47
+  path: lib/api/concerns/packages/conan/v1_endpoints.rb
+  sha256: bfc9efc86780a63c902ad70173c6e11307c1e5ef311578669d74837344d2ae6e
+  labels: {}
+- repo: gitlabhq/gitlabhq
+  commit: d7b9a6176ab4e279465ba3ee09922cde2b74de47
+  path: lib/api/project_import.rb
+  sha256: e91a4c14511a1248ed60361a97901a4dfea9b02055b274cf4616575f84d5e046
+  labels: {}
+- repo: forem/forem
+  commit: 686fd325c3f58004190c27bfa91ffdc909cab0b6
+  path: app/services/delegated_access/verifier.rb
+  sha256: c848a1cc25065a536cbfd0113604685fb8ad521970202b232648098c6824acc0
+  labels: {RSA: [49]}
+- repo: forem/forem
+  commit: 686fd325c3f58004190c27bfa91ffdc909cab0b6
+  path: app/services/mailchimp/bot.rb
+  sha256: 1995671a6d26aca809ff096b0c0a2a9fe21f4c02a99869fafa4a6a3533548f9b
+  labels: {MD5: [153]}
+- repo: phpmyadmin/phpmyadmin
+  commit: 45494552b2274cb8cb86785372cea3a77e963054
+  path: src/Controllers/Database/StructureController.php
+  sha256: 903f660b370a04efa6da2097841383f881aa7650d33879524d4a2084fa1d50f1
+  labels: {MD5: [397, 398]}
+- repo: phpmyadmin/phpmyadmin
+  commit: 45494552b2274cb8cb86785372cea3a77e963054
+  path: src/Controllers/Table/RelationController.php
+  sha256: c68dde2fae1b5a22fccd957801fdc5dbb5e70f04ac8c841dfeb2c85b4039225b
+  labels: {MD5: [245]}
+- repo: phpmyadmin/phpmyadmin
+  commit: 45494552b2274cb8cb86785372cea3a77e963054
+  path: src/InsertEditColumn.php
+  sha256: bdbaae13321da94444f55e85a6120391fd834c4c9e939cbe32f021837be3263f
+  labels: {MD5: [42]}
+- repo: wireshark/wireshark
+  commit: 55d6bc873342c251d39634504aeba274b7a7bde4
+  path: epan/dissectors/asn1/pkcs12/packet-pkcs12-template.c
+  sha256: 27b9b272e904a257fb84c5956b83e89966308c54a68c26379511ef7df8172208
+  labels: {SHA1: [157, 174], 3DES: [264], RC4: [269]}
+- repo: wireshark/wireshark
+  commit: 55d6bc873342c251d39634504aeba274b7a7bde4
+  path: epan/dissectors/packet-sstp.c
+  sha256: edf511b785e342bc39df8d3dfad2723d65326ad6c1ecb5fd0b57b67e31d66582
+  labels: {}
+- repo: wireshark/wireshark
+  commit: 55d6bc873342c251d39634504aeba274b7a7bde4
+  path: epan/dissectors/packet-sscop.c
+  sha256: c4b36e8d82d86e40deab2a1bd98162df1855a92738a50b1cdf5fdf71dccbf42d
+  labels: {}
+- repo: valkey-io/valkey
+  commit: cd9f4b3eaea82038df1914373461ef10e7d15afd
+  path: deps/libvalkey/src/tls.c
+  sha256: 77f7288681db3e782e0f575a0295741b5a2faaac4a4e2a450b31ce2dd6aff74d
+  labels: {}
+- repo: valkey-io/valkey
+  commit: cd9f4b3eaea82038df1914373461ef10e7d15afd
+  path: src/sha1.c
+  sha256: 06ce7151fd90b870a461a480d39fcc4a1bde0c40fa5193d0a23514cd6f0928a6
+  labels: {}
+- repo: valkey-io/valkey
+  commit: cd9f4b3eaea82038df1914373461ef10e7d15afd
+  path: src/cli_common.c
+  sha256: 34e7e554517c9ddd8575998555fa2750ead679625c27e83ca85dad1912dc2d01
+  labels: {}
+- repo: apache/trafficserver
+  commit: c581a1562e4138fc8697ab7c96bb05c5ffd871d2
+  path: plugins/experimental/url_sig/url_sig.cc
+  sha256: 94fa0a26331114374c551a606bed34c312bce3fdf0f359839d66fe41b8589ea9
+  labels: {SHA1: [793], MD5: [803]}
+- repo: apache/trafficserver
+  commit: c581a1562e4138fc8697ab7c96bb05c5ffd871d2
+  path: src/iocore/net/YamlSNIConfig.cc
+  sha256: c0b367a0bfb7d5e2170cf804f052551779d3c94038eaf867bce2a51d0340a805
+  labels: {TLS-LEGACY: [224, 227, 325]}
+- repo: apache/trafficserver
+  commit: c581a1562e4138fc8697ab7c96bb05c5ffd871d2
+  path: src/iocore/net/QUICNetProcessor.cc
+  sha256: 5879ba4fa32e6d16a73e20c0f072f8cb76827e80ecbdbb60a3bd5741666fe84e
+  labels: {}
