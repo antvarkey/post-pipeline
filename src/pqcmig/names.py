@@ -22,6 +22,7 @@ WORDS = {family: re.compile(rf"(?:^|_)(?:{words})(?=_|$)") for family, words in 
 def families(name: str) -> set[str]:
     """Algorithm families in an identifier: `generateRsaKeyPair`, `KeyExchangeECDH`, `rsa_sign`."""
     name = re.sub(r"(?i)(ed|ec|ml|pq)_?(dsa|dh|kem)", lambda m: f"_{m[1]}{m[2]}_".lower(), name)
+    name = name.replace("RSA", "_rsa_")   # RSAwithSHA256
     snake = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", "_", name)
     return {family for family, pattern in WORDS.items() if pattern.search(re.sub(r"\W+", "_", snake).lower())}
 
@@ -47,6 +48,8 @@ def oid_families(line: str) -> list[tuple[str, str]]:
 def _value_family(value: str) -> str | None:
     """Family of a constant's right-hand side: one algorithm string, perhaps wrapped in a type, or one OID."""
     text = re.fullmatch(r"(?:[\w.]+\()?[bru]?[\"']([^\"']+)[\"']\)?", value)
+    if re.match(r"(?:\w+\.)*(?:create|generate|get|load|make|new|open|read)\w*\(", value):
+        return None   # an object made with the algorithm, already counted here
     if text and (oid := oid_families(text[1])):
         return oid[0][0]
     if text:

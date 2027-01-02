@@ -1,0 +1,979 @@
+{
+ "scanner_sha256": "d704196f83fc17f4674fde572b396027fb625f51eb9fb4d7644e5dce4ca72f4e",
+ "recall": {
+  "value": 0.548,
+  "hits": 40,
+  "total": 73,
+  "ci95": [
+   0.434,
+   0.657
+  ]
+ },
+ "precision": {
+  "value": 0.465,
+  "hits": 40,
+  "total": 86,
+  "ci95": [
+   0.363,
+   0.57
+  ]
+ },
+ "mean_recall_per_file": 0.524,
+ "languages": {
+  ".c": {
+   "recall": {
+    "value": 0.333,
+    "hits": 3,
+    "total": 9,
+    "ci95": [
+     0.121,
+     0.646
+    ]
+   },
+   "precision": {
+    "value": 0.094,
+    "hits": 3,
+    "total": 32,
+    "ci95": [
+     0.032,
+     0.242
+    ]
+   }
+  },
+  ".cpp": {
+   "recall": {
+    "value": 0.75,
+    "hits": 3,
+    "total": 4,
+    "ci95": [
+     0.301,
+     0.954
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   }
+  },
+  ".cs": {
+   "recall": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".go": {
+   "recall": {
+    "value": 1.0,
+    "hits": 13,
+    "total": 13,
+    "ci95": [
+     0.772,
+     1
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 13,
+    "total": 13,
+    "ci95": [
+     0.772,
+     1
+    ]
+   }
+  },
+  ".java": {
+   "recall": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   }
+  },
+  ".js": {
+   "recall": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   },
+   "precision": {
+    "value": 0.429,
+    "hits": 3,
+    "total": 7,
+    "ci95": [
+     0.158,
+     0.75
+    ]
+   }
+  },
+  ".kt": {
+   "recall": {
+    "value": 0.412,
+    "hits": 7,
+    "total": 17,
+    "ci95": [
+     0.216,
+     0.64
+    ]
+   },
+   "precision": {
+    "value": 0.5,
+    "hits": 7,
+    "total": 14,
+    "ci95": [
+     0.268,
+     0.732
+    ]
+   }
+  },
+  ".py": {
+   "recall": {
+    "value": 0.333,
+    "hits": 3,
+    "total": 9,
+    "ci95": [
+     0.121,
+     0.646
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   }
+  },
+  ".rb": {
+   "recall": {
+    "value": 0.429,
+    "hits": 3,
+    "total": 7,
+    "ci95": [
+     0.158,
+     0.75
+    ]
+   },
+   "precision": {
+    "value": 0.5,
+    "hits": 3,
+    "total": 6,
+    "ci95": [
+     0.188,
+     0.812
+    ]
+   }
+  },
+  ".rs": {
+   "recall": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".scala": {
+   "recall": {
+    "value": 0.0,
+    "hits": 0,
+    "total": 1,
+    "ci95": [
+     0,
+     0.793
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".swift": {
+   "recall": {
+    "value": 0.286,
+    "hits": 2,
+    "total": 7,
+    "ci95": [
+     0.082,
+     0.641
+    ]
+   },
+   "precision": {
+    "value": 0.4,
+    "hits": 2,
+    "total": 5,
+    "ci95": [
+     0.118,
+     0.769
+    ]
+   }
+  },
+  ".ts": {
+   "recall": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  }
+ },
+ "files": {
+  "qpid-proton-0.39.0.tar.gz/qpid-proton-0.39.0/c/src/sasl/cyrus_sasl.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "thrift-0.22.0.tar.gz/thrift-0.22.0/lib/c_glib/src/thrift/c_glib/transport/thrift_ssl_socket.c": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "httpd-2.4.62.tar.gz/httpd-2.4.62/server/util_md5.c": {
+   "hits": 0,
+   "labelled": 6,
+   "reported": 0,
+   "missed": [
+    [
+     63,
+     "MD5"
+    ],
+    [
+     67,
+     "MD5"
+    ],
+    [
+     68,
+     "MD5"
+    ],
+    [
+     134,
+     "MD5"
+    ],
+    [
+     157,
+     "MD5"
+    ],
+    [
+     160,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "httpd-2.4.62.tar.gz/httpd-2.4.62/modules/md/mod_md_ocsp.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "httpd-2.4.62.tar.gz/httpd-2.4.62/modules/tls/tls_proto.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 29,
+   "missed": [],
+   "false_positives": [
+    [
+     105,
+     "DH"
+    ],
+    [
+     141,
+     "DH"
+    ],
+    [
+     144,
+     "DH"
+    ],
+    [
+     145,
+     "DH"
+    ],
+    [
+     187,
+     "DH"
+    ],
+    [
+     188,
+     "DH"
+    ],
+    [
+     191,
+     "DH"
+    ],
+    [
+     192,
+     "DH"
+    ],
+    [
+     267,
+     "ECDH"
+    ],
+    [
+     268,
+     "ECDH"
+    ],
+    [
+     269,
+     "ECDH"
+    ],
+    [
+     270,
+     "ECDH"
+    ],
+    [
+     271,
+     "ECDH"
+    ],
+    [
+     272,
+     "ECDH"
+    ],
+    [
+     273,
+     "ECDH"
+    ],
+    [
+     274,
+     "ECDH"
+    ],
+    [
+     275,
+     "ECDH"
+    ],
+    [
+     276,
+     "ECDH"
+    ],
+    [
+     277,
+     "ECDH"
+    ],
+    [
+     278,
+     "ECDH"
+    ],
+    [
+     279,
+     "ECDH"
+    ],
+    [
+     280,
+     "ECDH"
+    ],
+    [
+     281,
+     "ECDH"
+    ],
+    [
+     282,
+     "ECDH"
+    ],
+    [
+     404,
+     "ECDH"
+    ],
+    [
+     405,
+     "ECDH"
+    ],
+    [
+     406,
+     "DH"
+    ],
+    [
+     408,
+     "ECDH"
+    ],
+    [
+     409,
+     "DH"
+    ]
+   ]
+  },
+  "apache-ignite-2.16.0-src.zip/apache-ignite-2.16.0-src/modules/platforms/cpp/network/src/network/ssl/secure_utils.cpp": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     124,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "thrift-0.22.0.tar.gz/thrift-0.22.0/lib/cpp/src/thrift/transport/TSSLSocket.cpp": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "apache-ignite-2.16.0-src.zip/apache-ignite-2.16.0-src/modules/platforms/dotnet/Apache.Ignite.Core/Common/IgniteProductVersion.cs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v2.11.9.zip/github.com/caddyserver/caddy/v2@v2.11.9/modules/caddytls/folderloader.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v2.15.4.zip/github.com/nats-io/nats-server/v2@v2.15.4/server/dirstore.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v3.7.5.zip/go.etcd.io/etcd/client/pkg/v3@v3.7.5/transport/listener.go": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [],
+   "false_positives": []
+  },
+  "v2.11.9.zip/github.com/caddyserver/caddy/v2@v2.11.9/modules/caddyhttp/replacer.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v2.15.4.zip/github.com/nats-io/nats-server/v2@v2.15.4/server/ciphersuites.go": {
+   "hits": 11,
+   "labelled": 11,
+   "reported": 11,
+   "missed": [],
+   "false_positives": []
+  },
+  "hadoop-common-3.5.0-sources.jar/org/apache/hadoop/fs/MD5MD5CRC32FileChecksum.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "pulsar-broker-common-5.0.2-sources.jar/org/apache/pulsar/broker/authentication/TokenAuthenticationProvider.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "cassandra-all-6.0-alpha2-sources.jar/org/apache/cassandra/security/PEMReader.java": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "kafka-clients-4.4.0-sources.jar/org/apache/kafka/common/security/oauthbearer/JwtRetriever.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "hadoop-common-3.5.0-sources.jar/org/apache/hadoop/security/ssl/SSLFactory.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "node-saml-5.3.0.tgz/package/lib/xml.js": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 3,
+   "missed": [],
+   "false_positives": [
+    [
+     115,
+     "RSA"
+    ],
+    [
+     196,
+     "RSA"
+    ],
+    [
+     240,
+     "RSA"
+    ]
+   ]
+  },
+  "firebase-tools-16.0.1.tgz/package/lib/emulator/storage/metadata.js": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [],
+   "false_positives": []
+  },
+  "web-push-4.0.0.tgz/package/src/encryption-helper.js": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 2,
+   "missed": [],
+   "false_positives": [
+    [
+     46,
+     "ECDSA"
+    ]
+   ]
+  },
+  "pm2-7.1.4.tgz/package/modules/pm2-io-agent/src/Utility.js": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "node-saml-5.3.0.tgz/package/lib/metadata.js": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "ktor-network-tls-jvm-3.6.3-sources.jar/commonMain/io/ktor/network/tls/OID.kt": {
+   "hits": 6,
+   "labelled": 9,
+   "reported": 10,
+   "missed": [
+    [
+     80,
+     "ECDSA"
+    ],
+    [
+     81,
+     "DSA"
+    ],
+    [
+     82,
+     "RSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     44,
+     "RSA"
+    ],
+    [
+     45,
+     "RSA"
+    ],
+    [
+     46,
+     "RSA"
+    ],
+    [
+     47,
+     "RSA"
+    ]
+   ]
+  },
+  "ktor-server-auth-jwt-jvm-3.6.3-sources.jar/jvmMain/io/ktor/server/auth/jwt/JWTAuth.kt": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "ktor-network-tls-certificates-jvm-3.6.3-sources.jar/jvmMain/io/ktor/network/tls/certificates/builders.kt": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     36,
+     "SHA1"
+    ],
+    [
+     43,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "ktor-network-tls-jvm-3.6.3-sources.jar/jvmMain/io/ktor/network/tls/TLSClientHandshake.kt": {
+   "hits": 1,
+   "labelled": 6,
+   "reported": 4,
+   "missed": [
+    [
+     374,
+     "ECDH"
+    ],
+    [
+     375,
+     "ECDH"
+    ],
+    [
+     387,
+     "RSA"
+    ],
+    [
+     527,
+     "ECDH"
+    ],
+    [
+     533,
+     "ECDH"
+    ]
+   ],
+   "false_positives": [
+    [
+     404,
+     "RSA"
+    ],
+    [
+     527,
+     "ECDSA"
+    ],
+    [
+     533,
+     "ECDSA"
+    ]
+   ]
+  },
+  "ktor-server-auth-jwt-jvm-3.6.3-sources.jar/jvmMain/io/ktor/server/auth/jwt/JwtTypedProvider.kt": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "ansible_core-2.22.1.tar.gz/ansible_core-2.22.1/lib/ansible/modules/assemble.py": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     243,
+     "SHA1"
+    ],
+    [
+     248,
+     "MD5"
+    ],
+    [
+     254,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "salt-3008.7.tar.gz/salt-3008.7/salt/states/ssh_auth.py": {
+   "hits": 3,
+   "labelled": 3,
+   "reported": 3,
+   "missed": [],
+   "false_positives": []
+  },
+  "jupyter_server-2.21.3.tar.gz/jupyter_server-2.21.3/jupyter_server/auth/security.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "matrix_synapse-1.167.1.tar.gz/matrix_synapse-1.167.1/synapse/federation/transport/client.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "ansible_core-2.22.1.tar.gz/ansible_core-2.22.1/lib/ansible/modules/stat.py": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     460,
+     "SHA1"
+    ],
+    [
+     461,
+     "MD5"
+    ],
+    [
+     461,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "puppet-8.10.0.gem/lib/puppet/forge.rb": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "webpush-1.1.0.gem/lib/webpush.rb": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "puppet-8.10.0.gem/lib/puppet/type/file/checksum_value.rb": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "webpush-1.1.0.gem/lib/webpush/encryption.rb": {
+   "hits": 1,
+   "labelled": 5,
+   "reported": 4,
+   "missed": [
+    [
+     11,
+     "ECDH"
+    ],
+    [
+     14,
+     "ECDH"
+    ],
+    [
+     18,
+     "ECDH"
+    ],
+    [
+     20,
+     "ECDH"
+    ]
+   ],
+   "false_positives": [
+    [
+     11,
+     "ECDSA"
+    ],
+    [
+     14,
+     "ECDSA"
+    ],
+    [
+     18,
+     "ECDSA"
+    ]
+   ]
+  },
+  "puppet-8.10.0.gem/lib/puppet/parser/functions/md5.rb": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "sccache-0.23.0.crate/sccache-0.23.0/src/cache/gcs.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "cargo-0.102.0.crate/cargo-0.102.0/src/ops/cargo_package/vcs.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "lettre-0.11.27.crate/lettre-0.11.27/src/transport/smtp/extension.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "sccache-0.23.0.crate/sccache-0.23.0/src/cache/s3.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "cargo-0.102.0.crate/cargo-0.102.0/src/util/rustc.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "pekko-http-core_3-2.0.1-sources.jar/org/apache/pekko/http/impl/engine/ws/Handshake.scala": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "spark-core_2.13-4.3.0-sources.jar/org/apache/spark/ui/JWSFilter.scala": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "pekko-http-core_3-2.0.1-sources.jar/org/apache/pekko/http/scaladsl/model/headers/headers.scala": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     910,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "thrift-0.22.0.tar.gz/thrift-0.22.0/tutorial/swift/swift-dep/Sources/TSSLSocketTransport.swift": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     102,
+     "TLS-LEGACY"
+    ]
+   ],
+   "false_positives": []
+  },
+  "expo-crypto-58.0.9.tgz/package/ios/DigestAlgorithm.swift": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [
+    [
+     50,
+     "MD5"
+    ],
+    [
+     52,
+     "SHA1"
+    ]
+   ],
+   "false_positives": [
+    [
+     15,
+     "MD5"
+    ],
+    [
+     16,
+     "SHA1"
+    ]
+   ]
+  },
+  "capacitor-updater-9.1.9.tgz/package/ios/Sources/CapacitorUpdaterPlugin/CryptoCipher.swift": {
+   "hits": 2,
+   "labelled": 4,
+   "reported": 3,
+   "missed": [
+    [
+     137,
+     "RSA"
+    ],
+    [
+     363,
+     "RSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     345,
+     "RSA"
+    ]
+   ]
+  },
+  "expo-updates-58.0.25.tgz/package/ios/EXUpdates/ASN1Decoder/PKCS7_AppleReceipt.swift": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "verdaccio-7.2.1.tgz/package/cypress/e2e/13-change-password.cy.ts": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  }
+ }
+}

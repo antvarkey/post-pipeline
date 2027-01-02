@@ -8,6 +8,8 @@ import json
 import sys
 import tarfile
 import threading
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from collections import defaultdict
@@ -22,6 +24,17 @@ from pqcmig.discover import scan  # noqa: E402
 CACHE = REPO / "out/external"
 
 
+def download(url, timeout, attempts=5):
+    for attempt in range(attempts):
+        try:
+            return urllib.request.urlopen(url, timeout=timeout).read()
+        except urllib.error.HTTPError as error:   # registries limit bursts; wait as long as they ask
+            if error.code != 429 or attempt == attempts - 1:
+                raise
+            asked = error.headers.get("Retry-After", "")
+            time.sleep(min(int(asked) if asked.isdigit() else 10 * 2 ** attempt, 120))
+
+
 LOCKS = defaultdict(threading.Lock)
 
 
@@ -31,7 +44,7 @@ def member(entry, cache):
     saved = cache / "archives" / digest[:16]
     with LOCKS[digest]:
         if not saved.exists():
-            data = urllib.request.urlopen(url, timeout=120).read()
+            data = download(url, 120)
             saved.parent.mkdir(parents=True, exist_ok=True)
             saved.write_bytes(data)
     if hashlib.sha256(saved.read_bytes()).hexdigest() != digest:
@@ -54,7 +67,7 @@ def fetch(number, entry, cache):
             data = member(entry, cache)
         else:
             url = f"https://raw.githubusercontent.com/{entry['repo']}/{entry['commit']}/{entry['path']}"
-            data = urllib.request.urlopen(url, timeout=30).read()
+            data = download(url, 30)
         folder.mkdir(parents=True, exist_ok=True)
         file.write_bytes(data)
     if hashlib.sha256(file.read_bytes()).hexdigest() != entry["sha256"]:

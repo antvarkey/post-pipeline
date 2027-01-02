@@ -97,6 +97,7 @@ def certificates(root: Path, names: list[str], signature: str) -> list[dict]:
     return checks
 
 
+SSH_LISTS = {"HostKeyAlgorithms", "PubkeyAcceptedAlgorithms", "Ciphers"}
 CLASSICAL_KEX = "curve25519-sha256"
 
 
@@ -138,6 +139,35 @@ def _ssh_live(file: str, algorithms: list[str], classical: bool) -> list[dict]:
              "ok": accepted if classical else not old["ok"] and "no matching key exchange" in old["error"], "detail": old}]
 
 
+def ssh_algorithms(root: Path, file: str, old: str, new: str) -> list[dict]:
+    """Log in to a real sshd that uses the new line, as an up-to-date peer and as the ones the old line allowed."""
+    name, value = new.split()[:2]
+    before, added = old.split()[1].split(","), value.split(",")[0]
+    if new not in (root / file).read_text(encoding="utf-8").splitlines():
+        return [{"check": f"{file}: {name} is set as planned", "ok": False, "detail": new}]
+    kex = [CLASSICAL_KEX]
+
+    def login(job):
+        label, options, user, expected = job
+        got = sshlab.session(kex, kex, (new.strip(),), options, user)
+        return {"check": f"{file}: {name}: {label}", "ok": bool(expected(got)), "detail": got}
+
+    if name == "Ciphers":
+        gone = [c for c in before if c not in value.split(",")]
+        jobs = [("up-to-date client logs in", (), "user", lambda r: r["ok"])]
+        jobs += [(f"client that only has {c} is refused", (f"Ciphers={c}",), "user",
+                  lambda r: not r["ok"] and "no matching cipher" in r["error"]) for c in gone]
+    elif name == "HostKeyAlgorithms":
+        jobs = [("server proves itself with ML-DSA", (), "user", lambda r: r["ok"] and r["host_key"] == added)]
+        jobs += [(f"client that only knows {a} still logs in", (f"HostKeyAlgorithms={a}",), "user",
+                  lambda r, a=a: r["ok"] and r["host_key"] == a) for a in before]
+    else:
+        jobs = [("ML-DSA user key logs in", (), sshlab.user_key(added), lambda r: r["ok"])]
+        jobs += [(f"{a} user key still logs in", (), sshlab.user_key(a), lambda r: r["ok"]) for a in before]
+    with ThreadPoolExecutor(4) as pool:
+        return list(pool.map(login, jobs))
+
+
 def signing(root: Path, file: str) -> list[dict]:
     """Sign the artifact with every configured signer, verify, then check a tampered copy fails."""
     config, checks = lab.load_yaml(root / file), []
@@ -175,6 +205,9 @@ def pipeline(root: Path, plan: dict, policy: dict, phase: int) -> list[dict]:
     for file in sorted({a["file"] for a in actions if a["kind"] == "set_line" and "KexAlgorithms" in a["new"]}):
         changed = {a["new"].strip() for a in actions if a.get("file") == file and a["kind"] == "set_line"}
         jobs.append(functools.partial(ssh_config, root, file, mode, changed))
+    for a in actions:
+        if a["kind"] == "set_line" and a["file"].endswith("sshd_config") and a["new"].split()[0] in SSH_LISTS:
+            jobs.append(functools.partial(ssh_algorithms, root, a["file"], a["old"], a["new"]))
     if (root / "signing.yaml").exists():
         jobs.append(functools.partial(signing, root, "signing.yaml"))
 

@@ -4,6 +4,7 @@ import pytest
 from conftest import PIPELINES, make_plan
 
 from pqcmig import plan as planning
+from pqcmig import sshlab
 from pqcmig.discover import scan
 
 
@@ -37,10 +38,42 @@ def test_checker_rejects_tampered_plans(build, policy, tamper):
     assert planning.check(bad, root, policy, vulnerable)
 
 
-def test_ssh_host_keys_are_blocked_not_migrated(build, policy):
+def test_ssh_key_files_are_left_to_a_person(build, policy):
     items = make_plan(build("P6-remote-access"), policy)["items"]
     host_key = next(i for i in items if i["file"] == "sshd_config" and i["family"] == "RSA")
-    assert host_key["disposition"] == "blocked"
+    assert host_key["disposition"] == "manual" and "ssh-keygen" in host_key["reason"]
+
+
+def _sshd_lines(root, policy, mode="hybrid"):
+    return {a["new"] for a in make_plan(root, policy, mode=mode)["actions"] if a["file"] == "sshd_config"}
+
+
+@pytest.fixture
+def real_sshd(monkeypatch):
+    monkeypatch.setattr(sshlab, "server_kind", lambda: "sshd")
+    monkeypatch.setattr(sshlab, "signatures", lambda: frozenset(sshlab.KEYS))
+
+
+def test_ssh_lists_gain_ml_dsa_and_lose_broken_ciphers(build, policy, real_sshd):
+    lines = _sshd_lines(build("P6-remote-access"), policy)
+    assert {"HostKeyAlgorithms ssh-mldsa44-ed25519,rsa-sha2-512,ssh-ed25519", "Ciphers aes256-gcm@openssh.com",
+            "PubkeyAcceptedAlgorithms ssh-mldsa44-ed25519,ecdsa-sha2-nistp256,ssh-ed25519"} <= lines
+
+
+def test_pq_only_never_removes_the_keys_people_log_in_with(build, policy, real_sshd):
+    assert not any(line.split()[0] in planning.SSH_SIGNATURES for line in _sshd_lines(build("P6-remote-access"), policy, "pq-only"))
+
+
+@pytest.mark.parametrize("kind,known", [("simulated", sshlab.KEYS), ("sshd", ["ssh-ed25519", "rsa-sha2-512"])])
+def test_ssh_signatures_stay_manual_without_an_openssh_that_can_prove_them(build, policy, monkeypatch, kind, known):
+    monkeypatch.setattr(sshlab, "server_kind", lambda: kind)
+    monkeypatch.setattr(sshlab, "signatures", lambda: frozenset(known))
+    assert not any("mldsa" in line for line in _sshd_lines(build("P6-remote-access"), policy))
+
+
+@pytest.mark.parametrize("value", ["+ssh-rsa", "sk-ssh-ed25519@openssh.com,ssh-ed25519", "ssh-mldsa44-ed25519,ssh-ed25519"])
+def test_ssh_lists_the_lab_cannot_test_are_not_changed(policy, real_sshd, value):
+    assert planning._ssh_list(f"HostKeyAlgorithms {value}", policy["profiles"]["default"], "hybrid") is None
 
 
 def test_certificates_nothing_presents_are_not_claimed(build, policy):

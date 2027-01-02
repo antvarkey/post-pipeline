@@ -1,26 +1,26 @@
-# Part 2 status, 2026-12-31
+# Part 2 status, 2027-01-02
 
-Measured with OpenSSL 3.5.7 on Windows. Raw numbers: [results.json](results.json) (rerun with `python scripts/measure.py`)
+Measured with OpenSSL 3.5.10 and OpenSSH 10.7 on Linux. Raw numbers: [results.json](results.json) (rerun with `python scripts/measure.py`)
 [latency.json](latency.json), and the first run on each unseen set: heldout-run-[1](heldout-run-1.json),
-[2](heldout-run-2.json), [3](heldout-run-3.json), [4](heldout-run-4.json).
+[2](heldout-run-2.json), [3](heldout-run-3.json), [4](heldout-run-4.json), [5](heldout-run-5.json).
 
 | Plan metric (section 5.5) | Target | Result | Met |
 |---|---|---|---|
 | Discovery recall, dev set (tuned on) | 95% | 78/78 in text, 28/28 keys and certificates | Yes |
-| Discovery recall, held-out | 85% | **72/93 = 77%** (95% CI 68-85%) | **No** |
-| Discovery precision, held-out | 90% | **72/84 = 86%** (95% CI 77-92%) | **No** |
+| Discovery recall, held-out | 85% | **40/73 = 55%** (95% CI 43-66%) | **No** |
+| Discovery precision, held-out | 90% | **40/86 = 47%** (95% CI 36-57%); 40/57 = 70% without one table file | **No** |
 | Plan validity | 100% | 24/24 pipeline, profile and mode combinations | Yes |
-| Automated migration success | 85% of assets | **28/106 = 26%** (95% CI 19-36%) | **No** |
-| Rollback time | 5 min | 1.5 s worst of 12 injected faults, all restored | Yes, in the lab |
+| Automated migration success | 85% of assets | **33/106 = 31%** (95% CI 23-41%) | **No** |
+| Rollback time | 5 min | 0.2 s worst of 12 injected faults, all restored | Yes, in the lab |
 | Data integrity events | 0 | 0; any file changed outside the plan fails the phase | Yes |
 | Downgrades that succeed | 0 | 0 on 3 TLS endpoints. SSH cannot prevent them in hybrid mode, see below | TLS only |
 
 Not measured: classification accuracy and priority agreement (both need human labels), throughput and CPU.
 
-## What is behind the two misses
+## What is behind the misses
 
 - **Held-out recall.** Each row is a single run on code the scanner had not been tuned on. After it, the misses were fixed
-  and that set became a regression set. The scanner has not changed since run 4.
+  and that set became a regression set.
 
   | Run | Unseen set | Recall | Precision |
   |---|---|---|---|
@@ -28,13 +28,29 @@ Not measured: classification accuracy and priority agreement (both need human la
   | 2 | 26 open-source files, mostly crypto libraries | 122/205 = 60% | 122/142 = 86% |
   | 3 | 33 more, mostly crypto libraries | 39/155 = 25% | 39/58 = 67% |
   | 4 | 20 files of application code | 72/93 = 77% | 72/84 = 86% |
+  | 5 | 51 files drawn at random from package registries and Apache releases | 40/73 = 55% | 40/86 = 47% |
 
-  Run 4 has no Python and no labelled C#, Rust, Kotlin, Scala or Swift lines, so it says nothing about those. Code inside
-  crypto libraries is likely to do worse, as run 3 did. Lines in a file are not independent, so the intervals are too narrow.
+  After tuning, the scanner scores as follows. **These are regression scores, not accuracy on new code:**
+
+  | Set | Recall | Precision |
+  |---|---|---|
+  | 1 | 205/205 | 205/210 = 98% |
+  | 2 | 155/155 | 155/159 = 97% |
+  | 3 | 93/93 | 93/93 |
+  | 4 (run 5) | 70/73 = 96% | 70/72 = 97% |
+
+  Run 5 shows how little tuning carries over. Before it, sets 1 to 3 had been brought to 97% or better, yet the scanner from
+  before that work also finds 40/73 on set 4. Its precision there was no worse either (40/82, or 40/53 without the table file).
+  Expect roughly half to three quarters of the uses in unfamiliar code to be found.
+
+  29 of run 5's 46 false positives are one file, a table that names every registered TLS suite. Run 5 has no PHP and no
+  labelled C#, Rust or TypeScript lines, so it says nothing about finding uses in those. Lines in a file are not independent, so the intervals are too narrow.
   The code is not the author's, but the labels are. Typical misses: names passed through variables, and wrapper functions.
 - **Automated migration.** Every action the planner attempted passed. The denominator is every vulnerable asset, and most
-  are application code, KMS keys, JWTs, Kafka and NATS settings that the planner hands to a person. Seven SSH
-  key findings are blocked because the OpenSSH release tested has no ML-DSA keys.
+  are application code, KMS keys, JWTs, Kafka and NATS settings that the planner hands to a person. OpenSSH 10.7
+  has ML-DSA keys combined with Ed25519, so `sshd` algorithm lists are now migrated and proven by live logins with the new and
+  the old key types. The key files stay manual: someone must create and distribute the new keys. With an older OpenSSH, as in
+  CI, or in pq-only mode, where it could lock people out, the lists stay manual too.
 
 ## Findings worth keeping
 
@@ -48,7 +64,7 @@ Not measured: classification accuracy and priority agreement (both need human la
 
 ## Latency
 
-Median TLS 1.3 handshake on loopback, 300 each, Windows, one client at a time:
+Median TLS 1.3 handshake on loopback, 300 each, Windows with OpenSSL 3.5.7, one client at a time:
 
 | Handshake | Median | Added (95% CI) |
 |---|---|---|
@@ -76,15 +92,16 @@ A whole `ssh host command` showed no measurable difference (69 ms against 70 ms,
 ## Limits
 
 - The migration's own checks use `openssl s_server` started from nginx config. CI also runs the migrated configs on real nginx
-  1.26.3 and OpenSSH 10.0 `sshd`, and all pass. MinIO, Kafka and NATS were not run.
+  1.26.3 and OpenSSH 10.0 `sshd`. The same tests pass here on nginx 1.31.11 and OpenSSH 10.7. MinIO, Kafka and NATS were not run.
 - Without `sshd`, as on the Windows development machine, the SSH server is simulated with asyncssh.
 - Client certificates and broker certificates are inventoried but not migrated.
 - Approval is an audit record, not authentication.
-- Capability entries in `policy.yaml` come from web searches on 2026-12-31, mostly secondary sources. Recheck before citing.
+- Capability entries in `policy.yaml` come from web searches on 2026-12-31, mostly secondary sources; the OpenSSH ones were tested on 2027-01-02. Recheck before citing.
 
 ## Next
 
-1. Follow names through variables and wrappers (a parser, such as tree-sitter), then a new held-out set labelled by someone else.
+1. Replace text patterns with a parser, such as tree-sitter: more patterns did not help on new code. Then a new held-out set
+   labelled by someone else.
 2. Docker Compose lab with real MinIO, Kafka and NATS.
 3. Human labels for sensitivity and priority ranking.
 4. Part 1. This repo was empty, so the closed loop has nothing to connect to yet.

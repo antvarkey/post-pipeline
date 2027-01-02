@@ -40,6 +40,23 @@ def test_migrated_configs_are_checked_over_live_sessions(build, policy, mode):
     assert all(c["detail"]["kex"] == PQ for c in live)
 
 
+@pytest.mark.skipif(sshlab.server_kind() != "sshd", reason="needs a real sshd")
+def test_removed_cipher_is_refused_and_a_bad_list_rolls_back(build, policy):
+    root = build("P6-remote-access")
+    before = (root / "sshd_config").read_text()
+    plan = make_plan(root, policy)
+
+    def fault(folder, phase):
+        config = folder / "sshd_config"
+        config.write_text(config.read_text().replace("Ciphers aes256-gcm@openssh.com", "Ciphers 3des-cbc"))
+
+    result = execute.migrate(root, plan, planning.approve(plan, "test"), policy, fault)
+    assert result["status"] == "rolled_back" and result["service_restored"]
+    assert (root / "sshd_config").read_text() == before
+    result = execute.migrate(root, plan, planning.approve(plan, "test"), policy)
+    assert any("only has 3des-cbc is refused" in c["check"] and c["ok"] for c in result["checks"])
+
+
 def test_first_use_from_several_threads():
     """Key creation used to race: one thread's key folder was deleted while its session was starting."""
     sshlab._make_keys.cache_clear()

@@ -23,7 +23,7 @@ is used if it is newer. In CI, `PQCMIG_NO_SKIPS=1` turns any skip into a failure
 |---|---|
 | `python scripts/measure.py` | Migration, rollback and message sizes, to `docs/results.json` |
 | `python scripts/latency.py` | Handshake latency, to `docs/latency.json` |
-| `python scripts/external_eval.py 3` | The scanner against pinned open-source files (sets 1 to 3; downloads them) |
+| `python scripts/external_eval.py 3` | The scanner against pinned open-source files (sets 1 to 4; downloads them, 110 MB for set 4) |
 
 ## Use
 
@@ -43,7 +43,7 @@ pqcmig rollback out/p1 out/p1/.pqcmig/<run>
 
 | Stage | Module | Notes |
 |---|---|---|
-| Discover | `discover.py`, `languages.py`, `cbom.py` | Every finding cites file and line. Files in languages without rules are listed as not covered |
+| Discover | `discover.py`, `languages.py`, `names.py`, `cbom.py` | Every finding cites file and line. Files in languages without rules are listed as not covered |
 | Classify, prioritise | `assess.py` | Formula and weights are in `data/policy.yaml` |
 | Plan | `plan.py` | Each finding is `auto`, `residual`, `manual` or `blocked`, with a reason |
 | Execute, roll back | `execute.py` | Needs an approval that matches the plan's hash. Snapshot before each phase |

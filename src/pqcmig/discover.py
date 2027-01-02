@@ -224,8 +224,15 @@ def _repeats_next(lines: list[str], number: int) -> bool:
     return bool(label) and number < len(lines) and bool(re.match(r"\s*(?:value|id)\s*:\s*" + re.escape(label[1]), lines[number]))
 
 
+AGREES = re.compile(r"\bdh_compute_key\b|\bECDH_compute_key\(")
+SIGNS = re.compile(r"(?i)ecdsa|dsa_(?:sign|verify)|\.(?:sign|verify)\w*\(")
+
+
 def _ephemeral(lines: list[str], number: int) -> bool:
     """An EC_KEY that is then handed to a key exchange is ECDH, not ECDSA."""
+    text = "\n".join(lines)
+    if AGREES.search(text) and not SIGNS.search(text):
+        return True
     made = re.search(r"(\w+)\s*=\s*EC_KEY_new", lines[number - 1])
     return bool(made) and bool(re.search(rf"(?:set_tmp_ecdh|ECDH_compute_key)\([^;]*\b{made[1]}\b", "\n".join(lines[number:number + 10])))
 

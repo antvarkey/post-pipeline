@@ -1,5 +1,5 @@
 # Algorithm policy, component capabilities and risk weights. Versioned: bump on any change.
-version: 1
+version: 2
 
 profiles:
   default:
@@ -12,11 +12,13 @@ profiles:
     ssh_kex:
       hybrid: "mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com,curve25519-sha256"
       pq-only: "mlkem768x25519-sha256,sntrup761x25519-sha512@openssh.com"
+    ssh_signature: ssh-mldsa44-ed25519   # ML-DSA and Ed25519 together: safe while either holds
   cnsa2:
     tls_groups: {hybrid: "MLKEM1024/secp384r1:X25519:secp256r1", pq-only: "MLKEM1024"}
     expect_group: MLKEM1024
     signature: ML-DSA-87
-    ssh_kex: null   # no ML-KEM-1024 key exchange in the OpenSSH release tested (10.3)
+    ssh_kex: null   # no ML-KEM-1024 key exchange in the OpenSSH release tested (10.7)
+    ssh_signature: null   # OpenSSH only has ML-DSA-87 combined with P-384, not alone
 
 tls_protocols: {hybrid: "TLSv1.2 TLSv1.3", pq-only: "TLSv1.3"}
 tls12_ciphers: "ECDHE+AESGCM:ECDHE+CHACHA20"
@@ -30,9 +32,13 @@ capabilities:
   openssh:
     kex: {status: auto}
     signature:
-      status: blocked
-      reason: No ML-DSA host or user keys in the OpenSSH release tested (10.3)
-      checked: 2026-12-31
+      status: manual
+      reason: Make an ML-DSA key on the host (ssh-keygen -t mldsa44-ed25519, OpenSSH 10.7+) and distribute it before removing this one
+      checked: 2027-01-02
+    cipher:
+      status: manual
+      reason: Remove the broken cipher once no peer needs it
+      checked: 2027-01-02
   kafka:
     kex:
       status: manual

@@ -15,13 +15,13 @@ from datetime import datetime, timezone
 from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 
-from . import lab
+from . import lab, sshlab
 from .assess import capability
 from .model import Finding
 
 MODES = ("hybrid", "pq-only")
 PHASES = {1: "key exchange", 2: "certificate authorities", 3: "leaf certificates",
-          4: "serve PQ certificates", 5: "artifact signing"}
+          4: "serve PQ certificates and accept PQ SSH keys", 5: "artifact signing"}
 
 
 def sha256(path: Path) -> str:
@@ -42,6 +42,24 @@ def _replace_value(line: str, value: str) -> str:
     return match[1] + value + match[3]
 
 
+SSH_SIGNATURES = {"HostKeyAlgorithms", "PubkeyAcceptedAlgorithms"}
+
+
+def _ssh_list(line: str, profile: dict, mode: str) -> str | None:
+    """New value for an sshd algorithm list, where the installed OpenSSH can prove the result with a live login."""
+    name, value = line.split()[0], line.split()[1]
+    if value[0] in "+-^" or sshlab.server_kind() != "sshd":
+        return None
+    if name == "Ciphers":
+        return ",".join(c for c in value.split(",") if not re.match("3des|arcfour", c)) or None
+    # PQ only would lock everyone out of a server that has no ML-DSA key yet, so that step stays with a person.
+    wanted = profile["ssh_signature"]
+    if name in SSH_SIGNATURES and mode == "hybrid" and wanted in sshlab.signatures() and \
+            set(value.split(",")) <= sshlab.KEYS.keys() - {wanted}:
+        return f"{wanted},{value}"
+    return None
+
+
 def _setting(finding: Finding, line: str, policy: dict, profile: dict, mode: str) -> tuple[str, str] | None:
     """Return (new value, target) for a config line this tool has a template for."""
     name = line.split()[0]
@@ -52,6 +70,9 @@ def _setting(finding: Finding, line: str, policy: dict, profile: dict, mode: str
             return policy["tls_protocols"][mode], "TLS 1.2+" if mode == "hybrid" else "TLS 1.3"
     if finding.component == "openssh" and name == "KexAlgorithms" and profile["ssh_kex"]:
         return profile["ssh_kex"][mode], profile["ssh_kex"]["pq-only"].split(",")[0]
+    if Path(finding.file).name == "sshd_config" and name in SSH_SIGNATURES | {"Ciphers"}:
+        value = _ssh_list(line, profile, mode)
+        return (value, "no broken ciphers" if name == "Ciphers" else profile["ssh_signature"]) if value else None
     return None
 
 
@@ -121,9 +142,11 @@ def create(root: Path, findings: list[Finding], policy: dict, profile_name: str 
             change = _setting(f, line, policy, profile, mode)
             if change:
                 action_id = f"set:{f.file}:{f.line}"
-                add(action_id, 1, "set_line", f.score, file=f.file, line=f.line, old=line,
+                keys = line.split()[0] in SSH_SIGNATURES
+                add(action_id, 4 if keys else 1, "set_line", f.score, file=f.file, line=f.line, old=line,
                     new=_replace_value(line, change[0]), target=change[1])
-                dispose(f, "auto", action=action_id, fallback=f.primitive == "kex")
+                dispose(f, "auto", "Used once an ML-DSA key exists; see the key file findings" if keys else "", action_id,
+                        fallback=f.primitive in {"kex", "signature"})
             elif line.split()[0] == "ssl_ciphers":
                 # TLS 1.2 has no PQ key exchange. Drop DHE and weak ciphers; ECDHE stays as the fallback.
                 if mode == "pq-only":
@@ -223,6 +246,8 @@ def check(plan: dict, root: Path, policy: dict, vulnerable: set[str]) -> list[st
         elif a["kind"] == "set_line":
             allowed = [profile["tls_groups"][plan["mode"]], policy["tls_protocols"][plan["mode"]], policy["tls12_ciphers"]]
             allowed += [profile["ssh_kex"][plan["mode"]]] if profile["ssh_kex"] else []
+            if a["file"].endswith("sshd_config") and a["old"].split()[0] in SSH_SIGNATURES | {"Ciphers"}:
+                allowed = [_ssh_list(a["old"], profile, plan["mode"]) or ""]
             if a["new"] not in [_replace_value(a["old"], v) for v in allowed]:
                 problems.append(f"{a['id']} writes a value the policy does not allow")
         else:

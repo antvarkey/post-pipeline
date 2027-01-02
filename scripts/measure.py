@@ -10,7 +10,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))
-from pqcmig import assess, evaluate, execute, lab, openssl, validate  # noqa: E402
+from pqcmig import assess, evaluate, execute, lab, openssl, validate, sshlab  # noqa: E402
 from pqcmig import plan as planning  # noqa: E402
 from pqcmig.discover import scan  # noqa: E402
 
@@ -64,7 +64,8 @@ with ThreadPoolExecutor(4) as pool:
 done, total = (sum(r["migrated"][k] for _, r, _ in rows) for k in ("hits", "total"))
 seconds = [f["seconds"] for f in faults]
 report = {
-    "environment": {"openssl": re.match(r"OpenSSL \S+", openssl.run("version").stdout)[0], "platform": sys.platform},
+    "environment": {"openssl": re.match(r"OpenSSL \S+", openssl.run("version").stdout)[0], "platform": sys.platform,
+                    "ssh_server": sshlab.server_kind(), "ssh_ml_dsa": "ssh-mldsa44-ed25519" in sshlab.signatures()},
     "scope": "Lab only. TLS endpoints are openssl s_server started from nginx config, not nginx.",
     "profile": "default", "mode": "hybrid",
     "discovery_dev": evaluate.summarise({n: d for n, _, d in rows})["totals"],

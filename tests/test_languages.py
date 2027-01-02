@@ -113,6 +113,13 @@ CONTEXT = [
     (".cs", "class KeyExchangeECDH {\n    void Go() {\n        var s = impl.CalculateAgreement(peer);\n    }\n}", {(3, "ECDH")}),
     (".rs", "let k = rsa_key_pair_from(der)?;", {(1, "RSA")}),
     (".c", "EC_KEY *e = EC_KEY_new_by_curve_name(nid);\nSSL_CTX_set_tmp_ecdh(ctx, e);", {(1, "ECDH"), (2, "ECDH")}),
+    (".rb", "def go(pub)\n  k = OpenSSL::PKey::EC.new(NAME)\n  k.dh_compute_key(pub)\nend", {(2, "ECDH"), (3, "ECDH")}),
+    (".c", "apr_md5_init(&ctx);\napr_md5_final(out, &ctx);", {(1, "MD5"), (2, "MD5")}),
+    (".kt", "var hash: HashAlgorithm = HashAlgorithm.SHA1\nif (x == HashAlgorithm.SHA1) return", {(1, "SHA1")}),
+    (".py", "spec = dict(checksum_algorithm=dict(default='sha1', choices=['md5', 'sha256']))\nh = module.sha1(path)", {(1, "SHA1"), (1, "MD5"), (2, "SHA1")}),
+    (".c", '    { 0x0033, "TLS_DHE_RSA_WITH_AES_128_CBC_SHA", "DHE-RSA-AES128-SHA" },', set()),
+    (".swift", 'case md5 = "MD5"\nreturn CC_MD5 // crypto', {(2, "MD5")}),
+    (".js", "const x = new xmlCrypto.SignedXml(); // rsa", set()),
     # Names that label an algorithm without using it.
     (".php", "OPENSSL_KEYTYPE_RSA => 'RSA',", set()),
     (".ts", "{\n  name: 'ES256',\n  value: 'ES256',\n}", {(3, "ECDSA")}),
