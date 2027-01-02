@@ -309,8 +309,10 @@ def scan_syntax(root: Path, files: dict[Path, str], pipeline: str) -> tuple[list
         except (RecursionError, AttributeError, IndexError):   # a tree shape the reader does not know
             handled.discard(path)
     findings = []
-    for path, uses in resolve.scan(root, modules).items():
-        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    resolved = resolve.scan(root, modules)
+    handled -= {m.path for m in modules} - resolved.keys()
+    for path, uses in resolved.items():
+        lines = path.read_bytes().decode("utf-8", "replace").split("\n")
         findings += [Finding(files[path], u.line, u.family, u.primitive, u.params, lines[u.line - 1].strip()[:200], "syntax", component(path),
                              pipeline, u.role, u.confidence) for u in uses]
     return findings, handled

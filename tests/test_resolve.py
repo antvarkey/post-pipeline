@@ -92,3 +92,17 @@ def test_without_the_parser_patterns_still_run(tmp_path):
 ])
 def test_rules_learned_from_set_5(tmp_path, name, text, expected):
     assert {(line, family) for _, line, family in found(tmp_path, {name: text})} == expected
+
+
+def test_deep_nesting_falls_back_to_patterns(tmp_path):
+    deep = "x = " + "f(" * 3000 + "1" + ")" * 3000
+    assert ("a.py", 3, "MD5") in found(tmp_path, {"a.py": f"import hashlib\n{deep}\nhashlib.md5(b'')\n"})
+
+
+def test_a_web_of_wrappers_stays_fast(tmp_path):
+    import time
+    lines = [f"def f{i}(a):\n" + "".join(f"    if a: return f{(i * 7 + j) % 300}(a)\n" for j in range(1, 7)) + f"    return f{i - 1}(a)" for i in range(1, 300)]
+    lines += [f"key{i} = f{i}(1)\nkey{i}.sign(b'rsa')" for i in range(1, 300)]
+    start = time.perf_counter()
+    found(tmp_path, {"a.py": "\n".join(lines)})
+    assert time.perf_counter() - start < 5

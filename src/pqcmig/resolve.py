@@ -542,4 +542,10 @@ RELEVANT = re.compile(r"(?i)alg|objectidentifier|1[._]2[._]840|1[._]3[._]1[03]|[
 def scan(root: Path, modules: list[Module]) -> dict[Path, list[Use]]:
     """Uses per file. `modules` should be every relevant file, so names can be followed between them."""
     project = Project(root, modules)
-    return {m.path: Resolver(project, m).run() for m in modules}
+    found = {}
+    for module in modules:
+        try:
+            found[module.path] = Resolver(project, module).run()
+        except RecursionError:   # nested too deeply to walk; the caller falls back to text patterns
+            pass
+    return found

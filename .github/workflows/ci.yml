@@ -18,9 +18,12 @@ jobs:
       PQCMIG_NO_SKIPS: "1"
     steps:
       - uses: actions/checkout@v7
-      - run: apt-get update && apt-get install -y --no-install-recommends openssl openssh-client openssh-server nginx-light
+      - run: apt-get update && apt-get install -y --no-install-recommends openssl openssh-client openssh-server nginx-light default-jdk-headless git
+      - uses: actions/setup-go@v6
+        with: {go-version: "1.26", cache: false}
+      - run: GOBIN=/usr/local/bin go install github.com/nats-io/nats-server/v2@v2.15.4 && nats-server --version && java -version
       - run: mkdir -p /run/sshd && openssl version && ssh -V && nginx -v
-      - run: pip install -e ".[dev]"
+      - run: pip install -e ".[dev,parser]"
       - name: Tests
         shell: bash
         run: |
@@ -31,17 +34,19 @@ jobs:
 
   scanner:
     # Floors guard against regressions. The scanner was tuned on every set; only the recorded first runs estimate recall.
-    # Set 4 is run by hand: it downloads 110 MB of release archives.
+    # Sets 4 and 5 are run by hand: they download release archives. Set 6 is sealed and never runs here.
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with: {python-version: "3.13"}
-      - run: pip install -e .
+      - run: pip install -e ".[parser]"
       - run: python scripts/external_eval.py 1 --min-recall 0.98 --min-precision 0.96
       - run: python scripts/external_eval.py 2 --min-recall 0.98 --min-precision 0.96
       - run: python scripts/external_eval.py 3 --min-recall 0.98 --min-precision 0.98
+      - name: Text patterns alone, as used where the parser is not installed
+        run: for n in 1 2 3; do python scripts/external_eval.py $n --scanner patterns --min-recall 0.98 --min-precision 0.96; done
 
   latency:
     # Report only: shared runners are too noisy for a pass mark.

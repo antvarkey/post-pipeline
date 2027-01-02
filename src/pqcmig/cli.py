@@ -1,4 +1,4 @@
-"""Command line: pqcmig lab | scan | plan | approve | migrate | rollback | evaluate."""
+"""Command line: pqcmig lab | scan | plan | approve | migrate | rollback | evidence | evaluate."""
 from __future__ import annotations
 
 import argparse
@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import assess, cbom, evaluate, execute, lab, openssl
+from . import assess, cbom, evaluate, evidence, execute, lab, openssl, target
 from . import plan as planning
 from .discover import scan
 from .model import PASSIVE
@@ -49,7 +49,31 @@ def cmd_scan(args, policy):
         _write(args.out / "posture.json", assess.posture(findings))
 
 
+def cmd_evidence(args, policy):
+    """Connects only to the addresses given on the command line."""
+    findings, _ = scan(args.root)
+    packages, unread = evidence.dependencies(args.root)
+    observed = [evidence.observe_ssh(*evidence.address(a, 22)) for a in args.ssh]
+    observed += [evidence.observe_tls(*evidence.address(a, 443)) for a in args.tls]
+    questions = evidence.gaps(args.root, findings, packages, observed, target.declared(args.root))
+    for p in packages:
+        print(f"declares  {p['package']} {p['version']} ({p['used_for']})  {p['file']}:{p['line']}")
+    for o in observed:
+        print(f"observed  {o['address']}  {o.get('banner') or o['protocol']}  {', '.join(o['families'])}")
+    for g in questions:
+        print(f"CHECK     {g['kind']}: {g['where']}  {g['detail']}")
+    print(f"{len(packages)} crypto dependencies, {len(observed)} servers observed, {len(questions)} places to check")
+    if unread:
+        print(f"NOT READ: {', '.join(unread)}")
+    if args.out:
+        _write(args.out, {"dependencies": packages, "unread": unread, "observed": observed, "gaps": questions})
+
+
 def cmd_plan(args, policy):
+    if args.evidence:
+        conflicts = [g["detail"] for g in _read(args.evidence)["gaps"] if g["kind"] == "version differs"]
+        if conflicts:
+            raise ValueError("; ".join(conflicts))
     findings, _ = _assessed(args.root, policy, args.scorecard)
     plan = planning.create(args.root, findings, policy, args.profile, args.mode)
     for a in plan["actions"]:
@@ -58,6 +82,7 @@ def cmd_plan(args, policy):
     for item in plan["items"]:
         counts[item["disposition"]] = counts.get(item["disposition"], 0) + 1
     print(", ".join(f"{v} {k}" for k, v in sorted(counts.items())))
+    print(f"target: {plan['target'] or 'no versions declared'}; needs at least {plan['requires'] or 'nothing specific'}")
     _write(args.out, plan)
 
 
@@ -119,10 +144,16 @@ def main(argv=None) -> int:
     p.add_argument("--out", type=Path)
     p.add_argument("--top", type=int, default=20)
     p.add_argument("--scorecard", type=Path, help="Part 1 scorecard JSON")
+    p = command("evidence", cmd_evidence, "compare the scan with dependency lists and with running servers")
+    p.add_argument("root", type=Path)
+    p.add_argument("--ssh", action="append", default=[], metavar="HOST[:PORT]", help="read this SSH server's algorithm lists (no login)")
+    p.add_argument("--tls", action="append", default=[], metavar="HOST[:PORT]", help="make TLS connections to this server")
+    p.add_argument("--out", type=Path)
     p = command("plan", cmd_plan, "write a migration plan for review")
     p.add_argument("root", type=Path)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--profile", default="default", choices=["default", "cnsa2"])
+    p.add_argument("--evidence", type=Path, help="output of `evidence`; refuse to plan if a running server's version differs")
     p.add_argument("--mode", default="hybrid", choices=planning.MODES)
     p.add_argument("--scorecard", type=Path)
     p = command("approve", cmd_approve, "record a person's approval of a plan")

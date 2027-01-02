@@ -2,18 +2,19 @@
 
 Measured with OpenSSL 3.5.10 and OpenSSH 10.7 on Linux. Raw numbers: [results.json](results.json) (rerun with `python scripts/measure.py`)
 [latency.json](latency.json), and the first run on each unseen set: heldout-run-[1](heldout-run-1.json),
-[2](heldout-run-2.json), [3](heldout-run-3.json), [4](heldout-run-4.json), [5](heldout-run-5.json).
+[2](heldout-run-2.json), [3](heldout-run-3.json), [4](heldout-run-4.json), [5](heldout-run-5.json), 6 with the [parser](heldout-run-6-parser.json) and with [text patterns](heldout-run-6-patterns.json).
 
 | Plan metric (section 5.5) | Target | Result | Met |
 |---|---|---|---|
 | Discovery recall, dev set (tuned on) | 95% | 78/78 in text, 28/28 keys and certificates | Yes |
-| Discovery recall, held-out | 85% | **40/73 = 55%** (95% CI 43-66%) | **No** |
-| Discovery precision, held-out | 90% | **40/86 = 47%** (95% CI 36-57%); 40/57 = 70% without one table file | **No** |
+| Discovery recall, held-out, Python, Go and Java (parser) | 85% | **41/70 = 59%** (95% CI 47-69%) | **No** |
+| Discovery precision, held-out, same files | 90% | **41/65 = 63%** (95% CI 51-74%); 41/45 = 91% without one file of cipher names | **No** |
+| Discovery recall, held-out, other languages (patterns, run 5, all languages) | 85% | 40/73 = 55% (95% CI 43-66%) | **No** |
 | Plan validity | 100% | 24/24 pipeline, profile and mode combinations | Yes |
-| Automated migration success | 85% of assets | **33/106 = 31%** (95% CI 23-41%) | **No** |
-| Rollback time | 5 min | 0.2 s worst of 12 injected faults, all restored | Yes, in the lab |
+| Automated migration success | 85% of assets | **37/106 = 35%** (95% CI 27-44%) | **No** |
+| Rollback time | 5 min | 0.24 s worst of 12 injected faults, all restored | Yes, in the lab |
 | Data integrity events | 0 | 0; any file changed outside the plan fails the phase | Yes |
-| Downgrades that succeed | 0 | 0 on 3 TLS endpoints. SSH cannot prevent them in hybrid mode, see below | TLS only |
+| Downgrades that succeed | 0 | 0 on 3 TLS endpoints and NATS. SSH cannot prevent them in hybrid mode, see below | TLS only |
 
 Not measured: classification accuracy and priority agreement (both need human labels), throughput and CPU.
 
@@ -29,6 +30,11 @@ Not measured: classification accuracy and priority agreement (both need human la
   | 3 | 33 more, mostly crypto libraries | 39/155 = 25% | 39/58 = 67% |
   | 4 | 20 files of application code | 72/93 = 77% | 72/84 = 86% |
   | 5 | 51 files drawn at random from package registries and Apache releases | 40/73 = 55% | 40/86 = 47% |
+  | 6 | 35 Python, Go and Java files drawn the same way: **parser** | 41/70 = 59% | 41/65 = 63% |
+  | 6 | The same files: text patterns | 21/70 = 30% | 21/49 = 43% |
+
+  **The parser found twice as much as the patterns on the same unseen files**, with better precision, so Python, Go and Java now use it.
+  Both scanners and the labels were committed before the run. certbot and Apache MINA SSHD, two of the packages in set 5, had other files in set 2.
 
   After tuning, the scanner scores as follows. **These are regression scores, not accuracy on new code:**
 
@@ -38,19 +44,32 @@ Not measured: classification accuracy and priority agreement (both need human la
   | 2 | 155/155 | 155/159 = 97% |
   | 3 | 93/93 | 93/93 |
   | 4 (run 5) | 70/73 = 96% | 70/72 = 97% |
+  | 5 (run 6) | 66/70 = 94% | 66/79 = 84% |
 
   Run 5 shows how little tuning carries over. Before it, sets 1 to 3 had been brought to 97% or better, yet the scanner from
   before that work also finds 40/73 on set 4. Its precision there was no worse either (40/82, or 40/53 without the table file).
-  Expect roughly half to three quarters of the uses in unfamiliar code to be found.
+  Expect roughly half to three quarters of the uses in unfamiliar code to be found. What was fixed after run 6 has not been tried on new code.
 
   29 of run 5's 46 false positives are one file, a table that names every registered TLS suite. Run 5 has no PHP and no
   labelled C#, Rust or TypeScript lines, so it says nothing about finding uses in those. Lines in a file are not independent, so the intervals are too narrow.
-  The code is not the author's, but the labels are. Typical misses: names passed through variables, and wrapper functions.
+  The code is not the author's, but the labels are. Set 6 is drawn and **sealed** for that reason: someone else has to label it
+  ([instructions](../lab/labelling/README.md)), and every run of it is logged. Run 6's misses were mostly constructors and constants of libraries
+  that are not in the API table.
 - **Automated migration.** Every action the planner attempted passed. The denominator is every vulnerable asset, and most
-  are application code, KMS keys, JWTs, Kafka and NATS settings that the planner hands to a person. OpenSSH 10.7
+  are application code, KMS keys and JWTs that the planner hands to a person. New here: NATS curve lists (hybrid, 2.12 or later) and old TLS versions
+  and DHE suites in Kafka. Kafka's own key exchange needs JDK 27 and stays manual. OpenSSH 10.7
   has ML-DSA keys combined with Ed25519, so `sshd` algorithm lists are now migrated and proven by live logins with the new and
   the old key types. The key files stay manual: someone must create and distribute the new keys. With an older OpenSSH, as in
   CI, or in pq-only mode, where it could lock people out, the lists stay manual too.
+
+## What a plan depends on
+
+- **The target's versions, not the lab's.** `pipeline.yaml` declares them. A plan only uses algorithms those versions know, records
+  both, and is refused if the declaration changes or if this machine is too old to check it. Before this, a lab with OpenSSH 10.7 could
+  plan an algorithm name that an older `sshd` would refuse to start with. The declaration can be compared with a running SSH server
+  (`pqcmig evidence --ssh HOST`); TLS servers do not say their version.
+- **Roles.** Each finding says whether the line uses, selects, defines or only mentions an algorithm. Only uses and selections are
+  planned. Roles are accurate only where the parser runs; patterns report everything as a use or a selection.
 
 ## Findings worth keeping
 
@@ -92,16 +111,17 @@ A whole `ssh host command` showed no measurable difference (69 ms against 70 ms,
 ## Limits
 
 - The migration's own checks use `openssl s_server` started from nginx config. CI also runs the migrated configs on real nginx
-  1.26.3 and OpenSSH 10.0 `sshd`. The same tests pass here on nginx 1.31.11 and OpenSSH 10.7. MinIO, Kafka and NATS were not run.
+  1.26.3 and OpenSSH 10.0 `sshd`. The same tests pass here on nginx 1.31.11 and OpenSSH 10.7. NATS settings are checked on a real
+  `nats-server` 2.15.4. Kafka settings are checked on a Java 21 TLS server set up the way Kafka does it, not on a broker. MinIO was not run.
 - Without `sshd`, as on the Windows development machine, the SSH server is simulated with asyncssh.
 - Client certificates and broker certificates are inventoried but not migrated.
 - Approval is an audit record, not authentication.
-- Capability entries in `policy.yaml` come from web searches on 2026-12-31, mostly secondary sources; the OpenSSH ones were tested on 2027-01-02. Recheck before citing.
+- Capability entries in `policy.yaml` come from web searches on 2026-12-31, mostly secondary sources; the OpenSSH ones were tested on 2027-01-02. Recheck before citing. NATS support was read from its source, releases 2.11.0 to 2.15.4.
 
 ## Next
 
-1. Replace text patterns with a parser, such as tree-sitter: more patterns did not help on new code. Then a new held-out set
-   labelled by someone else.
-2. Docker Compose lab with real MinIO, Kafka and NATS.
-3. Human labels for sensitivity and priority ranking.
-4. Part 1. This repo was empty, so the closed loop has nothing to connect to yet.
+1. Have someone else label set 6, then run it once.
+2. Extend the parser to JavaScript and TypeScript, then C#, Rust and Kotlin. Run 6 supports this.
+3. Real Kafka and MinIO in the lab.
+4. Human labels for sensitivity and priority ranking.
+5. Part 1. This repo was empty, so the closed loop has nothing to connect to yet.

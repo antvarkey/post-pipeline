@@ -11,6 +11,7 @@ KEY_SHARE = {"X25519MLKEM768": {"client": 1184 + 32, "server": 1088 + 32}, "MLKE
 
 
 def handshake(port: int, *args, host: str = "127.0.0.1") -> dict:
+    host = f"[{host}]" if ":" in host else host
     out = openssl.run("s_client", "-connect", f"{host}:{port}", *args, check=False, timeout=20)
     text = out.stdout + out.stderr
     group = re.search(r"Negotiated TLS1.3 group: (\S+)", text) or re.search(r"Peer Temp Key: (?:ECDH, )?([\w-]+)", text)

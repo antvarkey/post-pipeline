@@ -1,0 +1,73 @@
+# Libraries whose main use is public-key cryptography or TLS/SSH/JWT, per ecosystem. Having one is evidence that
+# the code around it uses vulnerable algorithms, whether or not the source scan found where.
+python:
+  cryptography: general
+  pycryptodome: general
+  pycryptodomex: general
+  pyopenssl: tls
+  m2crypto: tls
+  rsa: RSA
+  ecdsa: ECDSA
+  pynacl: EDDSA, ECDH
+  ed25519: EDDSA
+  paramiko: ssh
+  asyncssh: ssh
+  pyjwt: jwt
+  python-jose: jwt
+  jwcrypto: jwt
+  authlib: jwt
+  sigstore: signing
+npm:
+  jsonwebtoken: jwt
+  jose: jwt
+  jws: jwt
+  node-forge: general
+  elliptic: ECDSA, ECDH
+  node-rsa: RSA
+  tweetnacl: EDDSA, ECDH
+  "@noble/curves": ECDSA, EDDSA, ECDH
+  "@noble/ed25519": EDDSA
+  ssh2: ssh
+  http-signature: signing
+go:
+  golang.org/x/crypto: general
+  github.com/golang-jwt/jwt: jwt
+  github.com/go-jose/go-jose: jwt
+  github.com/lestrrat-go/jwx: jwt
+  github.com/go-acme/lego: tls
+  github.com/sigstore/sigstore: signing
+maven:
+  org.bouncycastle:bcprov-jdk18on: general
+  org.bouncycastle:bcpkix-jdk18on: general
+  com.nimbusds:nimbus-jose-jwt: jwt
+  com.auth0:java-jwt: jwt
+  io.jsonwebtoken:jjwt-api: jwt
+  org.apache.sshd:sshd-core: ssh
+  com.jcraft:jsch: ssh
+cargo:
+  rsa: RSA
+  ring: general
+  p256: ECDSA, ECDH
+  ed25519-dalek: EDDSA
+  x25519-dalek: ECDH
+  openssl: general
+  rustls: tls
+  native-tls: tls
+  russh: ssh
+  jsonwebtoken: jwt
+gem:
+  jwt: jwt
+  net-ssh: ssh
+  ed25519: EDDSA
+  rbnacl: EDDSA, ECDH
+  acme-client: tls
+
+# Importing one of these means the file works with a vulnerable algorithm. A file that does and has no finding deserves a look.
+imports:
+  .py: ['cryptography\.hazmat\.primitives\.asymmetric', 'Crypto(dome)?\.(PublicKey|Signature)', 'rsa', 'ecdsa', 'nacl\.(signing|public)', 'paramiko', 'jose', 'jwt']
+  .go: ['crypto/(rsa|ecdsa|ecdh|ed25519|dsa|elliptic)', 'golang\.org/x/crypto/(ed25519|curve25519|nacl\S*|ssh)']
+  .java: ['java\.security\.(interfaces|spec)\.(RSA|EC|DSA|EdEC|XEC)\w*', 'org\.bouncycastle\.\S*(rsa|ec|ecdsa|ed25519)\S*']
+  .kt: ['java\.security\.(interfaces|spec)\.(RSA|EC|DSA|EdEC|XEC)\w*']
+  .rs: ['(rsa|p256|p384|ed25519_dalek|x25519_dalek)']
+  .js: ['(node-rsa|elliptic|tweetnacl|@noble/curves\S*)']
+  .ts: ['(node-rsa|elliptic|tweetnacl|@noble/curves\S*)']

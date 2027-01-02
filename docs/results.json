@@ -51,19 +51,19 @@
     }
   },
   "migrated_without_manual_work": {
-    "value": 0.311,
-    "hits": 33,
+    "value": 0.349,
+    "hits": 37,
     "total": 106,
     "ci95": [
-      0.231,
-      0.405
+      0.265,
+      0.444
     ]
   },
   "rollback": {
     "injected_faults": 12,
     "restored": 12,
-    "median_seconds": 0.11,
-    "max_seconds": 0.17
+    "median_seconds": 0.18,
+    "max_seconds": 0.24
   },
   "pipelines": {
     "P1-tls-model-api": {
@@ -122,18 +122,18 @@
       },
       "posture": {
         "dimension": "cryptographic_posture",
-        "pq_available": 23.3,
+        "pq_available": 24.3,
         "pq_only": 0.0,
         "vulnerable_assets": 19,
         "migrated_assets": 5
       },
       "handshake_bytes": {
         "classical": {
-          "read": 868,
+          "read": 867,
           "written": 324
         },
         "hybrid_kex": {
-          "read": 1942,
+          "read": 1941,
           "written": 1500
         },
         "hybrid_kex_mldsa_cert": {
@@ -143,25 +143,27 @@
       }
     },
     "P3-message-stream": {
-      "status": "nothing_to_do",
+      "status": "migrated",
       "dispositions": {
-        "manual": 20
+        "manual": 15,
+        "auto": 4,
+        "residual": 1
       },
       "migrated": {
-        "value": 0.0,
-        "hits": 0,
+        "value": 0.2,
+        "hits": 4,
         "total": 20,
         "ci95": [
-          0,
-          0.161
+          0.081,
+          0.416
         ]
       },
       "posture": {
         "dimension": "cryptographic_posture",
-        "pq_available": 0.0,
-        "pq_only": 0.0,
+        "pq_available": 28.1,
+        "pq_only": 12.0,
         "vulnerable_assets": 20,
-        "migrated_assets": 0
+        "migrated_assets": 4
       }
     },
     "P4-artifact-signing": {
@@ -211,7 +213,7 @@
       },
       "handshake_bytes": {
         "classical": {
-          "read": 835,
+          "read": 836,
           "written": 324
         },
         "hybrid_kex": {
