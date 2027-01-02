@@ -120,7 +120,7 @@ def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
     if not plan["actions"]:
         return {"status": "nothing_to_do", "completed_phase": 0, "checks": [], "run": None}
 
-    run_dir = root / STATE / datetime.now(timezone.utc).strftime("%y%m%d-%H%M%S")
+    run_dir = root / STATE / datetime.now(timezone.utc).strftime("%y%m%d-%H%M%S-%f")   # a retry can follow within a second
     run_dir.mkdir(parents=True)
     audit = Audit(run_dir / "audit.jsonl")
     audit.write("start", plan=approval["plan_digest"], approver=approval["approver"], mode=plan["mode"])
