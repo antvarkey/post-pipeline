@@ -1,0 +1,263 @@
+# External evaluation set: open-source files the scanner's author did not write.
+# Files come from release archives pinned by hash and are never committed here. Labels are line numbers by family.
+# Drawn at random (up to five per language) from package registries and Apache releases.
+#
+# Labelled by hand before the scanner was run on them, from a broad keyword search. A line counts if it
+# creates, loads, selects, signs, verifies or agrees with a vulnerable or broken algorithm that can be named
+# from the line and its file. Not counted: imports, types, error text, comparisons, constant definitions.
+# An empty label set is a file expected to be silent. tls_proto.c is one: its table names every registered suite.
+- archive: https://archive.apache.org/dist/qpid/proton/0.39.0/qpid-proton-0.39.0.tar.gz
+  archive_sha256: 41f3a8d910ba96dda79f405a35e943465d9869cd075346650c7d6c0dc33a6459
+  path: qpid-proton-0.39.0/c/src/sasl/cyrus_sasl.c
+  sha256: b5505f3dc7b3e66c090fe307cc1fb93ac3b86f7ed8a35f96e2ecad7d846603f0
+  labels: {}
+- archive: https://archive.apache.org/dist/thrift/0.22.0/thrift-0.22.0.tar.gz
+  archive_sha256: 794a0e455787960d9f27ab92c38e34da27e8deeda7a5db0e59dc64a00df8a1e5
+  path: thrift-0.22.0/lib/c_glib/src/thrift/c_glib/transport/thrift_ssl_socket.c
+  sha256: 44dc9a018e2b3e3c2f48d2b0c06aacdb488aa48cbc12c259219f7a829bd95de7
+  labels: {TLS-LEGACY: [835, 839, 842]}
+- archive: https://archive.apache.org/dist/httpd/httpd-2.4.62.tar.gz
+  archive_sha256: 3e2404d762a2da03560d7ada379ba1599d32f04a0d70ad6ff86f44325f2f062d
+  path: httpd-2.4.62/server/util_md5.c
+  sha256: 275fac97d2548bf64cc4cd98afc3c1502079e2ec548d0e4080291ea3f646af6a
+  labels: {MD5: [63, 67, 68, 134, 157, 160]}
+- archive: https://archive.apache.org/dist/httpd/httpd-2.4.62.tar.gz
+  archive_sha256: 3e2404d762a2da03560d7ada379ba1599d32f04a0d70ad6ff86f44325f2f062d
+  path: httpd-2.4.62/modules/md/mod_md_ocsp.c
+  sha256: 0f7e93ab5a1d82db0f364e951f04086d08e0d2dac45792ac2478096ef03d6cd7
+  labels: {}
+- archive: https://archive.apache.org/dist/httpd/httpd-2.4.62.tar.gz
+  archive_sha256: 3e2404d762a2da03560d7ada379ba1599d32f04a0d70ad6ff86f44325f2f062d
+  path: httpd-2.4.62/modules/tls/tls_proto.c
+  sha256: 097b939b130ad42ed9834e2723718fe4daa6beb46d06bd1ab730755bd27a5981
+  labels: {}
+- archive: https://archive.apache.org/dist/ignite/2.16.0/apache-ignite-2.16.0-src.zip
+  archive_sha256: 3f4828aa80751b1b313c24bc5b5f7e458c79ee8c569c1e7f97f1abaaa84fa8e6
+  path: apache-ignite-2.16.0-src/modules/platforms/cpp/network/src/network/ssl/secure_utils.cpp
+  sha256: 2cd509c8ad93b8d0a7cfbdacfd5c8e6bdc4e0021bfbed8fb290e361564e32141
+  labels: {RSA: [124]}
+- archive: https://archive.apache.org/dist/thrift/0.22.0/thrift-0.22.0.tar.gz
+  archive_sha256: 794a0e455787960d9f27ab92c38e34da27e8deeda7a5db0e59dc64a00df8a1e5
+  path: thrift-0.22.0/lib/cpp/src/thrift/transport/TSSLSocket.cpp
+  sha256: 44d9821b11d8345491978adcdc6b0ec5d60e3c06ef7e4fab96cdf950e7dea3c6
+  labels: {TLS-LEGACY: [184, 187, 189]}
+- archive: https://archive.apache.org/dist/ignite/2.16.0/apache-ignite-2.16.0-src.zip
+  archive_sha256: 3f4828aa80751b1b313c24bc5b5f7e458c79ee8c569c1e7f97f1abaaa84fa8e6
+  path: apache-ignite-2.16.0-src/modules/platforms/dotnet/Apache.Ignite.Core/Common/IgniteProductVersion.cs
+  sha256: e6a935dc112ad8859894a5c3961bce00db6c0ed95933a0e536d9aed95308f464
+  labels: {}
+- archive: https://proxy.golang.org/github.com/caddyserver/caddy/v2/@v/v2.11.9.zip
+  archive_sha256: fdac2c0901e3e4064bf1da1558f9860cd175eecdf7179b17611d820008268e9b
+  path: github.com/caddyserver/caddy/v2@v2.11.9/modules/caddytls/folderloader.go
+  sha256: 3918bb9d2b824d3463e44787bc8cb3dc87defd5525a16c3319956af1aaa57da1
+  labels: {}
+- archive: https://proxy.golang.org/github.com/nats-io/nats-server/v2/@v/v2.15.4.zip
+  archive_sha256: 6362e37ec2bd99838d5e48bfc966254c08585b3d9edff693a3466e6e8fa3b106
+  path: github.com/nats-io/nats-server/v2@v2.15.4/server/dirstore.go
+  sha256: 9b228673e1c85214c6231fc736b2d941d30185b79009a33417c66bc28413d53f
+  labels: {}
+- archive: https://proxy.golang.org/go.etcd.io/etcd/client/pkg/v3/@v/v3.7.5.zip
+  archive_sha256: a4e206e98ec686c4e4a41cc08ec4b72b93e2cf82da70cbba9b9e35836163f14c
+  path: go.etcd.io/etcd/client/pkg/v3@v3.7.5/transport/listener.go
+  sha256: 31927d05150e3bb062ca37a83c5bd4c088eb81dbe3acae4f0e8da7c638ead1b2
+  labels: {ECDSA: [322, 354]}
+- archive: https://proxy.golang.org/github.com/caddyserver/caddy/v2/@v/v2.11.9.zip
+  archive_sha256: fdac2c0901e3e4064bf1da1558f9860cd175eecdf7179b17611d820008268e9b
+  path: github.com/caddyserver/caddy/v2@v2.11.9/modules/caddyhttp/replacer.go
+  sha256: 2f713f81909fd91862978acef96c9b5b726ca0c6b49c031bf1d1a1aad76bd6c2
+  labels: {}
+- archive: https://proxy.golang.org/github.com/nats-io/nats-server/v2/@v/v2.15.4.zip
+  archive_sha256: 6362e37ec2bd99838d5e48bfc966254c08585b3d9edff693a3466e6e8fa3b106
+  path: github.com/nats-io/nats-server/v2@v2.15.4/server/ciphersuites.go
+  sha256: 25557db1957cac272d5c6c6a6c7264f5ae308efaa1eefb667011b6515fc40c09
+  labels: {ECDH: [40, 41, 42, 43, 65, 66, 67, 74, 75, 76, 77]}
+- archive: https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-common/3.5.0/hadoop-common-3.5.0-sources.jar
+  archive_sha256: 188fbb7cbc70cdc3868bf8bcdb6a04ca7a22038e137be5ef5d4c0521cb844b1b
+  path: org/apache/hadoop/fs/MD5MD5CRC32FileChecksum.java
+  sha256: bbe86a05c8eb97c5ab7c8994667dc9040ae91226461d1477611a956426cb8481
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/apache/pulsar/pulsar-broker-common/5.0.2/pulsar-broker-common-5.0.2-sources.jar
+  archive_sha256: 41b0df9fda8bfdf857ac1c9caf5bb266b712c78ea56e3fbb381691414de1d33f
+  path: org/apache/pulsar/broker/authentication/TokenAuthenticationProvider.java
+  sha256: 1550395d2d6a0521bc4dfeddeb45baa43e3f4ca3c206fa76e5fb8c1951c09f9d
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/apache/cassandra/cassandra-all/6.0-alpha2/cassandra-all-6.0-alpha2-sources.jar
+  archive_sha256: 6c31101a08d5bd2dd256341ce625a08f8bfa99541a5a652df8290406967fe81c
+  path: org/apache/cassandra/security/PEMReader.java
+  sha256: 49a0bdfadda5a7c95c6182d63c96c854bb36d55a87cdc669e007547b674b46bc
+  labels: {RSA: [72], DSA: [72], ECDSA: [72]}
+- archive: https://repo1.maven.org/maven2/org/apache/kafka/kafka-clients/4.4.0/kafka-clients-4.4.0-sources.jar
+  archive_sha256: 5782400b3bf0ee4b92d45478b075194e9539bad9cbec9ed2caba992b4deee0c4
+  path: org/apache/kafka/common/security/oauthbearer/JwtRetriever.java
+  sha256: 024ab1154bf5debb965a816bb60c990b62bb23d5b8806e2e1072cad1b07ae8e1
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/apache/hadoop/hadoop-common/3.5.0/hadoop-common-3.5.0-sources.jar
+  archive_sha256: 188fbb7cbc70cdc3868bf8bcdb6a04ca7a22038e137be5ef5d4c0521cb844b1b
+  path: org/apache/hadoop/security/ssl/SSLFactory.java
+  sha256: cefc2e22f98d8d632663f2b801f3eea5a44256391b3c777ea75041581148eefd
+  labels: {}
+- archive: https://registry.npmjs.org/@node-saml/node-saml/-/node-saml-5.3.0.tgz
+  archive_sha256: 491141801338226b64f328d7e2de5ebf5a17f165bc844eb942368837357c4188
+  path: package/lib/xml.js
+  sha256: 8f5da4d61a2fc5daad98d422e6a84cd3ed0e06d81e56b2a92dd6fb487cda0bcb
+  labels: {}
+- archive: https://registry.npmjs.org/firebase-tools/-/firebase-tools-16.0.1.tgz
+  archive_sha256: 016409d9c9ddaa172fee5775c290b83000e3db2082a1ea741e3bef48a91ffdf7
+  path: package/lib/emulator/storage/metadata.js
+  sha256: d795059369ba2b0dfe619d44b1a7f1974602e83378e6794ae1b8bd9a93421b06
+  labels: {MD5: [346], SHA1: [351]}
+- archive: https://registry.npmjs.org/web-push/-/web-push-4.0.0.tgz
+  archive_sha256: 787af0c96738efd212f29d226df25ce46c7d5ba6c1a70cb2b0f7c44f615cabd6
+  path: package/src/encryption-helper.js
+  sha256: 299204b43b4b374254dcf0b0e646324c3fef51034abd690b955d78cdf0525b74
+  labels: {ECDH: [38]}
+- archive: https://registry.npmjs.org/pm2/-/pm2-7.1.4.tgz
+  archive_sha256: 7cd7f5239bc74cf12d814bf652e3f98bb0a47ffe00bf63d6736c369da65f1699
+  path: package/modules/pm2-io-agent/src/Utility.js
+  sha256: 2f06b5f2a92ed4e704a5e8454af793eb83cbe140bf1424f6c2100dff9910ddf3
+  labels: {}
+- archive: https://registry.npmjs.org/@node-saml/node-saml/-/node-saml-5.3.0.tgz
+  archive_sha256: 491141801338226b64f328d7e2de5ebf5a17f165bc844eb942368837357c4188
+  path: package/lib/metadata.js
+  sha256: 0166a0a9083fe0115c7e5594e0a07f487f3360d47e4ba88698c9dbc2c5fb622c
+  labels: {}
+- archive: https://repo1.maven.org/maven2/io/ktor/ktor-network-tls-jvm/3.6.3/ktor-network-tls-jvm-3.6.3-sources.jar
+  archive_sha256: 4986af88df50738eca3ef972f1ea8cb5c8c7bdf6e3c56e256d15db9ef0a02261
+  path: commonMain/io/ktor/network/tls/OID.kt
+  sha256: c537af6c2a2c83f8dc313b6f063c568fe75a5dcc4b493d39ed75dd5498c49855
+  labels: {RSA: [57, 60, 61, 82], SHA1: [57], ECDSA: [58, 59, 80], DSA: [81]}
+- archive: https://repo1.maven.org/maven2/io/ktor/ktor-server-auth-jwt-jvm/3.6.3/ktor-server-auth-jwt-jvm-3.6.3-sources.jar
+  archive_sha256: 4e9c20eb581781c5af643b728e6431701a0dd244994054ec594ddf1c87169711
+  path: jvmMain/io/ktor/server/auth/jwt/JWTAuth.kt
+  sha256: 30fab863a4d681050cd212e3730fe0b001ce337c17f79ee9e9e2db682688b4d0
+  labels: {}
+- archive: https://repo1.maven.org/maven2/io/ktor/ktor-network-tls-certificates-jvm/3.6.3/ktor-network-tls-certificates-jvm-3.6.3-sources.jar
+  archive_sha256: 87e11a7d024f735dfc24f4053ecc223989609be231e1d564386be669f2d5e969
+  path: jvmMain/io/ktor/network/tls/certificates/builders.kt
+  sha256: a616bf4278df1d9d7db05fac2a155738cc99b470205ec7ce24be80b55e491712
+  labels: {SHA1: [36], RSA: [43]}
+- archive: https://repo1.maven.org/maven2/io/ktor/ktor-network-tls-jvm/3.6.3/ktor-network-tls-jvm-3.6.3-sources.jar
+  archive_sha256: 4986af88df50738eca3ef972f1ea8cb5c8c7bdf6e3c56e256d15db9ef0a02261
+  path: jvmMain/io/ktor/network/tls/TLSClientHandshake.kt
+  sha256: 53aacc0562a7533184a29d37badb102ada5a34c0415d1bbb9833fa334282d7e2
+  labels: {ECDH: [371, 374, 375, 527, 533], RSA: [387]}
+- archive: https://repo1.maven.org/maven2/io/ktor/ktor-server-auth-jwt-jvm/3.6.3/ktor-server-auth-jwt-jvm-3.6.3-sources.jar
+  archive_sha256: 4e9c20eb581781c5af643b728e6431701a0dd244994054ec594ddf1c87169711
+  path: jvmMain/io/ktor/server/auth/jwt/JwtTypedProvider.kt
+  sha256: 51a346e82e7e2e849c3fb7eda4ebb931b8c499414888e7d13c7946024e7e18b8
+  labels: {}
+- archive: https://files.pythonhosted.org/packages/a0/ab/738458619153c2bd32a8d1c6da68530c1092151a3016f0879ea34998644a/ansible_core-2.22.1.tar.gz
+  archive_sha256: 6e6d1a811f23e811b3279ffc18d856a885647402f60d342276885ba9d5e70475
+  path: ansible_core-2.22.1/lib/ansible/modules/assemble.py
+  sha256: 23b4620b343d9e5ede42233934dda05e295cec2c6661ba83102fb1d806f6bf5a
+  labels: {SHA1: [243, 254], MD5: [248]}
+- archive: https://files.pythonhosted.org/packages/de/e9/28eb359ae2d81f863dad5c66fa71a1033b9a9595396b550a0a4358a7d7f6/salt-3008.7.tar.gz
+  archive_sha256: c8f5dc0ac5d94b69370b1c0ee1a4af13cc73bb9f5f42799d67dfb7d79566b566
+  path: salt-3008.7/salt/states/ssh_auth.py
+  sha256: 5bf133ee6944cc69ca406452087bab233df0864b5b0f6128ee3750a504302db4
+  labels: {RSA: [216, 382, 495]}
+- archive: https://files.pythonhosted.org/packages/90/8f/d9fe17459b56939816a56ee91e781616f28a4bc646d5fcbabf0f7d97b641/jupyter_server-2.21.3.tar.gz
+  archive_sha256: 351cd9acb58b3ba1741453a9964b56941943cab9e5ca015195b9a70407894a8d
+  path: jupyter_server-2.21.3/jupyter_server/auth/security.py
+  sha256: 42e1b395c0d35b68ee6b90e0e57af4aed689e7102047aa14fd3c9fbd5b6884c7
+  labels: {}
+- archive: https://files.pythonhosted.org/packages/c0/92/80c06f6d0d2a81c6f640f38cb6fb1aa83b955c55c39e821b6639b8c5ce9d/matrix_synapse-1.167.1.tar.gz
+  archive_sha256: 32cee1ea957308e41df22b7f874cd59aab47584d41fd8ee431437563fb66d038
+  path: matrix_synapse-1.167.1/synapse/federation/transport/client.py
+  sha256: cdbb6a02967235f57f56005229ab8e06b5808116c3fdf6e008f76c96ef324130
+  labels: {}
+- archive: https://files.pythonhosted.org/packages/a0/ab/738458619153c2bd32a8d1c6da68530c1092151a3016f0879ea34998644a/ansible_core-2.22.1.tar.gz
+  archive_sha256: 6e6d1a811f23e811b3279ffc18d856a885647402f60d342276885ba9d5e70475
+  path: ansible_core-2.22.1/lib/ansible/modules/stat.py
+  sha256: 09cb601a121ef807fbfceaa5f301d9651455f3f3478bf20bb511ad236e770bc3
+  labels: {SHA1: [460, 461], MD5: [461]}
+- archive: https://rubygems.org/downloads/puppet-8.10.0.gem
+  archive_sha256: f2f5de8f5a794ec49ac30f42806c9ffb5cd42c9908ab3014f9d8ea68a21c2a3a
+  path: lib/puppet/forge.rb
+  sha256: f9b3b32ffc85890bedba49b34df9a88ce3698b62a2f24b75cb6bf8ad7d2d3a76
+  labels: {MD5: [181]}
+- archive: https://rubygems.org/downloads/webpush-1.1.0.gem
+  archive_sha256: 63773d1e5cd06c45e34bf1641fd530b9f328b2de2bc46708ff0c200c505135fd
+  path: lib/webpush.rb
+  sha256: 673504c37a6b03b2cdd882270ce4f8a6cbeca4a3480407916366275b8cce6c25
+  labels: {}
+- archive: https://rubygems.org/downloads/puppet-8.10.0.gem
+  archive_sha256: f2f5de8f5a794ec49ac30f42806c9ffb5cd42c9908ab3014f9d8ea68a21c2a3a
+  path: lib/puppet/type/file/checksum_value.rb
+  sha256: 82717fd7168253e0020cc950245fa0bf45be9e1865032936a53cd3b5fa7c5527
+  labels: {}
+- archive: https://rubygems.org/downloads/webpush-1.1.0.gem
+  archive_sha256: 63773d1e5cd06c45e34bf1641fd530b9f328b2de2bc46708ff0c200c505135fd
+  path: lib/webpush/encryption.rb
+  sha256: f26cd652a59ccfa6470a4018d53889810f32c61470e78a4f9bb08fecf25ce11b
+  labels: {ECDH: [11, 14, 18, 20, 22]}
+- archive: https://rubygems.org/downloads/puppet-8.10.0.gem
+  archive_sha256: f2f5de8f5a794ec49ac30f42806c9ffb5cd42c9908ab3014f9d8ea68a21c2a3a
+  path: lib/puppet/parser/functions/md5.rb
+  sha256: 7a38f0cada317c1a90703788f88e4b9a9dc1eb83cc292f933462eb01797570b8
+  labels: {MD5: [6]}
+- archive: https://static.crates.io/crates/sccache/sccache-0.23.0.crate
+  archive_sha256: 8787fea76cb11e6d6840f755cf4a3c482cf0f0c66d09dd5ca6477568b5461b8e
+  path: sccache-0.23.0/src/cache/gcs.rs
+  sha256: 7ea92b7cd42a8973fd39f1efbfb1574162cc12eed6e7eb87686842df4a0b30d8
+  labels: {}
+- archive: https://static.crates.io/crates/cargo/cargo-0.102.0.crate
+  archive_sha256: 21f6d27bf5320625bc962ad94f23f82fe48b60a9d47dd86b7c147c6093656cce
+  path: cargo-0.102.0/src/ops/cargo_package/vcs.rs
+  sha256: d82c089363480b4cd6b3a23356bf2d8213417566ae6d663daa8116df96a89561
+  labels: {}
+- archive: https://static.crates.io/crates/lettre/lettre-0.11.27.crate
+  archive_sha256: e02758b223b0a40f9f399e745bd9c63a2b93efd7900bf2724e5d004ed67d1fd7
+  path: lettre-0.11.27/src/transport/smtp/extension.rs
+  sha256: b6569f4c41760f143de9e9693ac102d1f6d1e2211a0a78ab20e24021d9a69161
+  labels: {}
+- archive: https://static.crates.io/crates/sccache/sccache-0.23.0.crate
+  archive_sha256: 8787fea76cb11e6d6840f755cf4a3c482cf0f0c66d09dd5ca6477568b5461b8e
+  path: sccache-0.23.0/src/cache/s3.rs
+  sha256: e2987ff339e74579e103e740a2f49755f491c239132e7495489a324fce18e366
+  labels: {}
+- archive: https://static.crates.io/crates/cargo/cargo-0.102.0.crate
+  archive_sha256: 21f6d27bf5320625bc962ad94f23f82fe48b60a9d47dd86b7c147c6093656cce
+  path: cargo-0.102.0/src/util/rustc.rs
+  sha256: 1da8abc4b212ee7dbe944c427cbd3f06a2a20d71391ff604eef9428800112e4b
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/apache/pekko/pekko-http-core_3/2.0.1/pekko-http-core_3-2.0.1-sources.jar
+  archive_sha256: b63eed8e32c6cd5f229cc03c0a1fbfab1738a621b76ee02f53012e1ab1d8fcd4
+  path: org/apache/pekko/http/impl/engine/ws/Handshake.scala
+  sha256: 03c7fcd3bcddf20688af1ac0aa848d6d9f9e963980959faa601ad13d9319584d
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/apache/spark/spark-core_2.13/4.3.0/spark-core_2.13-4.3.0-sources.jar
+  archive_sha256: fa85c3bc28a592f3275245481022501089882ab41783e80d57abbbb5cfd8871f
+  path: org/apache/spark/ui/JWSFilter.scala
+  sha256: fe15d4cb6fb2a3db01aabd2984335d97fde819d4bc79fae9eee65b5cbc40597a
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/apache/pekko/pekko-http-core_3/2.0.1/pekko-http-core_3-2.0.1-sources.jar
+  archive_sha256: b63eed8e32c6cd5f229cc03c0a1fbfab1738a621b76ee02f53012e1ab1d8fcd4
+  path: org/apache/pekko/http/scaladsl/model/headers/headers.scala
+  sha256: 165a0e777f95d7a48be2b5897a85ed824ab2c9760c69408e8e9d8ac0fa3954a7
+  labels: {SHA1: [910]}
+- archive: https://archive.apache.org/dist/thrift/0.22.0/thrift-0.22.0.tar.gz
+  archive_sha256: 794a0e455787960d9f27ab92c38e34da27e8deeda7a5db0e59dc64a00df8a1e5
+  path: thrift-0.22.0/tutorial/swift/swift-dep/Sources/TSSLSocketTransport.swift
+  sha256: de3cd09f872c1b0ea688651d35f15ae554c2c957efc50483302e5a0097b7a09e
+  labels: {TLS-LEGACY: [102]}
+- archive: https://registry.npmjs.org/expo-crypto/-/expo-crypto-58.0.9.tgz
+  archive_sha256: 108a83a29baaafb2ce2277a0ef3eb35ddeb9845048349ad40e1a4db2465d0b1d
+  path: package/ios/DigestAlgorithm.swift
+  sha256: e9feb7c50bb2e93d5da4d3f06b39ebc31446f0052d56b6692df212e0a5b41715
+  labels: {MD5: [50], SHA1: [52]}
+- archive: https://registry.npmjs.org/@capgo/capacitor-updater/-/capacitor-updater-9.1.9.tgz
+  archive_sha256: d733e50c834ece06bb79faa999e02209e0c7502bc6364911e0e05fdac0588bf4
+  path: package/ios/Sources/CapacitorUpdaterPlugin/CryptoCipher.swift
+  sha256: 660f19dc8b4d9ddeead99978c44d390ccad1f9c56d80e7d7a1062f40e429bcdd
+  labels: {RSA: [137, 142, 363, 390]}
+- archive: https://registry.npmjs.org/expo-updates/-/expo-updates-58.0.25.tgz
+  archive_sha256: 06b02e3d99b3616cb35e40039c6ff88f7771f319a51875247c08c1c4c7e6bf43
+  path: package/ios/EXUpdates/ASN1Decoder/PKCS7_AppleReceipt.swift
+  sha256: 7111a437e980001297725f650ad45465b34ed12f31fab9f00714b741a0c485b1
+  labels: {}
+- archive: https://registry.npmjs.org/verdaccio/-/verdaccio-7.2.1.tgz
+  archive_sha256: 591e74a0f5dc8d34f77636f0218798807461f695664c8fcd1cb283f665145054
+  path: package/cypress/e2e/13-change-password.cy.ts
+  sha256: b390b015796fbb44acd77524ea97a90e5eff223a2ca1b654c454234d3bf0bcf8
+  labels: {}

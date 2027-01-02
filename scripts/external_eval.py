@@ -6,7 +6,10 @@ import argparse
 import hashlib
 import json
 import sys
+import tarfile
+import threading
 import urllib.request
+import zipfile
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -19,12 +22,39 @@ from pqcmig.discover import scan  # noqa: E402
 CACHE = REPO / "out/external"
 
 
+LOCKS = defaultdict(threading.Lock)
+
+
+def member(entry, cache):
+    """One file out of a release archive, which is downloaded once."""
+    url, digest = entry["archive"], entry["archive_sha256"]
+    saved = cache / "archives" / digest[:16]
+    with LOCKS[digest]:
+        if not saved.exists():
+            data = urllib.request.urlopen(url, timeout=120).read()
+            saved.parent.mkdir(parents=True, exist_ok=True)
+            saved.write_bytes(data)
+    if hashlib.sha256(saved.read_bytes()).hexdigest() != digest:
+        raise SystemExit(f"{url}: content does not match the pinned hash")
+    if zipfile.is_zipfile(saved):
+        with zipfile.ZipFile(saved) as archive:
+            return archive.read(entry["path"])
+    with tarfile.open(saved) as archive:   # a gem is a tar that holds data.tar.gz
+        if "data.tar.gz" in archive.getnames():
+            with tarfile.open(fileobj=archive.extractfile("data.tar.gz")) as inner:
+                return inner.extractfile(entry["path"]).read()
+        return archive.extractfile(entry["path"]).read()
+
+
 def fetch(number, entry, cache):
     folder = cache / f"{number:02d}"   # short paths: some upstream ones exceed the Windows limit
     file = folder / Path(entry["path"]).name
     if not file.exists():
-        url = f"https://raw.githubusercontent.com/{entry['repo']}/{entry['commit']}/{entry['path']}"
-        data = urllib.request.urlopen(url, timeout=30).read()
+        if "archive" in entry:
+            data = member(entry, cache)
+        else:
+            url = f"https://raw.githubusercontent.com/{entry['repo']}/{entry['commit']}/{entry['path']}"
+            data = urllib.request.urlopen(url, timeout=30).read()
         folder.mkdir(parents=True, exist_ok=True)
         file.write_bytes(data)
     if hashlib.sha256(file.read_bytes()).hexdigest() != entry["sha256"]:
@@ -34,8 +64,9 @@ def fetch(number, entry, cache):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("set", choices=["1", "2", "3"])
+    parser.add_argument("set", choices=["1", "2", "3", "4"])
     parser.add_argument("--record", type=Path)
+    parser.add_argument("--fetch-only", action="store_true")
     parser.add_argument("--min-recall", type=float, default=0.0)
     parser.add_argument("--min-precision", type=float, default=0.0)
     args = parser.parse_args()
@@ -43,17 +74,19 @@ def main():
     with ThreadPoolExecutor(8) as pool:
         folders = list(pool.map(fetch, range(len(entries)), entries, [CACHE / args.set] * len(entries)))
     files, languages = {}, defaultdict(lambda: [0, 0, 0])
+    if args.fetch_only:
+        return
     for entry, folder in zip(entries, folders):
         want = {(line, family) for family, lines in entry["labels"].items() for line in lines}
         found = {(f.line, f.family) for f in scan(folder)[0] if f.needs_migration}
         counts = len(want & found), len(want), len(found)
         suffix = Path(entry["path"]).suffix.replace("hpp", "cpp")
         languages[suffix] = [a + b for a, b in zip(languages[suffix], counts)]
-        files[f"{entry['repo']}/{entry['path']}"] = {"hits": counts[0], "labelled": counts[1], "reported": counts[2],
+        files[f"{entry.get('repo') or entry['archive'].rsplit('/', 1)[1]}/{entry['path']}"] = {"hits": counts[0], "labelled": counts[1], "reported": counts[2],
                                                      "missed": sorted(want - found), "false_positives": sorted(found - want)}
     hits, labelled, reported = (sum(v[i] for v in languages.values()) for i in range(3))
     with_labels = [f for f in files.values() if f["labelled"]]
-    sources = [(REPO / "src/pqcmig" / n).read_text(encoding="utf-8") for n in ("discover.py", "languages.py")]
+    sources = [(REPO / "src/pqcmig" / n).read_text(encoding="utf-8") for n in ("discover.py", "languages.py", "names.py")]
     report = {"scanner_sha256": hashlib.sha256("".join(sources).encode()).hexdigest(),
               "recall": evaluate.rate(hits, labelled), "precision": evaluate.rate(hits, reported),
               "mean_recall_per_file": round(sum(f["hits"] / f["labelled"] for f in with_labels) / len(with_labels), 3),
