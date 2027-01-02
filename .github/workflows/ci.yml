@@ -20,7 +20,7 @@ jobs:
       - uses: actions/checkout@v7
       - run: apt-get update && apt-get install -y --no-install-recommends openssl openssh-client openssh-server nginx-light default-jdk-headless git
       - uses: actions/setup-go@v6
-        with: {go-version: "1.26", cache: false}
+        with: {go-version: "1.27", cache: false}
       - run: GOBIN=/usr/local/bin go install github.com/nats-io/nats-server/v2@v2.15.4 && nats-server --version && java -version
       - run: mkdir -p /run/sshd && openssl version && ssh -V && nginx -v
       - run: pip install -e ".[dev,parser]"
