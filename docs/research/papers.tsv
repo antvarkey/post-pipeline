@@ -60,6 +60,8 @@ Data pipelines	2504.11126	P	KubeFence: Hardening the Kubernetes Attack Surface	F
 Data pipelines	2609.20834	A	Unveiling Kubernetes Misconfigurations with LLMs	Taxonomy of misconfigurations and a comparison of existing scanners with LLMs.
 Data pipelines	2612.14398	A	Four-Boundary Assurance for Authorization Across Data Platforms	A correctly installed policy can decay later. Managed Databricks results are development evidence only.
 Data pipelines	2601.17058	A	Survey of Application-Ready Data Preparation with LLMs	Groups LLM data preparation into cleaning, integration and enrichment.
+Data pipelines	pvldb/vol13/p3411-armbrust	P	Delta Lake: ACID Table Storage over Cloud Object Stores	Databricks. Keeps old table versions, so bad pipeline runs can be undone. Old files stay until the retention period ends.
+Data pipelines	pvldb/vol19/p4156-roy	A	A Decade of Apache Spark Structured Streaming	Databricks. Overlapping small batches raised throughput almost 3x while keeping exactly-once processing.
 Discovery and CBOM	2608.04857	P	Hidden Ciphers: Static Discovery of Cryptographic Assets	Closest system to ours. Precision 0.87, recall 0.66 per occurrence, 0.96 recall per component; 43 of 67 misses were counting differences. CBOMkit on the Go part: 0.84 and 0.54.
 Discovery and CBOM	2503.19531	P	Cryptoscope: Analyzing cryptographic usages	Interprocedural constant and data-flow analysis. Finds 92% of labelled assets, 98% counting partial matches. Remaining misses are data-flow gaps.
 Discovery and CBOM	2612.11211	P	Can AI Migrate Us to the PQ Era? (survey, 107 sources)	Separates conditional success from end-to-end coverage: 80 of 100 assets found and 76 migrated is 95% or 76%. Ground truth must not come from the tool's own inventory.
@@ -94,6 +96,7 @@ MCP and agents	2602.00933	P	MCP-Atlas: Tool Use with Real MCP Servers	Scale AI. 
 MCP and agents	2509.16941	P	SWE-Bench Pro	Scale AI. 1,865 problems from 41 repositories. 12 repositories stay private to detect overfitting.
 MCP and agents	2410.13886	A	Refusal-Trained LLMs Are Easily Jailbroken as Browser Agents	Scale AI co-authors. Models that refuse a harmful request in chat often carry it out as browser agents.
 MCP and agents	2510.26787	A	Remote Labor Index	Scale AI co-authors. The best agent completed 2.5% of real freelance projects.
+MCP and agents	2605.17324	A	ASPI: Clarification Amplifies Prompt Injection in LLM Agents	Scale AI. Attack success rose from 1.8% to 34.0% for o3 when the agent first asked the user a question.
 ML security	2302.10149	A	Poisoning Web-Scale Training Datasets is Practical	0.01% of LAION-400M for $60. Hash checks on downloads stop the split-view attack.
 ML security	2510.07192	A	Poisoning Attacks Require a Near-constant Number of Samples	About 250 documents suffice from 600M to 13B parameters.
 ML security	2410.13722	A	Persistent Pre-training Poisoning of LLMs	0.1% poisoning survives post-training for three of four attacks.
@@ -113,6 +116,8 @@ ML security	2612.23293	A	SCoRe: Defending LLM Pre-Training Against Data Poisonin
 ML security	2405.00332	A	A Careful Examination of LLM Performance on Grade School Arithmetic	Scale AI. Accuracy fell by up to 8% on a fresh copy of GSM8k, which suggests some models had memorised it.
 ML security	2511.07685	A	ResearchRubrics: Evaluating Deep Research Agents	Scale AI. Over 2,500 expert-written checks. Leading agents met under 68% of them.
 ML security	2612.05127	A	How to Create a Benchmark in the Agentic Era	Lists common benchmark flaws: weak checkers, contamination, missing statistics. By Toptal.
+ML security	2508.13180	A	Search-Time Data Contamination	Scale AI. Search agents found the answers online for about 3% of questions in three benchmarks.
+ML security	2409.19759	A	Balancing Cost and Effectiveness of Synthetic Data Generation	Scale AI. The best way to generate training data depends on budget relative to the number of starting examples.
 Messaging	2601.13423	A	QERS for MQTT, HTTP and HTTPS	Composite score for PQC on small devices.
 Messaging	2605.13698	A	MQTT on Raspberry Pi 5 with PQ Signatures	Small FALCON testbed.
 Messaging	2109.01169	A	TLS Beyond the Broker	A broker with mixed TLS and plaintext clients hides weak hops; adds enforced security levels. Relevant to P3.

@@ -4,7 +4,8 @@ What the literature says about this project. Every paper is listed with a one-li
 
 **How deeply each was read.** `P`: selected passages of the full text (results, limits, method). `A`: abstract or opening page
 only. No paper was read end to end. Ids like `2025/684` are on ePrint (`https://eprint.iacr.org/2025/684`); that site refused
-automated PDF downloads, so only abstracts were read. Most are preprints without peer review, so recheck a figure in the paper before citing it.
+automated PDF downloads, so only abstracts were read. Ids starting `pvldb/` are at
+`https://www.vldb.org/<id>.pdf`. Most are preprints without peer review, so recheck a figure in the paper before citing it.
 
 To search the full texts, run `python scripts/fetch_papers.py`, then `grep -ri "your term" out/papers/*.txt`.
 
@@ -43,7 +44,7 @@ It is in line with similar tools, but these tests differ in code, labels and cou
 
 ## Data pipelines: Kafka, Kubernetes, Databricks and Scale AI
 
-Kafka and Kubernetes points come from their own documentation, read on 2027-01-02. The rest are papers, listed under "Data pipelines" in papers.tsv.
+Points linked to GitHub or a vendor site come from that vendor's own pages, read on 2027-01-02. The rest are papers, listed in papers.tsv.
 
 **Apache Kafka**
 
@@ -78,17 +79,28 @@ Kafka and Kubernetes points come from their own documentation, read on 2027-01-0
 
 - Enzyme refreshes pipeline tables incrementally and falls back to a full recompute when it cannot prove the shortcut is right. It is tested by
   comparing both results on random queries ([2603.27775](https://arxiv.org/abs/2603.27775)). The scanner's speed-up was checked the same way.
+- Undoing a bad pipeline run is a main use of Delta Lake, which keeps old versions of each table for a set period
+  ([paper](https://www.vldb.org/pvldb/vol13/p3411-armbrust.pdf)). Those old files also keep their old encryption, so for P2 re-encrypting the current version is not enough.
+- Traffic between worker machines in a cluster is not encrypted by default. In the documented script that turns it on, the shared secret is derived from a
+  file that anyone with DBFS access can read ([docs](https://docs.databricks.com/aws/en/security/keys/encrypt-otw)). Fix that before worrying about PQ there.
+- Data checks have three outcomes: warn, drop the row, or fail the update. The default only warns, and bad rows are still written
+  ([docs](https://docs.databricks.com/aws/en/ldp/expectations)). Our migration checks always fail the phase, which is the right choice for security.
+- No Databricks statement on post-quantum TLS was found in the pages read. A search there was not exhaustive.
 - An access policy can be installed correctly and still decay later, for example when a table is rebuilt
   ([2612.14398](https://arxiv.org/abs/2612.14398), not by Databricks, but tested on it). The same goes for a PQ config: recheck it after upgrades.
 
 **Scale AI**
 
-- No Scale AI paper on building data pipelines was found. Its research is about evaluating models and agents.
+- Its [list of papers](https://labs.scale.com/papers) has none on building data pipelines. The closest is its "Science of Data" group, about making and checking training data.
+- For synthetic data, the best method depends on budget: new answers to existing questions when it is small, new questions when it is larger
+  ([2409.19759](https://arxiv.org/abs/2409.19759)).
 - The useful lesson is about test data. Models scored up to 8% lower on a fresh copy of a well-known maths benchmark
   ([2405.00332](https://arxiv.org/abs/2405.00332)), and SWE-Bench Pro keeps 12 repositories private to catch overfitting
-  ([2509.16941](https://arxiv.org/abs/2509.16941)). Our scanner needs the same: a fresh set, labelled by someone else.
+  ([2509.16941](https://arxiv.org/abs/2509.16941)). Agents that can search the web found the answers to about 3% of some benchmarks' questions
+  ([2508.13180](https://arxiv.org/abs/2508.13180)). Our scanner needs the same: a fresh set, labelled by someone else.
 - For P5: 63% of diagnosed agent failures on real MCP servers were reasoning errors, not tool-call errors
-  ([2602.00933](https://arxiv.org/abs/2602.00933)), and models that refuse harmful requests in chat often comply as browser agents
+  ([2602.00933](https://arxiv.org/abs/2602.00933)). Agents are much easier to hijack while asking the user a question: attack success rose from 1.8% to
+  34% for one model ([2605.17324](https://arxiv.org/abs/2605.17324)). And models that refuse harmful requests in chat often comply as browser agents
   ([2410.13886](https://arxiv.org/abs/2410.13886)).
 
 ## Evidence for each lab pipeline
