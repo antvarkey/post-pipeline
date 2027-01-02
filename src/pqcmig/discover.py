@@ -225,6 +225,8 @@ def scan_text(path: Path, raw: str, rel: str, pipeline: str) -> list[Finding]:
              "config": CONFIG_RULES + COMMAND_RULES}[lang]
     if lang == "source":
         # The use is counted, not the import.
+        if path.suffix == ".py":
+            lines = languages.MANY_IMPORTS.sub(lambda m: "\n" * m[0].count("\n"), stripped).split("\n")
         suffix = path.suffix
         lines = ["" if languages.IMPORT.match(line) and "(" not in line and "=" not in line else languages.code_only(line, suffix) for line in lines]
     ready = Lines(lines)
@@ -244,7 +246,7 @@ def scan_text(path: Path, raw: str, rel: str, pipeline: str) -> list[Finding]:
             if match:
                 hits.append((family, primitive, match.group(0).strip(), "pattern"))
         if matcher:
-            hits += [(*h, "pattern") for h in matcher.match(number - 1, line) + names.match(number - 1, line)]
+            hits += [(*h, "pattern") for h in names.not_implemented_here(matcher.match(number - 1, line)) + names.match(number - 1, line)]
             for kind, value in matcher.list_values(number - 1, line):
                 hits += [(*h, "option") for h in _match_vocab(kind, value)]
         else:

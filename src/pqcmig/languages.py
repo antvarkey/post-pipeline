@@ -12,6 +12,8 @@ from .prefilter import Lines
 
 IMPORT = re.compile(r"^\s*(?:import|from|use|using|require|require_once|package|namespace|#\s*(?:include|import))\b")
 
+MANY_IMPORTS = re.compile(r"(?m)^[ \t]*from\s+[\w.]+\s+import\s*\([^)]*\)")
+
 
 def _r(family, primitive, *patterns, needs=None, flags=0):
     return family, primitive, re.compile("|".join(patterns), flags), re.compile(needs) if needs else None
@@ -61,7 +63,7 @@ CSHARP = [
        r"\.GetECDiffieHellman(?:Private|Public)Key\("),
     _r("EDDSA", "signature", r"\bnew\s+Ed(?:25519|448)\w*\(", r"\bSignatureAlgorithm\.Ed25519"),
     _r("DSA", "signature", r"(?<!EC)\bDSA(?:CryptoServiceProvider|Cng|OpenSsl)?\.Create\(", r"\bnew\s+DSA(?:CryptoServiceProvider|Cng|OpenSsl)\("),
-    _r("SHA1", "hash", r"\bSHA1(?:Managed|Cng|CryptoServiceProvider)?\.(?:Create|HashData)\w*\(", r"\bnew\s+(?:HMAC)?SHA1\w*\(",
+    _r("SHA1", "hash", r"\bSHA1(?:Managed|Cng|CryptoServiceProvider)?\.(?:Create|HashData)\w*\(", r"\bnew\s+(?:HMAC)?SHA1\w*(?:\(|\s*\{|\s*$)",
        r"\bHMACSHA1\.\w+\(", r"\bHashAlgorithmName\.SHA1\b", r"\bnew\s+Sha1Digest\(", r"\bSecurityAlgorithms\.\w*Sha1\b"),
     _r("MD5", "hash", r"\bMD5(?:Cng|CryptoServiceProvider)?\.(?:Create|HashData)\w*\(", r"\bnew\s+(?:HMAC)?MD5\w*\(", r"\bHashAlgorithmName\.MD5\b"),
     _r("3DES", "cipher", r"\bTripleDES\w*\.Create\(", r"\bnew\s+TripleDES\w+\("),
@@ -83,7 +85,7 @@ RUST = [
     _r("EDDSA", "signature", r"\b(?:SigningKey|Keypair)::\w+\(", r"\bVerifyingKey::from\w*\(", needs=r"\bed25519(?:_dalek)?\b"),
     _r("ECDH", "kex", r"\bEphemeralSecret::\w+\(", r"\b(?:StaticSecret|ReusableSecret)::\w+\(", r"\bagreement::(?:X25519|ECDH_P\d+)\b",
        r"\bEphemeralPrivateKey::generate\(", r"\bPKey::generate_x(?:25519|448)\(", r"\bkx_group::(?:X25519|SECP\d+R1)\b(?!MLKEM)", r"\bx25519\(",
-       r"\bdiffie_hellman\(", r"\bMontgomeryPoint::\w+\(", r"\.mul_(?:base_)?clamped\("),
+       r"\bdiffie_hellman\(", r"\bCurve25519(?:Public|Secret)Key::(?:new|from)\w*\(", r"\bMontgomeryPoint::\w+\(", r"\.mul_(?:base_)?clamped\("),
     _r("DH", "kex", r"\bDh::(?:get|params|generate|from)\w*\(", r"\bset_tmp_dh\("),
     _r("SHA1", "hash", r"\bSha1::(?:new|digest|default)\w*", r"\bMessageDigest::sha1\(", r"\b(?:HMAC_)?SHA1_FOR_LEGACY\w*", r"\bsha1::\w+\("),
     _r("MD5", "hash", r"\bMd5::(?:new|digest|default)\w*", r"\bMessageDigest::md5\(", r"\bmd5::compute\("),
@@ -129,7 +131,12 @@ SWIFT = [
     _r("TLS-LEGACY", "protocol", r"\.(?:TLSv1[01]|tlsv1[01]?|tlsProtocol1[01]?|sslProtocol3)\b", r"\bk(?:TLSProtocol1|TLSProtocol11|SSLProtocol3)\b"),
 ]
 
+# What is left of `case "1.2.840.10045.2.1" => "ec"` once the pattern is dropped.
+_RESULT = r"^\s*\"(?i:"
 JVM = [
+    _r("RSA", "signature", _RESULT + r"rsa)\"\s*$"), _r("ECDSA", "signature", _RESULT + r"ec|secp\d+[rk]1|prime256v1)\"\s*$", r"\bECPrivateKeySpec\("),
+    _r("EDDSA", "signature", _RESULT + r"ed25519|ed448|eddsa)\"\s*$"), _r("ECDH", "kex", _RESULT + r"x25519|x448)\"\s*$"),
+    _r("MD5", "hash", r"getInstance\(\s*\"(?i:md5)\""), _r("SHA1", "hash", r"getInstance\(\s*\"(?i:sha-?1)\""),
     _r("RSA", "signature", r"\bRSAKeyGenParameterSpec\(", r"getInstance\(\s*(?:\w+\.)*(?i:rsa)\w*(?:\.\w+\(\))?\s*[,)]", r"\bnew\s+RSA(?:Engine|DigestSigner|Key\.Builder)\(", r"\bRSAKeyPairGenerator\(", r"\bnew\s+RSA\w+Spec\(", r"\bgetKey(?:PairGenerator|Factory)\([\w.]*RSA\w*\)", r"\bSSH_RSA\b(?!\s*[.=])", r"\bRSA_SHA\d+_\w+", r"\bJWSAlgorithm\.[RP]S\d+", r"\bJWEAlgorithm\.RSA\w+", r"\bJwtAlgorithm\.[RP]S\d+",
        r"\bAlgorithm\.RSA\d+\("),
     _r("ECDSA", "signature", r"\bJWSAlgorithm\.ES\d+", r"\bJwtAlgorithm\.ES\d+", r"\bAlgorithm\.ECDSA\d+\(", r"getInstance\(\s*\"ECDSA\"", r"(?:[(,]|\breturn)\s*\"EC\"\s*[,);]"),
@@ -153,10 +160,14 @@ _VERB = r"\w*(?:\(\))?(?:\.|->|::)_?(?:signature|sign|verify|encrypt|decrypt|der
 _KEYED = r"(?i:\b(?:key_?|sig\w*_?)?(?:type|alg|algo|algorithm)\b[^'\"\n]{0,12}(?:['\"]|\s:)"
 _DIGEST = r"(?i:digest|hash|checksum|hmac|crypto|\bssh|signature)"
 _HASHED = r"(?i:\b\w*(?:hash|digest|alg|hmac|checksum)\w*['\"]?\s*(?:[:=(]|=>)\s*['\"]"
+# A constant named after the algorithm and handed over: signature_method=SIGNATURE_RSA. Sizes and header names are not uses.
+_ARGUMENT = r"[=(,]\s*(?:\w+\.)*(?![A-Z\d_]*(?:SIZE|LEN|CONTENT|HEADER))[A-Z][A-Z\d_]*"
 COMMON = [
+    _r("RSA", "signature", _ARGUMENT + r"_RSA\s*[,);]"), _r("ECDSA", "signature", _ARGUMENT + r"_ECDSA\s*[,);]"),
+    _r("3DES", "cipher", _ARGUMENT + r"_3DES\s*[,);]"), _r("RC4", "cipher", _ARGUMENT + r"_(?:RC4|ARCFOUR)\s*[,);]"),
     _r("RSA", "signature", r"(?i:\b\w*rsa)" + _VERB, r"['\"](?:RSA|RSA-PSS|RSASSA-PSS|[RP]S(?:256|384|512)|(?:SHA-?\d+|MD5)withRSA|ssh-rsa|rsa-sha2-\d+)['\"]",
        _KEYED + r"rsa\b)", r"(?i:\bsha_?\d+_?with_?rsa\w*)", needs=_CRYPTO),
-    _r("ECDSA", "signature", r"(?i:\b\w*(?:ecdsa|p256|p384|p521))" + _VERB, r"['\"](?:ECDSA|ES(?:256K?|384|512)|SHA-?\d+withECDSA|ecdsa-sha2-\w+)['\"]",
+    _r("ECDSA", "signature", r"(?i:\b\w*(?:ecdsa|p256|p384|p521))" + _VERB, r"['\"](?:ECDSA|ES(?:256K?|384|512)|SHA-?\d+withECDSA|ecdsa-sha2-\w+|ssh-ecdsa)['\"]",
        r"(?<![=!<>])=\s*['\"](?:EC|prime256v1|secp\d+[rk]1)['\"]", _KEYED + r"(?:ec|ecdsa)\b)", r"(?i:\b(?:sha_?\d+_?with_?ecdsa|ecdsa_?with_?sha_?\d+)\b)", needs=_CRYPTO),
     _r("EDDSA", "signature", r"(?i:\b\w*ed(?:25519|dsa))" + _VERB, r"['\"](?:EdDSA|Ed25519|Ed448|ED25519|ssh-ed25519)['\"]", _KEYED + r"ed25519\b)", needs=_CRYPTO),
     _r("ECDH", "kex", r"(?i:\b\w*(?:ecdh|x25519))" + _VERB, r"['\"](?:ECDH|X25519|X448|ecdh-sha2-\w+|curve25519-sha256(?:@libssh\.org)?)['\"]", needs=_CRYPTO),
@@ -164,14 +175,16 @@ COMMON = [
     _r("RSA", "signature", r"\b[A-Z]\w*(?:\.|::)[RP]S(?:256|384|512)\b", r"\bTLS_RSA_WITH_\w+(?!\w|\s*=[^=>])"),
     _r("ECDSA", "signature", r"\b[A-Z]\w*(?:\.|::)ES(?:256K?|384|512)\b"), _r("EDDSA", "signature", r"\b[A-Z]\w*(?:\.|::)EdDSA\b", r"\b\w*Algorithm(?:\.|::)Ed25519\b"),
     _r("ECDH", "kex", r"\bTLS_ECDHE_\w+(?!\w|\s*=[^=>])"), _r("DH", "kex", r"\bTLS_DHE_\w+_WITH_\w+(?!\w|\s*=[^=>])"),
-    _r("SHA1", "hash", r"\b[A-Z]\w*(?:(?:\.|::)(?:SHA_?1|Sha1)|::sha1)\b(?!::|\()", r"[(,]\s*[A-Z][A-Z\d_]*_SHA1\s*[,)]", _HASHED + r"sha-?1['\"])", needs=_DIGEST),
-    _r("MD5", "hash", r"\b[A-Z]\w*(?:(?:\.|::)(?:MD5|Md5)|::md5)\b(?!::|\()", r"[(,]\s*[A-Z][A-Z\d_]*_MD5\s*[,)]", _HASHED + r"md5['\"])", needs=_DIGEST),
+    _r("SHA1", "hash", r"\b[A-Z]\w*(?:(?:\.|::)(?:SHA_?1|Sha1)|::sha1)\b(?!::|\()", _ARGUMENT + r"_SHA1\s*[,);]", r"<(?:\w+::)*(?:SHA1|Sha1)>\s*\(", _HASHED + r"sha-?1['\"])", needs=_DIGEST),
+    _r("MD5", "hash", r"\b[A-Z]\w*(?:(?:\.|::)(?:MD5|Md5)|::md5)\b(?!::|\()", _ARGUMENT + r"_MD5\s*[,);]", r"<(?:\w+::)*(?:MD5|Md5)>\s*\(", _HASHED + r"md5['\"])", needs=_DIGEST),
     _r("SHA1", "hash", r"['\"](?:SHA-?1|hmac-sha1[\w@.-]*)['\"]", r"(?i:\bsha_?1_?with_?\w+)", needs=_DIGEST),
     _r("MD5", "hash", r"['\"](?:MD5|hmac-md5[\w@.-]*)['\"]", needs=_DIGEST),
     _r("TLS-LEGACY", "protocol", r"(?i:['\"](?:TLSv1(?:[._][01])?|TLS1[._][01]|SSLv[23])['\"])"),
 ]
 
 GO = [
+    _r("RSA", "signature", r"\bParseRSA(?:Private|Public)KeyFromPEM\w*\(", r"\.AlgRSA\b"), _r("ECDSA", "signature", r"\bParseEC(?:Private|Public)KeyFromPEM\(", r"\.AlgEC(?:DSA|C)\b"),
+    _r("EDDSA", "signature", r"\bParseEd(?:Private|Public)KeyFromPEM\(", r"\.AlgEd25519\b"),
     _r("RSA", "signature", r"\brsa\.(?:Verify|Encrypt|Decrypt|Sign)\w+\(", r"\bx509\.(?:Parse|Marshal)PKCS1\w+\(", r"\btls\.TLS_RSA_\w+", r"\bKeyAlgoRSA\w*",
        r"\b(?:jose|jwa|jwt)\.[RP]S\d{3}\b"),
     _r("ECDSA", "signature", r"\becdsa\.Verify\w*\(", r"\belliptic\.P\d+\(", r"\bx509\.(?:ECDSAWith\w+|(?:Parse|Marshal)ECPrivateKey)", r"\bKeyAlgoECDSA\w*",
@@ -204,6 +217,7 @@ BY_SUFFIX = {
 
 # Calls whose string argument is an algorithm list, read with the same vocabulary as config values.
 LIST_CALLS = [
+    ("cipher", re.compile(r"[\"'](AES(?:128|256)-(?:GCM-)?SHA\d*:?|DES-CBC3-SHA:?|EDH-[\w-]+:?)[\"']")),
     ("cipher", re.compile(r"[\"']((?:[!+-]?[A-Za-z0-9]+[+:-])*(?:EC)?DHE?[+:-][\w+:!-]+|RSA\+[\w+:!-]+)[\"']")),
     ("kex", re.compile(r"(?:set1?_(?:groups|curves)(?:_list)?|set_(?:groups|curves)_list|ecdh_curves\s*=|CURLOPT_SSL_EC_CURVES\s*,|ecdhCurve\s*:)"
                        r"[^\"']*[\"']([^\"']+)[\"']")),
@@ -217,7 +231,7 @@ COMPARED = re.compile(r"(?:===?|!==?)\s*\(?\s*(?:\"[^\"]*\"|'[^']*'|[\w:.$]+(?![
 
 
 _ARGS = r"\((?:[^()]|\([^()]*\))*\)"
-_COMPARE = r"\.(?:equals\w*|Equals|equal\?|eql\?|contentEquals|startsWith|StartsWith|endsWith|EndsWith|contains|Contains|includes|has)"
+_COMPARE = r"\.(?:equals\w*|\w*Equals|equal\?|eql\?|contentEquals|startsWith|StartsWith|endsWith|EndsWith|contains|Contains|includes|has)"
 COMPARES = re.compile(rf"(?:\"[^\"]*\"|[\w.]+(?=\.))?{_COMPARE}{_ARGS}")
 # What is named in an error or a log line is not used there.
 MESSAGE = re.compile(r"(?i)(?:\b|_)(?:err(?:or|msg)?\w*|fail\w*|warn\w*|log(?:ger)?|throw|raise|panic|printf?|println|debug|abort)\b[\w.:!]*[ (]|\b(?:failed|error|err)\w*\(")

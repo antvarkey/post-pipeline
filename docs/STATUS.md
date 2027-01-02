@@ -2,15 +2,15 @@
 
 Measured with OpenSSL 3.5.10 on Linux, except where noted. Raw numbers: [results.json](results.json) (rerun with
 `python scripts/measure.py`), [brokers.json](brokers.json), [latency.json](latency.json) (Windows, OpenSSL 3.5.7), and the first run on each unseen set: heldout-run-[1](heldout-run-1.json),
-[2](heldout-run-2.json), [3](heldout-run-3.json), [4](heldout-run-4.json).
+[2](heldout-run-2.json), [3](heldout-run-3.json), [4](heldout-run-4.json), [5](heldout-run-5.json), [6](heldout-run-6.json).
 
 | Plan metric (section 5.5) | Target | Result | Met |
 |---|---|---|---|
 | Discovery recall, dev set (tuned on) | 95% | 78/78 in text, 28/28 keys and certificates | Yes |
-| Discovery recall, held-out | 85% | **72/93 = 77%** (95% CI 68-85%) | **No** |
-| Discovery precision, held-out | 90% | **72/84 = 86%** (95% CI 77-92%) | **No** |
+| Discovery recall, held-out | 85% | **165/239 = 69%** (95% CI 63-75%) | **No** |
+| Discovery precision, held-out | 90% | **165/224 = 74%** (95% CI 68-79%) | **No** |
 | Plan validity | 100% | 24/24 pipeline, profile and mode combinations | Yes |
-| Automated migration success | 85% of assets | **28/106 = 26%** of all vulnerable assets in the lab (95% CI 19-36%) | **No** |
+| Automated migration success | 85% of assets | **33/106 = 31%** of all vulnerable assets in the lab (95% CI 23-41%) | **No** |
 | Rollback time | 5 min | 0.13 s worst of 12 injected faults, all restored (1.5 s on Windows) | Yes, in the lab |
 | Data integrity events | 0 | 0; any file changed outside the plan fails the phase | Yes |
 | Downgrades that succeed | 0 | 0 on 3 TLS endpoints. SSH cannot prevent them in hybrid mode, see below | TLS only |
@@ -19,23 +19,36 @@ Not measured: classification accuracy and priority agreement (both need human la
 
 ## What is behind the two misses
 
-- **Held-out recall.** Each row is a single run on code the scanner had not been tuned on. After it, the misses were fixed
-  and that set became a regression set. Since run 4 the scanner finds more kinds of
-  key and setting (see below), but none of that was tuned on run 4's misses, and its counts on sets 1 to 3 are unchanged.
+- **Held-out recall.** Each row is a single run on code the scanner had not been tuned on. Afterwards that set is used to improve
+  the scanner and becomes a regression set.
 
   | Run | Unseen set | Recall | Precision |
   |---|---|---|---|
   | 1 | Own examples (C#, Rust, C, infrastructure) | 29/45 = 64% | 29/29 |
   | 2 | 26 open-source files, mostly crypto libraries | 122/205 = 60% | 122/142 = 86% |
   | 3 | 33 more, mostly crypto libraries | 39/155 = 25% | 39/58 = 67% |
-  | 4 | 20 files of application code | 72/93 = 77% | 72/84 = 86% |
+  | 4 | 20 files of application code, chosen by hand | 72/93 = 77% | 72/84 = 86% |
+  | 5 | 74 files drawn at random from 26 applications | 78/203 = 38% | 78/109 = 72% |
+  | 6 | 71 files drawn at random from 24 other projects | **165/239 = 69%** | **165/224 = 74%** |
 
-  Run 4 has no Python and no labelled C#, Rust, Kotlin, Scala or Swift lines, so it says nothing about those. Code inside
-  crypto libraries is likely to do worse, as run 3 did. Lines in a file are not independent, so the intervals are too narrow.
-  The code is not the author's, but the labels are. Typical misses: names passed through variables, and wrapper functions.
+  **The 77% in run 4 was too kind.** Its files were chosen by hand because they were about cryptography. Runs 5 and 6 were drawn by a
+  script, so they are the better estimate for ordinary applications.
+
+  Run 5 uses `lab/external-4.yaml` and run 6 `lab/external-5.yaml`. Between them the scanner learned to follow an algorithm through constants, imported names and functions named after it
+  (`src/pqcmig/names.py`), and to ignore comparisons and error messages. It was then frozen before run 6's files were drawn. The previous
+  version on the same files gives 114/239 = 48% recall and 114/164 = 70% precision, so the gain is about 21 points of recall.
+
+  By file, run 6 found at least one use in 38 of the 49 files that have any, and wrongly flagged 5 of the 22 that have none.
+
+  The gaps run 6 showed were then fixed, which brings that set to 210/239 recall and 210/251 precision. That is not a held-out result: the next unseen set will
+  score lower. What is left is mostly names that cross files, lists of algorithm objects, and tables that turn a name into an algorithm.
+
+  Limits of these numbers: the labels are the author's, not an independent person's. Labels in two files of run 5's set turned out
+  wrong and were corrected after the run was recorded. Four files hold half of run 6's labels (cipher lists count once per line), so the
+  intervals are too narrow.
 - **Automated migration.** Every action the planner attempted passed. The denominator is every vulnerable asset, and most
-  are application code, KMS keys, JWTs, Kafka and NATS settings that the planner hands to a person. Seven SSH
-  key findings are blocked because the OpenSSH release tested has no ML-DSA keys. Do not carry 26% over to other code: there the
+  are application code, KMS keys and JWTs that the planner hands to a person. NATS and Kafka settings are now migrated. Seven SSH
+  key findings are blocked because the OpenSSH release tested has no ML-DSA keys. Four Kafka findings are blocked too: Java 27 cannot use ML-DSA certificates in TLS. Do not carry 31% over to other code: there the
   scanner also misses some assets, so the share of the true total would be lower.
 
 ## Brokers
@@ -53,7 +66,13 @@ Real brokers on loopback with an OpenSSL client ([brokers.json](brokers.json), `
 - So NATS and MinIO need no change unless someone has pinned the curves. Removing the pin is the fix.
 - Kafka lets the client's order decide, as SSH does. The Java setting stops that, but also refuses classical-only clients and applies
   to every TLS connection in that Java process.
-- The planner still hands Kafka and NATS to a person. Automating NATS now looks practical.
+- **Both are now migrated automatically**, in hybrid and PQ-only mode, and undone if a check fails. CI migrates lab P3 and tests it
+  on the real NATS 2.15.4 and Kafka 4.4.0 with Java 27. Elsewhere OpenSSL stands in for a broker that is not installed, and CI checks
+  that the stand-in accepts and refuses the same six kinds of client as the real one.
+- **Kafka needs three settings changed together:** the Java groups, `ssl.enabled.protocols` and `ssl.cipher.suites`. If the suite list has
+  no TLS 1.3 name, Kafka silently stays on classical TLS 1.2 even with the hybrid group on.
+- NATS can serve a classical and an ML-DSA certificate side by side. It refuses OpenSSL's default ML-DSA key file, so keys are written
+  in the seed-only form. Java cannot use ML-DSA certificates in TLS yet, so Kafka's certificates are reported as blocked.
 
 ## Findings worth keeping
 
@@ -112,16 +131,16 @@ Each has a regression test, except speed.
 ## Limits
 
 - The migration's own checks use `openssl s_server` started from nginx config. CI also runs the migrated configs on real nginx
-  1.26.3 and OpenSSH 10.0 `sshd`, and all pass. Brokers were run for key exchange only, one of each, not with migrated configs.
+  1.26.3, OpenSSH 10.0 `sshd`, NATS and Kafka, and all pass. Broker tests use one broker of each, not a cluster, and no rolling restart.
 - Without `sshd`, as on the Windows development machine, the SSH server is simulated with asyncssh.
-- Client certificates and broker certificates are inventoried but not migrated.
+- Client certificates and Kafka's certificates are inventoried but not migrated.
 - Approval is an audit record, not authentication.
 - Kafka and NATS entries in `policy.yaml` were checked against running brokers on 2027-01-02. The others come from web searches on
   2026-12-31, mostly secondary sources. Recheck before citing.
 
 ## Next
 
-1. Follow names through variables and wrappers (a parser, such as tree-sitter), then a new held-out set labelled by someone else.
-2. Migrate NATS automatically, and run the migrated broker configs on real brokers in CI.
+1. Follow names across files (which needs a real parser, such as tree-sitter), then a new held-out set labelled by someone else.
+2. Migrate a broker cluster one node at a time, with clients connected.
 3. Human labels for sensitivity and priority ranking.
 4. Part 1. This repo was empty, so the closed loop has nothing to connect to yet.

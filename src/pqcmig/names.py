@@ -26,6 +26,7 @@ CONSTANT = re.compile(r"\b(?:const|final|static|val|let|readonly|define)\b")
 IMPORTED = re.compile(r"(?m)^\s*from\s+(?:hashlib|Crypto\.Hash|Cryptodome\.Hash)\s+import\s+\(?([^\n)]+)")
 
 # Calls named after an algorithm. A bare hash name is enough; for the others the name must also say what it does.
+C_FILES = {".c", ".h", ".cc", ".cpp", ".cxx", ".hpp", ".hh"}
 WORD = {"MD5": r"md5", "SHA1": r"sha_?1(?!\d)", "RSA": r"rsa(?![a-z]{2})", "ECDSA": r"ecdsa", "ECDH": r"(?:ecdhe?|x25519)", "EDDSA": r"ed(?:25519|dsa)",
         "DH": r"dh(?:param|(?!_compute|[a-z]))"}
 PRIMITIVE = {"MD5": "hash", "SHA1": "hash", "ECDH": "kex", "DH": "kex"}
@@ -41,7 +42,7 @@ MEMBER = re.compile(rf"(?i)\W+(?:{ACTION})\w*$")
 STORED = re.compile(r"(?<![\w.)])(?:this\.)?(?!hashlib|digest|hash)[a-z]\w*\.$")
 KEY_USE = re.compile(rf"(?i){ACTION}")
 DECLARES = re.compile(r"(?:^|(?:^|[\s*&])(?:def|func|fn|fun|function|sub)\s+(?:\([^)]*\)\s*)?(?:self\.|[\w<>]+\.)?|^.*[\w>\]?*&]\s+[*&]?)$")
-NOT_A_TYPE = re.compile(r"(?:^|\W)(?:return|await|new|in|else|throw|yield|not|and|or|if|when|do|try|unless|case|of|is|defer|go|typeof|void|puts|raise)\s+$")
+NOT_A_TYPE = re.compile(r"(?:^|\W)(?:return|await|new|in|else|throw|yield|not|and|or|if|when|do|try|unless|case|of|is|defer|go|typeof|puts|raise)\s+$")
 
 
 def _declares(line: str, start: int) -> bool:
@@ -83,7 +84,11 @@ class Names:
                                    + (rf"|(?<![\w.])({either})\(" if suffix == ".py" else ""))
         self.declared = {found["name"] for index, calls in self.calls.items() for _, _, pattern in calls
                          for found in pattern.finditer(lines[index]) if _declares(lines[index], found.start())}
-        self.source, self.php = imports, suffix == ".php"
+        self.source, self.php, self.c = imports, suffix == ".php", suffix in C_FILES
+
+    def not_implemented_here(self, hits: list[tuple[str, str, str]]) -> list[tuple[str, str, str]]:
+        """Leave out C functions that this file itself defines: sha1.c implements SHA-1 and selects nothing."""
+        return [h for h in hits if not (self.c and h[2].rstrip("(").strip() in self.declared)]
 
     def match(self, index: int, line: str) -> list[tuple[str, str, str]]:
         """(family, primitive, matched text) for the line at `index`."""
