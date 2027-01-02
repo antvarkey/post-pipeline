@@ -79,3 +79,16 @@ def test_broken_source_is_still_read(tmp_path):
 def test_without_the_parser_patterns_still_run(tmp_path):
     (tmp_path / "a.py").write_text("import hashlib\nhashlib.md5(b'')\n")
     assert [(f.line, f.family) for f in scan(tmp_path, parser=False)[0]] == [(2, "MD5")]
+
+
+@pytest.mark.parametrize("name,text,expected", [
+    ("a.java", "class A {\n  Object a() { return new ECDH(Curves.nistp256); }\n}\n", {(2, "ECDH")}),
+    ("a.java", "enum A {\n  mlkem768x25519(1) {\n    Object a() { return new XDH(Curves.x25519, true); }\n  };\n}\n", set()),
+    ("a.go", 'package a\n\nvar r = &csr.KeyRequest{\n\tA: "ecdsa",\n}\n', {(4, "ECDSA")}),
+    ("a.go", 'package a\n\nfunc (s *T) String() string {\n\treturn "TLS_ECDHE_ECDSA_WITH_AES_128_GCM_SHA256"\n}\n', set()),
+    ("a.py", "def private_key_type(k):\n    return 'RSA'\n", set()),
+    ("a.py", "NAMES = {'secp256r1': 'P-256'}\n", set()),
+    ("a.py", "connect(key='ssh-rsa AAAAB3NzaC1yc2 user')\n", {(1, "RSA")}),
+])
+def test_rules_learned_from_set_5(tmp_path, name, text, expected):
+    assert {(line, family) for _, line, family in found(tmp_path, {name: text})} == expected

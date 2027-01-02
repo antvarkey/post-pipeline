@@ -1,37 +1,31 @@
-- archive: https://files.pythonhosted.org/packages/46/a5/04f30b4d12c5c8c3b1b8bcb7cc70e6632b08d761eab514edf64232dee237/superset-0.30.1.tar.gz
-  archive_sha256: b2507d78f57193e8e629110f11d6f8f326a7313f0cea912f637821a8be24d7ea
-  path: superset-0.30.1/superset/common/query_object.py
-  sha256: 82c492514619840082d10b5169655ef184e43da571230807cb978f2ecf672009
+- archive: https://files.pythonhosted.org/packages/76/cb/b1fde76618d84b1acf54d3d03d2b833ba5878afd12b9899346cc080f209d/paramiko-5.1.0.tar.gz
+  archive_sha256: 239b5f9b2a53006cd54f83cf8495ee742083708ead947882c8dd2786de79f39b
+  path: paramiko-5.1.0/paramiko/sftp_file.py
+  sha256: 36055f0e1c71511845ac4aa788825080a43ac258024e0395bb91b041ccd6fe19
   todo: true
   labels: {}
-- archive: https://files.pythonhosted.org/packages/43/44/add4a3d6bb74bdc66b3e6f33fc8e6f75ae51fce18bd7334c19337f27a39d/mlflow-3.19.0.tar.gz
-  archive_sha256: 3eb6abdb3e56723086f7ddf9f0e0718c0f2d97ce1ffc2ab7ac30bcfb3d4c0bde
-  path: mlflow-3.19.0/mlflow/gateway/providers/gemini.py
-  sha256: 1d1de52e31f027feffd834e9dfa80f75fa94874feba2a157c82c4117f4e731a1
+- archive: https://files.pythonhosted.org/packages/46/a5/04f30b4d12c5c8c3b1b8bcb7cc70e6632b08d761eab514edf64232dee237/superset-0.30.1.tar.gz
+  archive_sha256: b2507d78f57193e8e629110f11d6f8f326a7313f0cea912f637821a8be24d7ea
+  path: superset-0.30.1/superset/db_engine_specs/bigquery.py
+  sha256: 7e328292508fb0863a8ea4a5d6fdd270ff41ccd948a5ef516439acc85228ec08
   todo: true
   labels: {}
 - archive: https://files.pythonhosted.org/packages/26/2b/92aed12f9db3d91370db1d0b6245f13a98154a1606080fdf97c6cdca41dc/google_auth-2.63.7.tar.gz
   archive_sha256: 98b2b03bdd951e643512e34d3da528c1a7af85d4d2fead61512c3f5a89a3b944
-  path: google_auth-2.63.7/google/auth/crypt/_python_rsa.py
-  sha256: 0c4e278b328eeb28ddeff1b12cd3dd9f627ec44b35b832bbc34cc837fa148e0f
+  path: google_auth-2.63.7/google/oauth2/_service_account_async.py
+  sha256: 810c15cf0f0efab60db72e06e56ba18467f41fb7779ceab1b652cbc19d4d74df
   todo: true
   labels: {}
-- archive: https://files.pythonhosted.org/packages/76/cb/b1fde76618d84b1acf54d3d03d2b833ba5878afd12b9899346cc080f209d/paramiko-5.1.0.tar.gz
-  archive_sha256: 239b5f9b2a53006cd54f83cf8495ee742083708ead947882c8dd2786de79f39b
-  path: paramiko-5.1.0/paramiko/pkey.py
-  sha256: e4fab624de858065ce25a8f85337c44cd84a8af3c2149775b11159eda7736df7
+- archive: https://files.pythonhosted.org/packages/43/44/add4a3d6bb74bdc66b3e6f33fc8e6f75ae51fce18bd7334c19337f27a39d/mlflow-3.19.0.tar.gz
+  archive_sha256: 3eb6abdb3e56723086f7ddf9f0e0718c0f2d97ce1ffc2ab7ac30bcfb3d4c0bde
+  path: mlflow-3.19.0/mlflow/utils/conda.py
+  sha256: 7ac3036249948d8abc274d9140f54ae97dfee1121f009deb10e344129e926b1a
   todo: true
   labels: {}
-- archive: https://files.pythonhosted.org/packages/46/a5/04f30b4d12c5c8c3b1b8bcb7cc70e6632b08d761eab514edf64232dee237/superset-0.30.1.tar.gz
-  archive_sha256: b2507d78f57193e8e629110f11d6f8f326a7313f0cea912f637821a8be24d7ea
-  path: superset-0.30.1/superset/db_engine_specs/base.py
-  sha256: 9b70d9f77715fd5245bfa65807ff76cfe5df7c6662447a9d0c1c03c189d7a53c
-  todo: true
-  labels: {}
-- archive: https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.22.0.zip
-  archive_sha256: 491b5eb23299b4e88ab6c91c13b73a8d57fbaf64d70cccfaf949757cea078489
-  path: github.com/coreos/go-oidc/v3@v3.22.0/oidc/verify.go
-  sha256: 1dbcafb6528107ace6a46d0d0564be2e1d74c81b4f822e1376e47157e2581aca
+- archive: https://proxy.golang.org/github.com/prometheus/alertmanager/@v/v0.35.1.zip
+  archive_sha256: 27a3a760c48ca1189e69b735eea1501b18abf527be9b6772e3a41fb90a099a9a
+  path: github.com/prometheus/alertmanager@v0.35.1/config/coordinator.go
+  sha256: 5a71e3c56d87f7993bab81be8206d38d709f851b451b0df9422b29d439b51b6e
   todo: true
   labels: {}
 - archive: https://proxy.golang.org/github.com/hashicorp/go-plugin/@v/v1.8.0.zip
@@ -40,34 +34,16 @@
   sha256: 87099be83b338c6fc2e0417ba5db9309479e532710769249c1db8d3dd28d764a
   todo: true
   labels: {}
-- archive: https://proxy.golang.org/github.com/prometheus/alertmanager/@v/v0.35.1.zip
-  archive_sha256: 27a3a760c48ca1189e69b735eea1501b18abf527be9b6772e3a41fb90a099a9a
-  path: github.com/prometheus/alertmanager@v0.35.1/notify/email/email.go
-  sha256: 233ace6c0f31c0149d49e57318feea80b7b339f9d98339db139847080d275d7d
-  todo: true
-  labels: {}
 - archive: https://proxy.golang.org/github.com/letsencrypt/pebble/v2/@v/v2.10.3.zip
   archive_sha256: c8c8cbe5b14875ea151d4d0ed92ee324cfb86f43325bc8724867c2a3a2f68835
-  path: github.com/letsencrypt/pebble/v2@v2.10.3/wfe/jose.go
-  sha256: c9b3374fc873a2abaae6697fac9b0997107b1255c701427a86045130e4ed3cd7
+  path: github.com/letsencrypt/pebble/v2@v2.10.3/ca/ca.go
+  sha256: bd1167894dbbfa618c8b835bd7954d71608df2e97f18b129177eeb59dc4bbede
   todo: true
   labels: {}
 - archive: https://proxy.golang.org/github.com/coreos/go-oidc/v3/@v/v3.22.0.zip
   archive_sha256: 491b5eb23299b4e88ab6c91c13b73a8d57fbaf64d70cccfaf949757cea078489
-  path: github.com/coreos/go-oidc/v3@v3.22.0/oidc/jose.go
-  sha256: 5b315439736ecf02ff54262193453ba2c87c97f8d3d7d1316ae74854e28a510c
-  todo: true
-  labels: {}
-- archive: https://repo1.maven.org/maven2/io/vertx/vertx-core/5.2.5/vertx-core-5.2.5-sources.jar
-  archive_sha256: 4f801459c4897645e8b8e5255dc4c51d0560b6e896cdc50c2605b85f3953a7e3
-  path: io/vertx/core/net/SelfSignedCertificate.java
-  sha256: 93a0e5af5d8d1a7b9ebc32475f8696854437165855ef732d21ace901a610a3a0
-  todo: true
-  labels: {}
-- archive: https://repo1.maven.org/maven2/org/apache/camel/camel-crypto/4.24.0/camel-crypto-4.24.0-sources.jar
-  archive_sha256: c2c05e7aa6cb90ddb9c655dd8a63335fe755332ea79515f9d5f9d92157effdc4
-  path: org/apache/camel/component/crypto/DigitalSignatureConfiguration.java
-  sha256: ccbeb02c1fa54ae2bb7b253e8d1e3cda97bc375b35993fe8f4110a6a9c454508
+  path: github.com/coreos/go-oidc/v3@v3.22.0/oidc/jwks.go
+  sha256: 00d24f399758f1c7eeb0e3ec39888fd9647ddb61063d4afb29563d7c15fbbfd8
   todo: true
   labels: {}
 - archive: https://repo1.maven.org/maven2/org/eclipse/jetty/jetty-util/12.1.16/jetty-util-12.1.16-sources.jar
@@ -76,94 +52,76 @@
   sha256: 03cddf20c35e602fcbfd995e2d05ba55064a76c3db7b06027c31a3ca6f73d00b
   todo: true
   labels: {}
-- archive: https://repo1.maven.org/maven2/com/auth0/java-jwt/4.6.2/java-jwt-4.6.2-sources.jar
-  archive_sha256: ed54386c3aaad8fe7ccce103183dc22cbd96415a5a19128a31da4534699034ef
-  path: com/auth0/jwt/exceptions/JWTDecodeException.java
-  sha256: 0a005d1b2289a0308381cd671c542327ce7a4a20a0046e3c1d5efbc7c4c1a063
+- archive: https://repo1.maven.org/maven2/org/bitbucket/b_c/jose4j/0.9.7/jose4j-0.9.7-sources.jar
+  archive_sha256: fd0e74aab0375ae1b9d55a3a628797c4a8c6971367ba053a22d00f0e63f9a05b
+  path: org/jose4j/jwt/consumer/JwtConsumer.java
+  sha256: 9d2a132c79a373db5c6584951ca556f5f2fe98b0028aced44a1422ccac1a2a2f
+  todo: true
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/apache/camel/camel-crypto/4.24.0/camel-crypto-4.24.0-sources.jar
+  archive_sha256: c2c05e7aa6cb90ddb9c655dd8a63335fe755332ea79515f9d5f9d92157effdc4
+  path: org/apache/camel/component/crypto/DigitalSignatureConfiguration.java
+  sha256: ccbeb02c1fa54ae2bb7b253e8d1e3cda97bc375b35993fe8f4110a6a9c454508
   todo: true
   labels: {}
 - archive: https://repo1.maven.org/maven2/io/vertx/vertx-core/5.2.5/vertx-core-5.2.5-sources.jar
   archive_sha256: 4f801459c4897645e8b8e5255dc4c51d0560b6e896cdc50c2605b85f3953a7e3
-  path: io/vertx/core/net/SSLOptions.java
-  sha256: 01f058ba9aadfa7fbfd931238b79311947efbfec425eae83a6d9a99866cfe864
+  path: io/vertx/core/net/SelfSignedCertificate.java
+  sha256: 93a0e5af5d8d1a7b9ebc32475f8696854437165855ef732d21ace901a610a3a0
+  todo: true
+  labels: {}
+- archive: https://registry.npmjs.org/http-signature/-/http-signature-1.4.0.tgz
+  archive_sha256: 2705564ee0596b49af3e2a446648ff2d4b565e7bcc4ee19f10c430281f1e1c9f
+  path: package/lib/utils.js
+  sha256: aed97efab5fd8ad9b6f7ee357623d5e5034c28dfc6cccdded7dcc5d562247278
+  todo: true
+  labels: {}
+- archive: https://registry.npmjs.org/sshpk/-/sshpk-1.18.0.tgz
+  archive_sha256: 242f45282032bf43130e56ec3ca109dba48d4eaa4499b238718ecfc8f0dbc631
+  path: package/lib/utils.js
+  sha256: b69322e9c1a3751d28b8bdde98c8b59cbb04bbcce80dc0117aea8f971e99382f
   todo: true
   labels: {}
 - archive: https://registry.npmjs.org/node-forge/-/node-forge-1.7.0.tgz
   archive_sha256: 32ce68f4045c457d65634eb06aadeeb338ea67363dca4ad7f34cd03df5789699
-  path: package/lib/md.all.js
-  sha256: 6a10918cc8f727cc8cec20fee5e13f55c11e30b3f03b8800108cabb299211d4d
+  path: package/lib/pbkdf2.js
+  sha256: 1cd2f133c60cf860f23d05313a39a5dc060389adcca8423c2143ee904db9f627
   todo: true
   labels: {}
-- archive: https://registry.npmjs.org/jsonwebtoken/-/jsonwebtoken-9.0.3.tgz
-  archive_sha256: d9af2628a7a4dda25acf1e19c7ecc2468e1e9e8d4619fe2cae829e89d96f6b82
-  path: package/decode.js
-  sha256: 32fa49ba4da4e2eb75f91a84385d8718660fe5b51192ed317c6161b5d72a4a89
+- archive: https://registry.npmjs.org/http-signature/-/http-signature-1.4.0.tgz
+  archive_sha256: 2705564ee0596b49af3e2a446648ff2d4b565e7bcc4ee19f10c430281f1e1c9f
+  path: package/lib/verify.js
+  sha256: d9445378d12b175c5b53d364daa0eea7751f4b2d3f8b7e163c88474e6f422f22
   todo: true
   labels: {}
-- archive: https://registry.npmjs.org/openid-client/-/openid-client-6.9.1.tgz
-  archive_sha256: 40997c70c4345b18452ae1bab4a02cff2c34e8488991b479de8d3ab1b93ad3fb
-  path: package/build/index.js
-  sha256: 6df99978aa45b5b98455a2d8c0498f992c9e590be0469397501b44c7444923e5
+- archive: https://rubygems.org/downloads/signet-0.22.6.gem
+  archive_sha256: 7cb7dec9f3f66bd409483cea3fe1dd46def42b19425c8bee0eb73cec72fddcc9
+  path: lib/signet/oauth_1/client.rb
+  sha256: 39aab4ee3d533aab36cd6f16da3aedc44adbbf0f9b723c747b7c32f7da732d03
   todo: true
   labels: {}
-- archive: https://registry.npmjs.org/snyk-nodejs-lockfile-parser/-/snyk-nodejs-lockfile-parser-2.10.10.tgz
-  archive_sha256: bed42638663269a77c05db79fca2b7c94998a2bff1b41074626ec673d1b313ad
-  path: package/dist/component-metadata-labels.js
-  sha256: 467ef910fd8a46acf382c6dcd099a9bedb0abbb185c5188df1c4ba91a71a1bb0
+- archive: https://rubygems.org/downloads/ruby-saml-1.18.1.gem
+  archive_sha256: 1b0e7a44aef150b4197955f5e015d593672e242cfdc5d06aa7554ec2350b9107
+  path: lib/onelogin/ruby-saml/utils.rb
+  sha256: d447df309faf161389ca76a727d0ed4349de5203bdfa2da1b40bc773c02c27df
   todo: true
   labels: {}
-- archive: https://registry.npmjs.org/node-forge/-/node-forge-1.7.0.tgz
-  archive_sha256: 32ce68f4045c457d65634eb06aadeeb338ea67363dca4ad7f34cd03df5789699
-  path: package/lib/pbe.js
-  sha256: bc1a19c0db715faec39ae5eaac2d388135a7d2d7dd429a9fd9e69b95f4ebb453
+- archive: https://rubygems.org/downloads/httpclient-2.11.0.gem
+  archive_sha256: 9ebadb93fa2815f1916932546db49dc03e85902af04deb2c4a6ddf7bbd54ea89
+  path: sample/oauth_buzz.rb
+  sha256: b40a1bbf1d5163c0f024dfc12ae516ae3a35e84fca1dfe03899609e41f039ce4
   todo: true
   labels: {}
-- archive: https://rubygems.org/downloads/devise-5.0.4.gem
-  archive_sha256: d605f2b85854e74e56ee789e2d398702bc2d06e6bcd894717a670a3199c74cc1
-  path: lib/generators/templates/devise.rb
-  sha256: 72324653f1cb2944b7cef375629f9037375b8950944482700b402ea144c44676
-  todo: true
-  labels: {}
-- archive: https://rubygems.org/downloads/chef-19.4.46.gem
-  archive_sha256: 7ae0423f2fb4cc5042840cba724a8089965512f4c1cb4ef62cf3d6a0df7fbba0
-  path: lib/chef/application/client.rb
-  sha256: 50499947f179f0470bdb97a65691667ec43030ca1996b4efea5fa6b60fbba0c2
-  todo: true
-  labels: {}
-- archive: https://rubygems.org/downloads/acme-client-2.0.36.gem
-  archive_sha256: 28e7103bb6e8e64d9508f784855f8a7f9f290fe7ad5756355a2e15ba2fef827e
-  path: lib/acme/client/jwk/ecdsa.rb
-  sha256: 461351e02759676042488c75b4118c3bce67d67ef57455c35ea4d461c9d3ed14
-  todo: true
-  labels: {}
-- archive: https://rubygems.org/downloads/net-ssh-8.3.1.gem
-  archive_sha256: 4b17221e8c2e17714389261657d0638f8caed497db7326049462ebd73d13f46d
-  path: lib/net/ssh/transport/cipher_factory.rb
-  sha256: 7e32d4ca9b09d8a4f02999671d551434ee95ba3f19fb91c5283db056ab099d95
-  todo: true
-  labels: {}
-- archive: https://rubygems.org/downloads/chef-19.4.46.gem
-  archive_sha256: 7ae0423f2fb4cc5042840cba724a8089965512f4c1cb4ef62cf3d6a0df7fbba0
-  path: lib/chef/resource/windows_certificate.rb
-  sha256: 58ca0d42491910a80101ad76c1143686b38c92027cddd1e2e421346367e28e3f
-  todo: true
-  labels: {}
-- archive: https://static.crates.io/crates/russh/russh-0.67.1.crate
-  archive_sha256: 40833aaf5f9a97e05238fc541e7439389c61588b5b9249bc74bf93e13821b50f
-  path: russh-0.67.1/src/keys/agent/mod.rs
-  sha256: 6376cae79d8faf789b2d95b23ffd7d0bfe764214c916abe5962ddf91d6662d96
+- archive: https://rubygems.org/downloads/sshkit-1.25.1.gem
+  archive_sha256: be3f10b9d6eb0b44d5eaba3f7cbe41bc6bb894bce4339688ac20124391455b78
+  path: lib/sshkit/backends/netssh/known_hosts.rb
+  sha256: 925301b65df708dbefd4a331acf34ede2748145250d7d44774b2e9171017a0b5
   todo: true
   labels: {}
 - archive: https://static.crates.io/crates/openidconnect/openidconnect-4.1.1.crate
   archive_sha256: a0d5d0d1dcb0b07959991891afa299963e1642cd35dba72a4721da5a2401b8d7
-  path: openidconnect-4.1.1/src/types/jwks.rs
-  sha256: 667a56492d29f58757dcdca8fe869a96d7bfe74dd1a2d2754de6bb9adf2b7c8e
-  todo: true
-  labels: {}
-- archive: https://static.crates.io/crates/rustls-pemfile/rustls-pemfile-2.2.0.crate
-  archive_sha256: dce314e5fee3f39953d46bb63bb8a46d40c2f8fb7cc5a3b6cab2bde9721d6e50
-  path: rustls-pemfile-2.2.0/src/lib.rs
-  sha256: a034313b16e626e0ac4d5d851f1c1356d8fc2264a5b8ba9a8067242a0f8bd45d
+  path: openidconnect-4.1.1/src/user_info.rs
+  sha256: 80683da660418f9e3c8e48ec039a15598793340ec8e42e0d39d38e228808151a
   todo: true
   labels: {}
 - archive: https://static.crates.io/crates/reqwest/reqwest-0.13.6.crate
@@ -172,16 +130,22 @@
   sha256: a32a7a2cb98994af681c1258315512c379988ff3fe500eb6e51a1a33fc4d6a6d
   todo: true
   labels: {}
-- archive: https://static.crates.io/crates/russh/russh-0.67.1.crate
-  archive_sha256: 40833aaf5f9a97e05238fc541e7439389c61588b5b9249bc74bf93e13821b50f
-  path: russh-0.67.1/src/keys/known_hosts.rs
-  sha256: 2e5b237fe0ed1a9bf26870303bb8331d8e42dbc2bb4211447997d91e8c5ec7ed
+- archive: https://static.crates.io/crates/ssh-key/ssh-key-0.7.1.crate
+  archive_sha256: 4d3568b7d177c15e3bfe93292648d8178e02069367a4a59721a921e98b993260
+  path: ssh-key-0.7.1/src/composite/mldsa87_p384/keys.rs
+  sha256: 9f156156b55eb458d546eab9356e2091ad775b460c4a2805015133005509432b
   todo: true
   labels: {}
-- archive: https://repo1.maven.org/maven2/com/squareup/okhttp3/okhttp-tls/5.5.1/okhttp-tls-5.5.1-sources.jar
-  archive_sha256: 3f2bf7a43f414d3e535de00bd84f12db668168468591f464f226e42d6b814c73
-  path: okhttp3/tls/HeldCertificate.kt
-  sha256: 06a145463407725657f9bb773339e62d2c30f7015bd6612bb97e10aa5e4d77b4
+- archive: https://static.crates.io/crates/openidconnect/openidconnect-4.1.1.crate
+  archive_sha256: a0d5d0d1dcb0b07959991891afa299963e1642cd35dba72a4721da5a2401b8d7
+  path: openidconnect-4.1.1/src/types/jwk.rs
+  sha256: 93dc444bbbbe52bbf02c9673c3d13b43b8aedd2c30a8909ad6d31af752964e48
+  todo: true
+  labels: {}
+- archive: https://repo1.maven.org/maven2/org/http4k/http4k-security-oauth/6.61.0.0/http4k-security-oauth-6.61.0.0-sources.jar
+  archive_sha256: f2aa30f9f479c326d86c0fe21a2e8dd1d2353fb60442fe495bae545a9b2f1def
+  path: org/http4k/security/oauth/client/AutoDiscoveryOAuthToken.kt
+  sha256: f459903968169ab6fafb2d0ffd2d63c2138c9030ca7f770cb69b093dc344e1cd
   todo: true
   labels: {}
 - archive: https://repo1.maven.org/maven2/io/ktor/ktor-client-auth-jvm/3.6.3/ktor-client-auth-jvm-3.6.3-sources.jar
@@ -192,26 +156,20 @@
   labels: {}
 - archive: https://repo1.maven.org/maven2/org/http4k/http4k-security-oauth/6.61.0.0/http4k-security-oauth-6.61.0.0-sources.jar
   archive_sha256: f2aa30f9f479c326d86c0fe21a2e8dd1d2353fb60442fe495bae545a9b2f1def
-  path: org/http4k/security/oauth/client/AutoDiscoveryOAuthToken.kt
-  sha256: f459903968169ab6fafb2d0ffd2d63c2138c9030ca7f770cb69b093dc344e1cd
-  todo: true
-  labels: {}
-- archive: https://repo1.maven.org/maven2/com/squareup/okhttp3/okhttp-tls/5.5.1/okhttp-tls-5.5.1-sources.jar
-  archive_sha256: 3f2bf7a43f414d3e535de00bd84f12db668168468591f464f226e42d6b814c73
-  path: okhttp3/tls/internal/der/ObjectIdentifiers.kt
-  sha256: f5fba76342093215ff1760b4bec139355dc811ae3c24bd298ce9e56bcd7769a9
+  path: org/http4k/security/OAuthProvider.kt
+  sha256: aa4b6e98535ef3983c8d8eedb22acbceafc8871e20847fffc43485fce4c9d15a
   todo: true
   labels: {}
 - archive: https://repo1.maven.org/maven2/org/http4k/http4k-security-oauth/6.61.0.0/http4k-security-oauth-6.61.0.0-sources.jar
   archive_sha256: f2aa30f9f479c326d86c0fe21a2e8dd1d2353fb60442fe495bae545a9b2f1def
-  path: org/http4k/security/oauth/client/clientFilterExtensions.kt
-  sha256: 81e16b163db0d81fb747df1a74d39e430804545969860508559a4046bf172286
+  path: org/http4k/security/oauth/server/AuthoriseRequestErrorRender.kt
+  sha256: a5fd8da3e9e2609e553a26105e54b42cff016cbbf69ef6ab6a72f40218f11f71
   todo: true
   labels: {}
-- archive: https://repo1.maven.org/maven2/com/github/jwt-scala/jwt-core_3/12.2.1/jwt-core_3-12.2.1-sources.jar
-  archive_sha256: fd3f16c01a35f5d60f63b09f6dad924b22aa3fa3052be4dc384acfd29e44056e
-  path: JwkParseOptions.scala
-  sha256: 6c59aea6ebbc2b5d65082f2422f83f129efcd3c7172ee01cb5e3ac99d59beacb
+- archive: https://repo1.maven.org/maven2/org/apache/kyuubi/kyuubi-common_2.12/1.13.0/kyuubi-common_2.12-1.13.0-sources.jar
+  archive_sha256: 63a5e724375876a5a1f6f9aaa4e517a501424f0c5f87cf41b8a0b41497fa4df4
+  path: org/apache/kyuubi/util/SignUtils.scala
+  sha256: 44778defbea549ac36cd6250c1a22544b69a77fb5d4fde8876a18968667eb9d5
   todo: true
   labels: {}
 - archive: https://repo1.maven.org/maven2/org/apache/linkis/linkis-common/1.8.0/linkis-common-1.8.0-sources.jar
@@ -220,40 +178,10 @@
   sha256: 71448ce2e91abb9ec8cb03888c77c19163f6d0e72272428c5cb41bfb2ad61b68
   todo: true
   labels: {}
-- archive: https://repo1.maven.org/maven2/com/github/jwt-scala/jwt-core_3/12.2.1/jwt-core_3-12.2.1-sources.jar
-  archive_sha256: fd3f16c01a35f5d60f63b09f6dad924b22aa3fa3052be4dc384acfd29e44056e
-  path: JwtOptions.scala
-  sha256: 8d3d76937ba32887d8f5ebec2c1ee054fe93bf100b52aa1073a47bd1d6d85a8c
-  todo: true
-  labels: {}
-- archive: https://repo1.maven.org/maven2/com/github/jwt-scala/jwt-core_3/12.2.1/jwt-core_3-12.2.1-sources.jar
-  archive_sha256: fd3f16c01a35f5d60f63b09f6dad924b22aa3fa3052be4dc384acfd29e44056e
-  path: JwtUtils.scala
-  sha256: 0f2f1c25d39b79f8ba27a0e50258d6f7fb4c185ae693053563f959d03518da54
-  todo: true
-  labels: {}
-- archive: https://repo1.maven.org/maven2/com/github/jwt-scala/jwt-core_3/12.2.1/jwt-core_3-12.2.1-sources.jar
-  archive_sha256: fd3f16c01a35f5d60f63b09f6dad924b22aa3fa3052be4dc384acfd29e44056e
-  path: OkpCurve.scala
-  sha256: 3e77257cf874292b8490dc4912ed5c32391e215f32a1539b9aefbcb239fca50c
-  todo: true
-  labels: {}
-- archive: https://archive.apache.org/dist/apr/apr-util-1.6.3.tar.gz
-  archive_sha256: 2b74d8932703826862ca305b094eef2983c27b39d5c9414442e9976a9acf1983
-  path: apr-util-1.6.3/crypto/apr_sha1.c
-  sha256: 7f0fbb040c04f6b18bac9d6c8160d60e77778fc1c95e824c454c5378c9877007
-  todo: true
-  labels: {}
-- archive: https://archive.apache.org/dist/tomcat/tomcat-connectors/native/1.3.1/source/tomcat-native-1.3.1-src.tar.gz
-  archive_sha256: dd7f4c8a9dbc2391a2aeb6068e42dfce5c912bf3cdcb262892b3dfc188f565f5
-  path: tomcat-native-1.3.1-src/native/src/sslnetwork.c
-  sha256: f4c0bcf1e2c5b26190bae577b9e74e9d9ead4733df1085acd031637185f3cb6a
-  todo: true
-  labels: {}
-- archive: https://archive.apache.org/dist/apr/apr-util-1.6.3.tar.gz
-  archive_sha256: 2b74d8932703826862ca305b094eef2983c27b39d5c9414442e9976a9acf1983
-  path: apr-util-1.6.3/crypto/apr_md5.c
-  sha256: 8e8604fda05b2595c146b4581effe29a6b2a3f68dae31795f3657cba7361f0cf
+- archive: https://repo1.maven.org/maven2/org/apache/kyuubi/kyuubi-common_2.12/1.13.0/kyuubi-common_2.12-1.13.0-sources.jar
+  archive_sha256: 63a5e724375876a5a1f6f9aaa4e517a501424f0c5f87cf41b8a0b41497fa4df4
+  path: org/apache/kyuubi/service/authentication/HadoopThriftAuthBridgeServer.scala
+  sha256: 302b365a532a4bc95a72892f9ba6cf09bcf151e25ff30cfdf1f45bbd56e3b5ce
   todo: true
   labels: {}
 - archive: https://archive.apache.org/dist/tomcat/tomcat-connectors/native/1.3.1/source/tomcat-native-1.3.1-src.tar.gz
@@ -264,19 +192,31 @@
   labels: {}
 - archive: https://archive.apache.org/dist/apr/apr-util-1.6.3.tar.gz
   archive_sha256: 2b74d8932703826862ca305b094eef2983c27b39d5c9414442e9976a9acf1983
-  path: apr-util-1.6.3/crypto/apr_crypto_nss.c
-  sha256: b20baebd6ed2cfb2a7e2c8560d44ca75c2f7a13dd080982853e14e1060bc5c71
+  path: apr-util-1.6.3/crypto/apr_md4.c
+  sha256: 747d379d9d5e877da2ee8debc956a8ff046ce120502789556dde49280325693d
   todo: true
   labels: {}
-- archive: https://archive.apache.org/dist/pulsar/pulsar-client-cpp-3.5.1/apache-pulsar-client-cpp-3.5.1.tar.gz
-  archive_sha256: d24990757319dfa9c9e5d3263f60105dd9e12ddeaf1396d6b397f87dab2fd7d1
-  path: apache-pulsar-client-cpp-3.5.1/lib/MessageCrypto.cc
-  sha256: b435e780dbf17c1364dac7032ef1b816f2997afba3aa29270f5e0353d67d0374
+- archive: https://archive.apache.org/dist/tomcat/tomcat-connectors/native/1.3.1/source/tomcat-native-1.3.1-src.tar.gz
+  archive_sha256: dd7f4c8a9dbc2391a2aeb6068e42dfce5c912bf3cdcb262892b3dfc188f565f5
+  path: tomcat-native-1.3.1-src/native/src/sslnetwork.c
+  sha256: f4c0bcf1e2c5b26190bae577b9e74e9d9ead4733df1085acd031637185f3cb6a
+  todo: true
+  labels: {}
+- archive: https://archive.apache.org/dist/apr/apr-util-1.6.3.tar.gz
+  archive_sha256: 2b74d8932703826862ca305b094eef2983c27b39d5c9414442e9976a9acf1983
+  path: apr-util-1.6.3/crypto/apr_crypto_openssl.c
+  sha256: 0b887d71b4951666175624b003ee02c6c1acee86eaf2a2bee042ebcbbd6c5131
   todo: true
   labels: {}
 - archive: https://archive.apache.org/dist/pulsar/pulsar-client-cpp-3.5.1/apache-pulsar-client-cpp-3.5.1.tar.gz
   archive_sha256: d24990757319dfa9c9e5d3263f60105dd9e12ddeaf1396d6b397f87dab2fd7d1
   path: apache-pulsar-client-cpp-3.5.1/lib/auth/athenz/ZTSClient.cc
   sha256: dcae539db415ce053ed18ccad8de96b47184423d23c608cabc3390e21785cf9a
+  todo: true
+  labels: {}
+- archive: https://archive.apache.org/dist/pulsar/pulsar-client-cpp-3.5.1/apache-pulsar-client-cpp-3.5.1.tar.gz
+  archive_sha256: d24990757319dfa9c9e5d3263f60105dd9e12ddeaf1396d6b397f87dab2fd7d1
+  path: apache-pulsar-client-cpp-3.5.1/lib/MessageCrypto.cc
+  sha256: b435e780dbf17c1364dac7032ef1b816f2997afba3aa29270f5e0353d67d0374
   todo: true
   labels: {}
