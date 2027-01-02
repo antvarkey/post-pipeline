@@ -1,0 +1,9 @@
+# Packages set 5 is drawn from. None was used in an earlier set.
+seed: 20270105
+per_language: 12
+packages:
+  .py: [pypi:certbot, pypi:python-jose, pypi:apache-libcloud, pypi:twisted, pypi:snowflake-connector-python, pypi:mitmproxy]
+  .go: [go:github.com/go-acme/lego/v4, go:github.com/minio/minio-go/v7, go:github.com/pion/dtls/v3, go:github.com/rclone/rclone,
+        go:github.com/smallstep/certificates, go:github.com/cloudflare/cfssl]
+  .java: [maven:io.netty:netty-handler, maven:org.apache.sshd:sshd-core, maven:com.nimbusds:nimbus-jose-jwt,
+          maven:org.apache.activemq:activemq-broker, maven:io.undertow:undertow-core, maven:org.apache.tomcat:tomcat-coyote]

@@ -12,6 +12,7 @@ from pathlib import Path
 from . import openssl
 from . import languages
 from . import names
+from . import resolve, syntax
 from .model import Finding
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pqcmig"}
@@ -286,8 +287,33 @@ def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
         for family, primitive, params, detector in hits:
             # One finding per line and family: RSA signing and RSA wrapping on one line are one change.
             findings.setdefault((number, family), Finding(
-                rel, number, family, primitive, params, original[number - 1].strip()[:200], detector, comp, pipeline))
+                rel, number, family, primitive, params, original[number - 1].strip()[:200], detector, comp, pipeline,
+                *ROLES[detector]))
     return list(findings.values())
+
+
+ROLES = {"pattern": ("uses", 0.7), "setting": ("selects", 0.9), "option": ("selects", 0.8)}
+
+
+def scan_syntax(root: Path, files: dict[Path, str], pipeline: str) -> tuple[list[Finding], set[Path]]:
+    """Findings from parsed source, and the files handled. Files the parser cannot read are left to the patterns."""
+    modules, handled = [], set()
+    for path in files:
+        if path.suffix not in syntax.LANGUAGES:
+            continue
+        handled.add(path)
+        if not resolve.RELEVANT.search(path.read_text(encoding="utf-8", errors="replace")):
+            continue
+        try:
+            modules.append(syntax.parse(path))
+        except (RecursionError, AttributeError, IndexError):   # a tree shape the reader does not know
+            handled.discard(path)
+    findings = []
+    for path, uses in resolve.scan(root, modules).items():
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+        findings += [Finding(files[path], u.line, u.family, u.primitive, u.params, lines[u.line - 1].strip()[:200], "syntax", component(path),
+                             pipeline, u.role, u.confidence) for u in uses]
+    return findings, handled
 
 
 PUBLIC_KEY = [("RSA", r"RSA Public-Key|rsaEncryption|Modulus:"), ("ML-DSA", r"ML-DSA-\d+"),
@@ -317,10 +343,10 @@ def scan_pem(path: Path, rel: str, pipeline: str, seen: set[str]) -> list[Findin
         if family:
             detail = f"{family} {size[1]} bit" if size and family != "ML-DSA" else re.search(r"ML-DSA-\d+|$", proc)[0] or family
             findings.append(Finding(rel, line, family, "signature", detail, f"{label.title()}: {detail}",
-                                    "pem", "pki", pipeline))
+                                    "pem", "pki", pipeline, "uses", 1.0))
         if label == "CERTIFICATE" and re.search(r"Signature Algorithm: \S*sha1", proc, re.I):
             findings.append(Finding(rel, line, "SHA1", "hash", "sha1 certificate signature",
-                                    "Certificate signed with SHA-1", "pem", "pki", pipeline))
+                                    "Certificate signed with SHA-1", "pem", "pki", pipeline, "uses", 1.0))
     return findings
 
 
@@ -330,10 +356,14 @@ def _pipe(args: list[str], data: str) -> str:
     return proc.stdout
 
 
-def scan(root: Path, pipeline: str = "") -> tuple[list[Finding], list[str]]:
-    """Scan a pipeline directory. Returns findings and the files not (fully) covered."""
+def scan(root: Path, pipeline: str = "", parser: bool | None = None) -> tuple[list[Finding], list[str]]:
+    """Scan a pipeline directory. Returns findings and the files not (fully) covered.
+
+    Python, Go and Java are parsed when tree-sitter is installed (`parser=None`). `parser=False` uses text patterns for them too.
+    """
+    parser = syntax.available() if parser is None else parser
     root, pipeline = Path(root), pipeline or Path(root).name
-    findings, skipped, seen = [], [], set()
+    findings, skipped, seen, text_files = [], [], set(), {}
     # Chain files go last so a certificate is attributed to its own file, not the bundle.
     for path in sorted(root.rglob("*"), key=lambda p: (".fullchain." in p.name, p.as_posix())):
         rel = path.relative_to(root).as_posix()
@@ -345,5 +375,13 @@ def scan(root: Path, pipeline: str = "") -> tuple[list[Finding], list[str]]:
         if path.suffix.lower() in NO_RULES:
             skipped.append(rel)
         is_pem = path.suffix in PEM and b"-----BEGIN" in path.read_bytes()
-        findings += scan_pem(path, rel, pipeline, seen) if is_pem else scan_text(path, rel, pipeline)
+        if is_pem:
+            findings += scan_pem(path, rel, pipeline, seen)
+        else:
+            text_files[path] = rel
+    parsed, handled = scan_syntax(root, text_files, pipeline) if parser else ([], set())
+    findings += parsed
+    for path, rel in text_files.items():
+        if path not in handled:
+            findings += scan_text(path, rel, pipeline)
     return findings, skipped

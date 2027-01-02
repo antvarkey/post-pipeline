@@ -22,6 +22,8 @@ from pqcmig import evaluate, lab  # noqa: E402
 from pqcmig.discover import scan  # noqa: E402
 
 CACHE = REPO / "out/external"
+SEALED, SEALED_LOG = "6", REPO / "lab/sealed-runs.json"
+SCANNER = ("discover.py", "languages.py", "names.py", "syntax.py", "resolve.py", "data/crypto_apis.yaml")
 
 
 def download(url, timeout, attempts=5):
@@ -77,13 +79,20 @@ def fetch(number, entry, cache):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("set", choices=["1", "2", "3", "4"])
+    parser.add_argument("set", choices=["1", "2", "3", "4", "5", "6"])
+    parser.add_argument("--scanner", choices=["auto", "parser", "patterns"], default="auto")
+    parser.add_argument("--unseal", metavar="REASON", help="run the sealed set; the run and its result are logged in lab/sealed-runs.json")
     parser.add_argument("--record", type=Path)
     parser.add_argument("--fetch-only", action="store_true")
     parser.add_argument("--min-recall", type=float, default=0.0)
     parser.add_argument("--min-precision", type=float, default=0.0)
     args = parser.parse_args()
     entries = lab.load_yaml(REPO / f"lab/external-{args.set}.yaml")
+    if not args.fetch_only:
+        if any(e.get("todo") for e in entries):
+            raise SystemExit(f"set {args.set} is not fully labelled; see lab/labelling/README.md")
+        if args.set == SEALED and not (args.unseal and args.record):
+            raise SystemExit("set 6 is sealed: pass --unseal REASON and --record FILE. Use sets 1-5 for tuning.")
     with ThreadPoolExecutor(8) as pool:
         folders = list(pool.map(fetch, range(len(entries)), entries, [CACHE / args.set] * len(entries)))
     files, languages = {}, defaultdict(lambda: [0, 0, 0])
@@ -91,7 +100,7 @@ def main():
         return
     for entry, folder in zip(entries, folders):
         want = {(line, family) for family, lines in entry["labels"].items() for line in lines}
-        found = {(f.line, f.family) for f in scan(folder)[0] if f.needs_migration}
+        found = {(f.line, f.family) for f in scan(folder, parser={"auto": None, "parser": True, "patterns": False}[args.scanner])[0] if f.needs_migration}
         counts = len(want & found), len(want), len(found)
         suffix = Path(entry["path"]).suffix.replace("hpp", "cpp")
         languages[suffix] = [a + b for a, b in zip(languages[suffix], counts)]
@@ -99,7 +108,7 @@ def main():
                                                      "missed": sorted(want - found), "false_positives": sorted(found - want)}
     hits, labelled, reported = (sum(v[i] for v in languages.values()) for i in range(3))
     with_labels = [f for f in files.values() if f["labelled"]]
-    sources = [(REPO / "src/pqcmig" / n).read_text(encoding="utf-8") for n in ("discover.py", "languages.py", "names.py")]
+    sources = [(REPO / "src/pqcmig" / n).read_text(encoding="utf-8") for n in SCANNER]
     report = {"scanner_sha256": hashlib.sha256("".join(sources).encode()).hexdigest(),
               "recall": evaluate.rate(hits, labelled), "precision": evaluate.rate(hits, reported),
               "mean_recall_per_file": round(sum(f["hits"] / f["labelled"] for f in with_labels) / len(with_labels), 3),
@@ -107,6 +116,12 @@ def main():
                             for s, (h, w, r) in sorted(languages.items())}, "files": files}
     if args.record:
         args.record.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+    if args.set == SEALED:
+        log = json.loads(SEALED_LOG.read_text(encoding="utf-8")) if SEALED_LOG.exists() else []
+        log.append({"when": time.strftime("%Y-%m-%d", time.gmtime()), "reason": args.unseal, "scanner": args.scanner,
+                    **{k: report[k] for k in ("scanner_sha256", "recall", "precision")}})
+        SEALED_LOG.write_text(json.dumps(log, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(f"sealed set has now been run {len(log)} time(s); it stops being unseen once anyone tunes on it")
     print(f"recall {hits}/{labelled}  precision {hits}/{reported}  mean recall per file {report['mean_recall_per_file']}")
     for suffix, (h, w, r) in sorted(languages.items()):
         print(f"  {suffix:7} recall {h}/{w}  precision {h}/{r}")
@@ -114,4 +129,5 @@ def main():
         raise SystemExit("below the required floor")
 
 
-main()
+if __name__ == "__main__":
+    main()

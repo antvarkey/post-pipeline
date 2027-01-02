@@ -6,7 +6,7 @@ from collections import defaultdict
 from datetime import datetime, timezone
 
 from . import __version__
-from .model import Finding
+from .model import ACTIVE, Finding
 
 PRIMITIVE = {"signature": "signature", "pke": "pke", "hash": "hash", "cipher": "block-cipher"}
 KEX = {"ECDH": "key-agree", "DH": "key-agree", "RSA": "pke", "ML-KEM": "kem", "HYBRID-KEM": "combiner"}
@@ -15,6 +15,8 @@ KEX = {"ECDH": "key-agree", "DH": "key-agree", "RSA": "pke", "ML-KEM": "kem", "H
 def build(findings: list[Finding]) -> dict:
     groups = defaultdict(list)
     for finding in findings:
+        if finding.role not in ACTIVE:
+            continue   # a name for an algorithm is not a cryptographic asset
         groups[finding.family, finding.primitive].append(finding)
     components = []
     for (family, primitive), items in sorted(groups.items()):
@@ -32,7 +34,7 @@ def build(findings: list[Finding]) -> dict:
             "cryptoProperties": crypto,
             "evidence": {"occurrences": [{
                 "bom-ref": f"finding/{f.id}", "location": f"{f.pipeline}/{f.file}", "line": f.line,
-                "additionalContext": f"{f.detector}: {f.params}"} for f in items]},
+                "additionalContext": f"{f.role} ({f.detector}, confidence {f.confidence:.2f}): {f.params}"} for f in items]},
         })
     return {
         "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",

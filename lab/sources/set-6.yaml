@@ -1,0 +1,15 @@
+# Packages the sealed set is drawn from. None was used in an earlier set.
+seed: 20270106
+per_language: 5
+packages:
+  .py: [pypi:paramiko, pypi:google-auth, pypi:superset, pypi:mlflow]
+  .go: [go:github.com/hashicorp/go-plugin, go:github.com/coreos/go-oidc/v3, go:github.com/prometheus/alertmanager, go:github.com/letsencrypt/pebble/v2]
+  .java: [maven:org.eclipse.jetty:jetty-util, maven:com.auth0:java-jwt, maven:org.apache.camel:camel-crypto, maven:io.vertx:vertx-core]
+  .js: [npm:node-forge, npm:jsonwebtoken, npm:snyk-nodejs-lockfile-parser, npm:ssh2-sftp-client, npm:pm2-axon, npm:openid-client]
+  .ts: [npm:typeorm, npm:@grpc/grpc-js, npm:mqtt]
+  .rb: [gem:net-ssh, gem:chef, gem:devise, gem:acme-client]
+  .rs: [crate:rustls-pemfile, crate:openidconnect, crate:russh, crate:reqwest]
+  .kt: [maven:com.squareup.okhttp3:okhttp-tls, maven:org.http4k:http4k-security-oauth, maven:io.ktor:ktor-client-auth-jvm]
+  .scala: [maven:org.apache.pekko:pekko-stream_3, maven:com.github.jwt-scala:jwt-core_3, maven:org.apache.linkis:linkis-common]
+  .c: ["apache:apr/apr-util-1.6.3.tar.gz", "apache:tomcat/tomcat-connectors/native/1.3.1/source/tomcat-native-1.3.1-src.tar.gz"]
+  .cpp: ["apache:pulsar/pulsar-client-cpp-3.5.1/apache-pulsar-client-cpp-3.5.1.tar.gz", "apache:qpid/proton/0.39.0/qpid-proton-0.39.0.tar.gz"]

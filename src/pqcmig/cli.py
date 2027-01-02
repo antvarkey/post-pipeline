@@ -9,6 +9,7 @@ from pathlib import Path
 from . import assess, cbom, evaluate, execute, lab, openssl
 from . import plan as planning
 from .discover import scan
+from .model import PASSIVE
 
 
 def _read(path):
@@ -37,8 +38,9 @@ def cmd_scan(args, policy):
     findings, uncovered = _assessed(args.root, policy, args.scorecard)
     vulnerable = [f for f in findings if f.needs_migration]
     for f in vulnerable[:args.top]:
-        print(f"{f.score:5.1f}  {f.family:<10} {f.primitive:<9} {f.file}:{f.line}  {f.params}")
-    print(f"{len(vulnerable)} vulnerable, {len(findings) - len(vulnerable)} already PQ")
+        print(f"{f.score:5.1f}  {f.family:<10} {f.primitive:<9} {f.file}:{f.line}  {f.role} {f.params}")
+    passive = sum(f.role in PASSIVE for f in findings)
+    print(f"{len(vulnerable)} vulnerable, {len(findings) - len(vulnerable) - passive} already PQ, {passive} only named or compared")
     if uncovered:
         print(f"NOT COVERED by any rule: {', '.join(uncovered)}")
     if args.out:

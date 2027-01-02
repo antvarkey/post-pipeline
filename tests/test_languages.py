@@ -1,4 +1,4 @@
-"""One line of real API use per rule family, and the look-alikes that must stay silent."""
+"""One line of real API use per text-pattern family, and the look-alikes that must stay silent. Parsed languages: test_resolve.py."""
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -74,7 +74,7 @@ NEGATIVE = [
 
 def families(tmp_path, suffix, line):
     (tmp_path / f"a{suffix}").write_text(line, encoding="utf-8")
-    findings, skipped = scan(tmp_path)
+    findings, skipped = scan(tmp_path, parser=False)
     assert not skipped
     return {f.family for f in findings}
 
@@ -96,7 +96,7 @@ def test_shared_type_names_are_resolved_by_library(tmp_path):
 
 def lines_found(tmp_path, suffix, text, name="a"):
     (tmp_path / f"{name}{suffix}").write_text(text, encoding="utf-8")
-    return {(f.line, f.family) for f in scan(tmp_path)[0]}
+    return {(f.line, f.family) for f in scan(tmp_path, parser=False)[0]}
 
 
 CONTEXT = [

@@ -1,0 +1,87 @@
+# Library calls that use a vulnerable or broken algorithm. `resolve.py` matches these against full names,
+# after imports, aliases and variables have been followed. Patterns are regular expressions for the end of the name.
+#
+# uses:      the call (or constructor) itself says which algorithm
+# argument:  an argument says which one: [pattern, position, keyword, how to read it ('', kex or cipherlist)]
+# constants: naming the constant selects the algorithm
+# operations: methods that sign, verify or agree; the algorithm comes from the key, an argument or the class around it
+
+python:
+  uses:
+    RSA signature:
+      - 'rsa\.(generate_private_key|RSA(Public|Private)Numbers|newkeys|sign|verify|encrypt|decrypt|sign_hash)'
+      - 'PublicKey\.RSA\.(generate|import_key|importKey|construct)'
+      - 'Crypto(dome)?\.Signature\.(pkcs1_15|pss|PKCS1_v1_5|PKCS1_PSS)\.new'
+      - 'RSAKey(\.(generate|from_private_key|from_private_key_file))?'
+      - '(asymmetric\.)?padding\.(PKCS1v15|PSS)'
+    RSA pke: ['padding\.OAEP', 'Cipher\.(PKCS1_OAEP|PKCS1_v1_5)\.new']
+    ECDSA signature:
+      - 'ec\.(generate_private_key|derive_private_key|ECDSA|EllipticCurve(Public|Private)Numbers|SECP\w+|BrainpoolP\w+)'
+      - 'ec\.EllipticCurvePublicKey\.from_encoded_point'
+      - 'PublicKey\.ECC\.(generate|import_key|construct)'
+      - 'ECDSAKey(\.(generate|from_private_key|from_private_key_file))?'
+      - 'ecdsa\.(SigningKey|VerifyingKey)\.\w+'
+    EDDSA signature:
+      - 'Ed(25519|448)(Private|Public)Key\.(generate|from_\w+_bytes)'
+      - 'nacl\.signing\.(SigningKey|VerifyKey)(\.generate)?'
+      - 'Ed25519Key(\.(from_private_key|from_private_key_file))?'
+    ECDH kex: ['ec\.ECDH', 'X(25519|448)(Private|Public)Key\.(generate|from_\w+_bytes)', 'nacl\.public\.(PrivateKey|PublicKey|Box|SealedBox)(\.generate)?']
+    DH kex: ['dh\.(generate_parameters|DHParameterNumbers|DHPublicNumbers|DHPrivateNumbers)']
+    DSA signature: ['dsa\.(generate_private_key|generate_parameters|DSA(Public|Private|Parameter)Numbers)', 'DSSKey(\.(generate|from_private_key|from_private_key_file))?', 'PublicKey\.DSA\.(generate|import_key|construct)']
+    SHA1 hash: ['hashlib\.sha1', 'hashes\.SHA1', 'Hash\.SHA1?\.new']
+    MD5 hash: ['hashlib\.md5', 'hashes\.MD5', 'Hash\.MD5\.new']
+    3DES cipher: ['(algorithms|decrepit\S*)\.TripleDES', 'Cipher\.DES3\.new']
+    RC4 cipher: ['(algorithms|decrepit\S*)\.ARC4', 'Cipher\.ARC4\.new']
+  argument:
+    - ['hashlib\.new', 0, name, '']
+    - ['(SSLContext|Context)\.set_ciphers|\w+\.set_ciphers|set_cipher_list', 0, ciphers, cipherlist]
+    - ['\w+\.set_ecdh_curve', 0, name, kex]
+  constants:
+    TLS-LEGACY protocol: ['ssl\.PROTOCOL_(TLSv1(_1)?|SSLv[23])', 'TLSVersion\.(TLSv1(_1)?|SSLv3)', 'SSL\.(TLSv1(_1)?|SSLv[23])_METHOD', 'SSL\.(TLS1(_1)?|SSL3)_VERSION']
+    RSA signature: ['crypto\.TYPE_RSA']
+    DSA signature: ['crypto\.TYPE_DSA']
+    ECDH kex: ['ec\.ECDH']
+    SHA1 hash: ['hashlib\.sha1', 'hashes\.SHA1', 'Hash\.SHA1?']
+    MD5 hash: ['hashlib\.md5', 'hashes\.MD5', 'Hash\.MD5']
+  operations: 'sign|verify|exchange|sign_digest|verify_digest|sign_ssh_data|verify_ssh_sig'
+
+go:
+  uses:
+    RSA signature:
+      - 'crypto/rsa\.(GenerateKey|GenerateMultiPrimeKey|Sign\w+|Verify\w+|PublicKey|PrivateKey|PSSOptions)'
+      - 'crypto/x509\.(Parse|Marshal)PKCS1(Private|Public)Key'
+    RSA pke: ['crypto/rsa\.(Encrypt|Decrypt)\w+']
+    ECDSA signature: ['crypto/ecdsa\.(GenerateKey|Sign\w*|Verify\w*|PublicKey|PrivateKey|ParseRawPrivateKey|ParseUncompressedPublicKey)', 'crypto/x509\.(Parse|Marshal)ECPrivateKey', 'crypto/elliptic\.(P\d+|GenerateKey|Marshal\w*|Unmarshal\w*)']
+    EDDSA signature: ['(crypto|x/crypto)/ed25519\.(GenerateKey|Sign|Verify\w*|NewKeyFromSeed)']
+    ECDH kex: ['crypto/ecdh\.(P\d+|X25519)', 'x/crypto/curve25519\.\w+', 'x/crypto/nacl/box\.\w+']
+    DSA signature: ['crypto/dsa\.\w+']
+    SHA1 hash: ['crypto/sha1\.(New|Sum)']
+    MD5 hash: ['crypto/md5\.(New|Sum)']
+    3DES cipher: ['crypto/des\.NewTripleDESCipher']
+    RC4 cipher: ['crypto/rc4\.NewCipher']
+  argument: []
+  constants:
+    TLS-LEGACY protocol: ['crypto/tls\.VersionTLS1[01]', 'crypto/tls\.VersionSSL30']
+    ECDH kex: ['crypto/tls\.(CurveP\d+|X25519)']
+    SHA1 hash: ['crypto\.SHA1', 'crypto/sha1\.(New|Sum)']
+    MD5 hash: ['crypto\.MD5', 'crypto/md5\.(New|Sum)']
+  operations: 'Sign|Verify|ECDH|SignASN1|VerifyASN1|SignWithAlgorithm'
+
+java:
+  uses:
+    RSA signature: ['RSA(Public|Private|PrivateCrt|MultiPrimePrivateCrt)KeySpec', 'RSAKeyGenParameterSpec', 'PSSParameterSpec', 'RSASSA(Signer|Verifier)', 'RSAKeyGenerator', 'RSAKey\.Builder', 'RSA(KeyPairGenerator|KeyGenerationParameters|KeyParameters|DigestSigner)', 'Algorithm\.RSA\d+']
+    RSA pke: ['OAEPParameterSpec', 'RSA(Encrypter|Decrypter|Engine)']
+    ECDSA signature: ['EC(Public|Private)KeySpec', 'ECDSA(Signer|Verifier)', 'ECKeyGenerator', 'ECKey\.Builder', 'ECKeyPairGenerator', 'Algorithm\.ECDSA\d+\w*']
+    EDDSA signature: ['EdEC(Public|Private)KeySpec', 'EdDSA(PublicKeySpec|PrivateKeySpec|Engine|Signer|Verifier)', 'Ed25519(Signer|Verifier|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters)', 'OctetKeyPairGenerator']
+    ECDH kex: ['ECDH(Encrypter|Decrypter|BasicAgreement)', 'XEC(Public|Private)KeySpec', 'X25519(Agreement|KeyPairGenerator|PrivateKeyParameters|PublicKeyParameters|Encrypter|Decrypter)']
+    DH kex: ['DH(Public|Private|)(KeySpec|ParameterSpec|GenParameterSpec)']
+    DSA signature: ['DSA(Public|Private)KeySpec', 'DSAParameterSpec']
+    SHA1 hash: ['DigestUtils\.(sha1|sha|getSha1Digest)(Hex)?', 'Hashing\.(sha1|hmacSha1)', 'SHA1Digest']
+    MD5 hash: ['DigestUtils\.(md5|getMd5Digest)(Hex|DigestAsHex)?', 'DigestUtils\.appendMd5DigestAsHex', 'Hashing\.(md5|hmacMd5)', 'MD5Digest']
+  argument:
+    - ['(KeyPairGenerator|KeyFactory|Signature|Cipher|MessageDigest|Mac|SSLContext|AlgorithmParameters|SecretKeyFactory|SecretKeySpec|KeyGenerator)\.getInstance', 0, '', '']
+    - ['KeyAgreement\.getInstance', 0, '', kex]
+    - ['ECGenParameterSpec|NamedParameterSpec', 0, '', '']
+  constants:
+    ECDH kex: ['NamedParameterSpec\.X\d+']
+  operations: 'sign|verify|signHash|createSignatureFor|verifySignatureFor'
