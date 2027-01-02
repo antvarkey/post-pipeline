@@ -1,7 +1,7 @@
 {
   "environment": {
-    "openssl": "OpenSSL 3.5.7",
-    "platform": "win32"
+    "openssl": "OpenSSL 3.5.10",
+    "platform": "linux"
   },
   "scope": "Lab only. TLS endpoints are openssl s_server started from nginx config, not nginx.",
   "profile": "default",
@@ -60,8 +60,8 @@
   "rollback": {
     "injected_faults": 12,
     "restored": 12,
-    "median_seconds": 1.3450000000000002,
-    "max_seconds": 1.5
+    "median_seconds": 0.07,
+    "max_seconds": 0.13
   },
   "pipelines": {
     "P1-tls-model-api": {
@@ -83,22 +83,22 @@
       "posture": {
         "dimension": "cryptographic_posture",
         "pq_available": 33.0,
-        "pq_only": 10.2,
+        "pq_only": 10.1,
         "vulnerable_assets": 24,
         "migrated_assets": 9
       },
       "handshake_bytes": {
         "classical": {
           "read": 2389,
-          "written": 331
+          "written": 324
         },
         "hybrid_kex": {
           "read": 3463,
-          "written": 1507
+          "written": 1500
         },
         "hybrid_kex_mldsa_cert": {
           "read": 15855,
-          "written": 1449
+          "written": 1442
         }
       }
     },
@@ -120,23 +120,23 @@
       },
       "posture": {
         "dimension": "cryptographic_posture",
-        "pq_available": 23.2,
+        "pq_available": 23.3,
         "pq_only": 0.0,
         "vulnerable_assets": 19,
         "migrated_assets": 5
       },
       "handshake_bytes": {
         "classical": {
-          "read": 867,
-          "written": 331
+          "read": 868,
+          "written": 324
         },
         "hybrid_kex": {
-          "read": 1942,
-          "written": 1507
+          "read": 1943,
+          "written": 1500
         },
         "hybrid_kex_mldsa_cert": {
           "read": 10276,
-          "written": 1449
+          "written": 1442
         }
       }
     },
@@ -202,23 +202,23 @@
       },
       "posture": {
         "dimension": "cryptographic_posture",
-        "pq_available": 36.0,
+        "pq_available": 35.8,
         "pq_only": 5.7,
         "vulnerable_assets": 16,
         "migrated_assets": 6
       },
       "handshake_bytes": {
         "classical": {
-          "read": 837,
-          "written": 331
+          "read": 835,
+          "written": 324
         },
         "hybrid_kex": {
-          "read": 1911,
-          "written": 1507
+          "read": 1910,
+          "written": 1500
         },
         "hybrid_kex_mldsa_cert": {
           "read": 10276,
-          "written": 1449
+          "written": 1442
         }
       }
     },
@@ -240,7 +240,7 @@
       },
       "posture": {
         "dimension": "cryptographic_posture",
-        "pq_available": 29.6,
+        "pq_available": 29.4,
         "pq_only": 0.0,
         "vulnerable_assets": 15,
         "migrated_assets": 3

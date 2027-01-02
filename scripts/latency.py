@@ -6,6 +6,7 @@ load hit all of them. A sample runs from just before the TCP connect until the c
 certificate chain and finished its side of the handshake.
 
 --rtt-ms only labels the result: the caller must already have added the delay to the loopback interface.
+--sweep instead pads an RSA certificate to many sizes and finds where the server's flight starts to cost another round trip.
 """
 import argparse
 import ctypes
@@ -46,7 +47,8 @@ def load_libssl():
         os.add_dll_directory(str(folder))
         lib = ctypes.CDLL(str(next(folder.glob("libssl-3*.dll"))))
     else:
-        lib = ctypes.CDLL("libssl.so.3")
+        own = folder.resolve().parent / "lib/libssl.so.3"   # an openssl outside the system folders brings its own
+        lib = ctypes.CDLL(str(own) if own.exists() else "libssl.so.3")
     pointer = ctypes.c_void_p
     for name, result, arguments in [
         ("TLS_client_method", pointer, []), ("SSL_CTX_new", pointer, [pointer]), ("SSL_new", pointer, [pointer]),
@@ -135,6 +137,33 @@ def tls(samples):
     return summarise(results, "classical")
 
 
+def sweep(rtt_ms, sizes=range(9000, 17001, 500), samples=7):
+    """Median handshake time against the size of the server's flight, with nothing but the certificate size changing.
+
+    Classical algorithms throughout, so a step can only come from size. The flight is what s_client read.
+    """
+    if not rtt_ms:
+        raise SystemExit("--sweep needs --rtt-ms: without a delay an extra round trip is invisible")
+    lib, rows = load_libssl(), []
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        (tmp / "certs").mkdir()
+        openssl.run("genpkey", *lab.key_args("RSA-2048"), "-out", tmp / "certs/a.key")
+        (tmp / "nginx.conf").write_text("ssl_certificate certs/a.crt;\nssl_certificate_key certs/a.key;\nssl_ecdh_curve X25519;\n")
+        for size in sizes:
+            (tmp / "ext.cnf").write_text(f"[req]\ndistinguished_name=dn\nx509_extensions=e\n[dn]\n[e]\n1.3.6.1.4.1.55555.1=DER:{'00' * (size - 1500)}\n")
+            openssl.run("req", "-x509", "-config", tmp / "ext.cnf", "-key", tmp / "certs/a.key", "-subj", "/CN=localhost", "-out", tmp / "certs/a.crt")
+            ctx = context(lib, "X25519", validate.CLASSICAL_SIGALGS, tmp / "certs/a.crt")
+            with lab.serve(tmp, "nginx.conf") as port:
+                times = [connect(lib, ctx, port)[0] for _ in range(samples + 1)][1:]
+                flight = validate.handshake(port, "-groups", "X25519")["read"]
+            rows.append({"server_bytes": flight, "median_ms": round(statistics.median(times), 1)})
+    # A step is a jump of more than half a round trip between neighbours.
+    steps = [{"from_bytes": a["server_bytes"], "to_bytes": b["server_bytes"], "added_ms": round(b["median_ms"] - a["median_ms"], 1)}
+             for a, b in zip(rows, rows[1:]) if b["median_ms"] - a["median_ms"] > rtt_ms / 2]
+    return {"added_rtt_ms": rtt_ms, "samples": samples, "steps": steps, "rows": rows}
+
+
 def ssh(samples):
     """A whole `ssh host command`, including starting the client, so mostly fixed cost."""
     kex, results = {"classical": "curve25519-sha256", "hybrid_kex": "mlkem768x25519-sha256"}, {"classical": [], "hybrid_kex": []}
@@ -153,7 +182,15 @@ def main():
     parser.add_argument("--samples", type=int, default=300)
     parser.add_argument("--rtt-ms", type=float, default=0)
     parser.add_argument("--out", type=Path, default=REPO / "docs/latency.json")
+    parser.add_argument("--sweep", action="store_true")
     args = parser.parse_args()
+    if args.sweep:
+        report = sweep(args.rtt_ms)
+        args.out.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8", newline="\n")
+        print(json.dumps(report, indent=1))
+        if os.environ.get("GITHUB_ACTIONS"):
+            print(f"::notice title=certificate size sweep::{report['steps']}")
+        return
     report = {"environment": {"openssl": re.match(r"OpenSSL \S+", openssl.run("version").stdout)[0], "platform": sys.platform,
                               "machine": platform.machine()},
               "scope": "Loopback, openssl s_server, one client at a time. Not a throughput or production figure.",

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import date
 from importlib import resources
+from itertools import combinations
 from pathlib import Path
 
 import yaml
@@ -30,34 +31,50 @@ def classify(findings: list[Finding], context: dict, scorecard: dict | None = No
     `scorecard` is a Part 1 result. If it says the model leaks training data, the data
     flowing through this pipeline is treated as restricted.
     """
-    known = {k: context[k] for k in DEFAULTS if k in context}
-    base = {**DEFAULTS, **known, "assumed": sorted(set(DEFAULTS) - set(known))}
+    known = {k: context[k] for k in (*DEFAULTS, "acceptance_years") if k in context}
+    base = {**DEFAULTS, **known, "assumed": sorted({*DEFAULTS, "acceptance_years"} - set(known))}
+    # A forged signature is useful until the last verifier stops trusting the old key, often long after it expired.
+    base.setdefault("acceptance_years", base["validity_years"])
     if scorecard and str(scorecard.get("dimensions", {}).get("privacy", {}).get("verdict", "")).upper() == "FAIL":
         base.update(sensitivity="restricted", raised_by="Part 1 privacy verdict: FAIL")
     for finding in findings:
         finding.context = dict(base)
 
 
-def prioritise(findings: list[Finding], policy: dict, today: date | None = None) -> list[Finding]:
-    """Score 0-100 = 100 * primitive * (w1*lifetime + w2*exposure + w3*sensitivity).
+def score(f: Finding, policy: dict, crqc_year: int, today: date | None = None) -> float:
+    """0-100 = 100 * primitive * (w1*lifetime + w2*exposure + w3*sensitivity).
 
     lifetime = min(1, (required years + migration years) / years until the assumed CRQC).
     A value of 1 means protection is needed past that date (Mosca's inequality).
     """
-    p = policy["priority"]
-    horizon = max(1, p["crqc_year"] - (today or date.today()).year)
+    if not f.needs_migration:
+        return 0.0
+    p, ctx = policy["priority"], f.context
+    w, horizon = p["weights"], max(1, crqc_year - (today or date.today()).year)
+    years = ctx["secrecy_years"] if f.primitive in {"kex", "pke"} else max(ctx["validity_years"], ctx["acceptance_years"])
+    lifetime = min(1.0, (years + p["migration_years"][capability(f, policy)["status"]]) / horizon) \
+        if f.family in QUANTUM_VULNERABLE else 1.0   # classically weak: already a problem
+    return round(100 * p["primitive"][f.primitive] * (
+        w["lifetime"] * lifetime + w["exposure"] * p["exposure"][ctx["exposure"]]
+        + w["sensitivity"] * p["sensitivity"][ctx["sensitivity"]]), 1)
+
+
+def prioritise(findings: list[Finding], policy: dict, today: date | None = None) -> list[Finding]:
+    """Set every score for the planning year and return the findings, most urgent first."""
     for f in findings:
-        if not f.needs_migration:
-            f.score = 0.0
-            continue
-        ctx, w = f.context, p["weights"]
-        years = ctx["secrecy_years"] if f.primitive in {"kex", "pke"} else ctx["validity_years"]
-        lifetime = min(1.0, (years + p["migration_years"][capability(f, policy)["status"]]) / horizon) \
-            if f.family in QUANTUM_VULNERABLE else 1.0   # classically weak: already a problem
-        f.score = round(100 * p["primitive"][f.primitive] * (
-            w["lifetime"] * lifetime + w["exposure"] * p["exposure"][ctx["exposure"]]
-            + w["sensitivity"] * p["sensitivity"][ctx["sensitivity"]]), 1)
+        f.score = score(f, policy, policy["priority"]["crqc_year"], today)
     return sorted(findings, key=lambda f: (-f.score, f.file, f.line))
+
+
+def scenarios(findings: list[Finding], policy: dict, today: date | None = None) -> dict[int, dict]:
+    """Scores under other CRQC dates, and the pairs of findings whose order flips against the planning year."""
+    out = {}
+    for year in policy["priority"]["crqc_scenarios"]:
+        scores = {f.id: score(f, policy, year, today) for f in findings if f.needs_migration}
+        flips = sum((a.score - b.score) * (scores[a.id] - scores[b.id]) < 0
+                    for a, b in combinations([f for f in findings if f.id in scores], 2))
+        out[year] = {"order_flips": flips, "scores": scores}
+    return out
 
 
 def posture(findings: list[Finding], items: list[dict] = (), completed_phase: int = 0, phases: dict | None = None) -> dict:

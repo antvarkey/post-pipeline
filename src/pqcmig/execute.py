@@ -1,12 +1,13 @@
 """Executor: apply an approved plan phase by phase, validate, and roll back on failure."""
 from __future__ import annotations
 
+import itertools
 import json
 import shutil
 import time
+from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Callable
 
 import yaml
 
@@ -40,14 +41,15 @@ def _stored(root: Path, checksum: str) -> Path:
     return root / STATE / "objects" / checksum[:16]
 
 
-def snapshot(root: Path, manifest: Path) -> None:
-    """Store files by content hash. The flat layout keeps paths under the Windows length limit."""
+def snapshot(root: Path, manifest: Path) -> dict[str, str]:
+    """Store files by content hash and return the hashes. The flat layout keeps paths under the Windows length limit."""
     tree = _tree(root)
     (root / STATE / "objects").mkdir(parents=True, exist_ok=True)
     for rel, checksum in tree.items():
         if not _stored(root, checksum).exists():
             shutil.copy2(root / rel, _stored(root, checksum))
     manifest.write_text(json.dumps(tree, indent=1), encoding="utf-8")
+    return tree
 
 
 def restore(root: Path, manifest: Path) -> None:
@@ -104,6 +106,17 @@ def apply(root: Path, action: dict) -> set[str]:
     raise ExecutionError(f"unknown action kind {action['kind']}")
 
 
+def _new_run(root: Path) -> Path:
+    base = root / STATE / datetime.now(timezone.utc).strftime("%y%m%d-%H%M%S")
+    for number in itertools.count(1):   # two runs can start within one second
+        path = base if number == 1 else base.with_name(f"{base.name}-{number}")
+        try:
+            path.mkdir(parents=True)
+            return path
+        except FileExistsError:
+            continue
+
+
 def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
             fault: Callable[[Path, int], None] | None = None) -> dict:
     """Run an approved plan. `fault(root, phase)` lets tests break things between apply and validate."""
@@ -120,8 +133,7 @@ def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
     if not plan["actions"]:
         return {"status": "nothing_to_do", "completed_phase": 0, "checks": [], "run": None}
 
-    run_dir = root / STATE / datetime.now(timezone.utc).strftime("%y%m%d-%H%M%S")
-    run_dir.mkdir(parents=True)
+    run_dir = _new_run(root)
     audit = Audit(run_dir / "audit.jsonl")
     audit.write("start", plan=approval["plan_digest"], approver=approval["approver"], mode=plan["mode"])
     baseline = validate.pipeline(root, plan, policy, 0)
@@ -132,17 +144,20 @@ def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
     checks, completed = baseline, 0
     for phase in sorted({a["phase"] for a in plan["actions"]}):
         saved = run_dir / f"phase-{phase}.json"
-        snapshot(root, saved)
-        before, allowed, error = _tree(root), set(), ""
+        before, allowed, error, checks = snapshot(root, saved), set(), "", []
         try:
             for action in (a for a in plan["actions"] if a["phase"] == phase):
                 allowed |= apply(root, action)
                 audit.write("applied", action=action["id"], target=action["target"])
             if fault:
                 fault(root, phase)
+            checks = validate.pipeline(root, plan, policy, phase)
         except Exception as exc:   # any failure here must lead to a rollback, not a half-applied phase
             error = f"{type(exc).__name__}: {exc}"
-        checks = validate.pipeline(root, plan, policy, phase) if not error else []
+        except BaseException as exc:   # Ctrl-C: put the files back first, then stop
+            restore(root, saved)
+            audit.write("interrupted", phase=phase, error=type(exc).__name__)
+            raise
         after = _tree(root)
         stray = {f for f in before.keys() | after.keys() if before.get(f) != after.get(f)} - allowed
         checks.append({"check": "no files changed outside the plan", "ok": not stray, "detail": sorted(stray)})

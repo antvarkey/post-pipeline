@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import re
 
+from .prefilter import Lines
+
 IMPORT = re.compile(r"^\s*(?:import|from|use|using|require|require_once|package|namespace|#\s*(?:include|import))\b")
 
 
@@ -219,11 +221,24 @@ def sole_signer(text: str) -> str | None:
     return present[0] if len(present) == 1 else None
 
 
-def match(line: str, suffix: str, text: str) -> list[tuple[str, str, str]]:
-    """(family, primitive, matched text) for one comment-free source line."""
-    hits = [(family, primitive, found[0].strip()) for family, primitive, pattern, needs in [*BY_SUFFIX.get(suffix, ()), *COMMON]
-            if (found := pattern.search(line)) and (needs is None or needs.search(text))]
-    generic = GENERIC.search(line)
-    if generic and not hits and (family := sole_signer(text)):
-        hits.append((family, "signature", generic[0]))
-    return hits
+class Matcher:
+    """The language rules for one file. `text` is its comment-free source."""
+
+    def __init__(self, suffix: str, text: str, lines: Lines):
+        rules = [rule for rule in [*BY_SUFFIX.get(suffix, ()), *COMMON] if rule[3] is None or rule[3].search(text)]
+        self.rules = lines.candidates(rules, lambda rule: rule[2])
+        self.lists = lines.candidates(LIST_CALLS, lambda call: call[1])
+        self.generic = lines.candidates([GENERIC])
+        self.signer = sole_signer(text) if self.generic else None
+
+    def match(self, index: int, line: str) -> list[tuple[str, str, str]]:
+        """(family, primitive, matched text) for the line at `index`."""
+        hits = [(family, primitive, found[0].strip()) for family, primitive, pattern, _ in self.rules.get(index, ())
+                if (found := pattern.search(line))]
+        if not hits and self.signer and index in self.generic and (generic := GENERIC.search(line)):
+            hits.append((self.signer, "signature", generic[0]))
+        return hits
+
+    def list_values(self, index: int, line: str) -> list[tuple[str, str]]:
+        """(kind, value) for algorithm lists passed to known calls."""
+        return [(kind, value) for kind, call in self.lists.get(index, ()) for value in call.findall(line)]

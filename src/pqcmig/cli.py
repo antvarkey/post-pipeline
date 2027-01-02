@@ -6,6 +6,8 @@ import json
 import sys
 from pathlib import Path
 
+import yaml
+
 from . import assess, cbom, evaluate, execute, lab, openssl
 from . import plan as planning
 from .discover import scan
@@ -39,11 +41,16 @@ def cmd_scan(args, policy):
     for f in vulnerable[:args.top]:
         print(f"{f.score:5.1f}  {f.family:<10} {f.primitive:<9} {f.file}:{f.line}  {f.params}")
     print(f"{len(vulnerable)} vulnerable, {len(findings) - len(vulnerable)} already PQ")
+    scenarios = assess.scenarios(findings, policy)
+    for year, result in scenarios.items():
+        if result["order_flips"]:
+            print(f"order depends on the date: {result['order_flips']} pairs swap if a quantum computer arrives in {year}")
     if uncovered:
-        print(f"NOT COVERED by any rule: {', '.join(uncovered)}")
+        print("NOT COVERED, so check by hand:", *uncovered, sep="\n  ")
     if args.out:
-        _write(args.out / "cbom.json", cbom.build(findings))
-        _write(args.out / "findings.json", {"findings": [f.to_dict() for f in findings], "uncovered": uncovered})
+        _write(args.out / "cbom.json", cbom.build(findings, uncovered))
+        _write(args.out / "findings.json", {"findings": [f.to_dict() for f in findings], "uncovered": uncovered,
+                                            "crqc_scenarios": scenarios})
         _write(args.out / "posture.json", assess.posture(findings))
 
 
@@ -140,7 +147,7 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args, assess.load_policy(args.policy)) or 0
-    except (lab.LabError, execute.ExecutionError, openssl.OpenSSLError, ValueError, OSError) as error:
+    except (lab.LabError, execute.ExecutionError, openssl.OpenSSLError, ValueError, OSError, yaml.YAMLError) as error:
         print(f"error: {error}", file=sys.stderr)
         return 2
 

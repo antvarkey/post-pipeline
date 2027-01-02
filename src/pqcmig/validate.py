@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import functools
 import re
-import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -55,7 +54,7 @@ def endpoint(root: Path, config: str, expect_group: str, signature: str, mode: s
             return handshake(port, *args)
 
     with ThreadPoolExecutor(len(probes)) as pool:
-        result = dict(zip(probes, pool.map(probe, probes.values())))
+        result = dict(zip(probes, pool.map(probe, probes.values()), strict=True))
     if phase < 1:
         for name in legacy:
             check(f"{name} client connects", result[name]["ok"], result[name])
@@ -100,8 +99,16 @@ def certificates(root: Path, names: list[str], signature: str) -> list[dict]:
 CLASSICAL_KEX = "curve25519-sha256"
 
 
-def ssh_config(root: Path, file: str, mode: str, changed: set[str]) -> list[dict]:
-    """Check each KexAlgorithms value against the OpenSSH build, then by logging in over a live connection."""
+def _is_pq(algorithm: str) -> bool:
+    return bool(re.search("mlkem|sntrup", algorithm))
+
+
+def ssh_config(root: Path, file: str, mode: str, changed: set[str], peers: list[str]) -> list[dict]:
+    """Check each KexAlgorithms value against the OpenSSH build, then by logging in over a live connection.
+
+    `peers` names one algorithm per group of clients that must get PQ. Real clients often have only one of them
+    (Go has ML-KEM, OpenSSH 8.9 to 9.8 has NTRU Prime), so a value that lacks one leaves that group classical.
+    """
     known, checks = sshlab.client_kex(), []
     if not known:
         return [{"check": f"{file}: key exchange supported by OpenSSH", "ok": False, "detail": "ssh is not installed"}]
@@ -109,10 +116,13 @@ def ssh_config(root: Path, file: str, mode: str, changed: set[str]) -> list[dict
         words = line.split()
         if words[:1] == ["KexAlgorithms"]:
             algorithms = words[1].split(",")
-            pq = [bool(re.search("mlkem|sntrup", a)) for a in algorithms]
+            pq = [_is_pq(a) for a in algorithms]
             ok = set(algorithms) <= known and pq[0] and (mode == "hybrid" or all(pq))
             checks.append({"check": f"{file}: key exchange is PQ first and supported by OpenSSH", "ok": ok,
                            "detail": {"unsupported": sorted(set(algorithms) - known), "value": words[1]}})
+            if line.strip() in changed:
+                lost = [p for p in peers if p not in algorithms]
+                checks.append({"check": f"{file}: key exchange keeps every PQ group of clients", "ok": not lost, "detail": {"lost": lost}})
             if ok:
                 # A line that was PQ only before the migration must still refuse classical peers.
                 classical = mode == "hybrid" if line.strip() in changed else not all(pq)
@@ -121,19 +131,20 @@ def ssh_config(root: Path, file: str, mode: str, changed: set[str]) -> list[dict
 
 
 def _ssh_live(file: str, algorithms: list[str], classical: bool) -> list[dict]:
-    """Play the configured side against an up-to-date peer and a classical-only one."""
+    """Play the configured side against one peer per PQ algorithm, each also offering classical, and a classical-only one."""
     if not sshlab.server_kind():
         return [{"check": f"{file}: live SSH session (skipped)", "ok": True, "detail": "no sshd and no asyncssh installed"}]
     is_server = "sshd_config" in file
-    modern = [algorithms[0], CLASSICAL_KEX]
+    offers = [a for a in algorithms if _is_pq(a)]
 
     def connect(peer):
         return sshlab.session(algorithms, peer) if is_server else sshlab.session(peer, algorithms)
 
-    with ThreadPoolExecutor(2) as pool:
-        new, old = pool.map(connect, (modern, [CLASSICAL_KEX]))
+    with ThreadPoolExecutor(4) as pool:
+        *new, old = pool.map(connect, [[a, CLASSICAL_KEX] for a in offers] + [[CLASSICAL_KEX]])
     accepted = old["ok"] and old["kex"] == CLASSICAL_KEX
-    return [{"check": f"{file}: live session negotiates PQ key exchange", "ok": new["ok"] and new["kex"] == algorithms[0], "detail": new},
+    return [{"check": f"{file}: live session negotiates PQ with a peer that has {a}", "ok": r["ok"] and r["kex"] == a, "detail": r}
+            for a, r in zip(offers, new, strict=True)] + [
             {"check": f"{file}: classical-only peer " + ("still connects" if classical else "is refused"),
              "ok": accepted if classical else not old["ok"] and "no matching key exchange" in old["error"], "detail": old}]
 
@@ -174,15 +185,15 @@ def pipeline(root: Path, plan: dict, policy: dict, phase: int) -> list[dict]:
         jobs.append(functools.partial(certificates, root, names, profile["signature"]))
     for file in sorted({a["file"] for a in actions if a["kind"] == "set_line" and "KexAlgorithms" in a["new"]}):
         changed = {a["new"].strip() for a in actions if a.get("file") == file and a["kind"] == "set_line"}
-        jobs.append(functools.partial(ssh_config, root, file, mode, changed))
+        jobs.append(functools.partial(ssh_config, root, file, mode, changed, policy["ssh_peers"]))
     if (root / "signing.yaml").exists():
         jobs.append(functools.partial(signing, root, "signing.yaml"))
 
     def guarded(job):
         try:
             return job()
-        except (lab.LabError, openssl.OpenSSLError, OSError, subprocess.TimeoutExpired) as error:
-            return [{"check": f"{job.func.__name__} {job.args[1]}", "ok": False, "detail": str(error)}]
+        except Exception as error:   # a check that cannot run has not passed
+            return [{"check": f"{job.func.__name__} {job.args[1]}", "ok": False, "detail": f"{type(error).__name__}: {error}"}]
 
     with ThreadPoolExecutor(4) as pool:
         return [c for group in pool.map(guarded, jobs) for c in group]

@@ -12,7 +12,8 @@ PRIMITIVE = {"signature": "signature", "pke": "pke", "hash": "hash", "cipher": "
 KEX = {"ECDH": "key-agree", "DH": "key-agree", "RSA": "pke", "ML-KEM": "kem", "HYBRID-KEM": "combiner"}
 
 
-def build(findings: list[Finding]) -> dict:
+def build(findings: list[Finding], uncovered: list[str] = ()) -> dict:
+    """`uncovered` is recorded in the file, so nobody reads a partial inventory as a complete one."""
     groups = defaultdict(list)
     for finding in findings:
         groups[finding.family, finding.primitive].append(finding)
@@ -40,4 +41,6 @@ def build(findings: list[Finding]) -> dict:
         "metadata": {"timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                      "tools": {"components": [{"type": "application", "name": "pqcmig", "version": __version__}]}},
         "components": components,
+        "compositions": [{"aggregate": "incomplete" if uncovered else "unknown", "assemblies": [c["bom-ref"] for c in components]}],
+        "properties": [{"name": "pqcmig:uncovered", "value": item} for item in uncovered],
     }

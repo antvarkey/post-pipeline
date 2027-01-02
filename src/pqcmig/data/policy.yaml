@@ -1,5 +1,5 @@
 # Algorithm policy, component capabilities and risk weights. Versioned: bump on any change.
-version: 1
+version: 2
 
 profiles:
   default:
@@ -17,6 +17,10 @@ profiles:
     expect_group: MLKEM1024
     signature: ML-DSA-87
     ssh_kex: null   # no ML-KEM-1024 key exchange in the OpenSSH release tested (10.3)
+
+# One algorithm per group of SSH peers that must still get PQ key exchange. Checked live after every change.
+# Go's ssh has ML-KEM only; OpenSSH 8.9 to 9.8 has NTRU Prime only. Removing one accepts that its group falls back to classical.
+ssh_peers: [mlkem768x25519-sha256, sntrup761x25519-sha512@openssh.com]
 
 tls_protocols: {hybrid: "TLSv1.2 TLSv1.3", pq-only: "TLSv1.3"}
 tls12_ciphers: "ECDHE+AESGCM:ECDHE+CHACHA20"
@@ -36,13 +40,17 @@ capabilities:
   kafka:
     kex:
       status: manual
-      reason: Needs a JDK 27+ runtime (JEP 527) on brokers and clients
-      checked: 2026-12-31
+      reason: >-
+        Needs JDK 27+ on brokers and clients, then hybrid is on by default. The broker still gives X25519 to a client that
+        sends only an X25519 share or prefers it, and groups can only be set for the whole JVM (jdk.tls.namedGroups)
+      checked: 2027-01-02   # Kafka 4.4.0 on JDK 27.0.1, scripts/brokers.py
   nats:
     kex:
       status: manual
-      reason: Hybrid support depends on the nats-server build; not verified against its source
-      checked: 2026-12-31
+      reason: >-
+        Add X25519MLKEM768 to curve_preferences, or remove the setting to use the default, which includes it. By hand,
+        because this tool has no live check for NATS
+      checked: 2027-01-02   # nats-server 2.15.4, scripts/brokers.py
   jwt:
     signature:
       status: manual
@@ -55,6 +63,7 @@ capabilities:
 
 priority:
   crqc_year: 2035          # planning assumption, not a prediction
+  crqc_scenarios: [2030, 2035, 2040]   # `scan` reports whether the order depends on which one is right
   weights: {lifetime: 0.5, exposure: 0.3, sensitivity: 0.2}
   exposure: {internet: 1.0, partner: 0.7, internal: 0.4}
   sensitivity: {restricted: 1.0, confidential: 0.7, internal: 0.4, public: 0.1}

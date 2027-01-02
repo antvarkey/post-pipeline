@@ -5,13 +5,18 @@ algorithm names in configs only count when they are the value of a crypto settin
 """
 from __future__ import annotations
 
+import base64
+import binascii
+import os
 import re
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
 
 from . import openssl
 from . import languages
 from .model import Finding
+from .prefilter import Lines
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pqcmig"}
 SKIP_FILES = {"pipeline.yaml", "pki.yaml", ".pqc-lab"}   # our own metadata
@@ -44,23 +49,28 @@ VOCAB = {
         ("RSA", re.compile(r"\b[RP]S(?:256|384|512)\b|ssh-rsa|rsa-sha2-\d+|rsa_\w+|\bRSA[\w+-]*|\w+withRSA", re.I)),
         ("ECDSA", re.compile(r"\bES(?:256|384|512)\b|ecdsa[\w+@.-]*|ECC_NIST_\w+|\w+withECDSA", re.I)),
         ("EDDSA", re.compile(r"eddsa|(?:ssh-)?ed(?:25519|448)", re.I)),
-        ("DSA", re.compile(r"ssh-dss|\bDSA\b", re.I)),
+        ("DSA", re.compile(r"ssh-dss|(?<![\w-])DSA\b", re.I)),
         ("ML-DSA", re.compile(r"ml-?dsa-?\d*", re.I)),
+        ("SLH-DSA", re.compile(r"slh-?dsa[\w-]*", re.I)),
         ("SHA1", re.compile(r"\w*sha-?1(?!\d)\w*", re.I)),
     ],
     "mac": [("SHA1", re.compile(r"hmac-sha1[\w@.-]*", re.I)), ("MD5", re.compile(r"hmac-md5[\w@.-]*", re.I))],
-    "protocol": [("TLS-LEGACY", re.compile(r"SSLv[23]|TLSv?1(?:[._][01])?(?![._\d])", re.I))],
+    "protocol": [("TLS-LEGACY", re.compile(r"SSLv[23]|VersionTLS1[01]\b|TLSv?1(?:[._][01])?(?![._\d])", re.I))],
 }
 KEX_KEYS = re.compile(r"(?:ecdhcurves?|curves|curvepreferences|groups|namedgroups|kexalgorithms)$")
 CIPHER_KEYS = re.compile(r"(?:ciphers|ciphersuites?|cipherstring)$")
 SIG_KEYS = re.compile(r"(?:hostkeyalgorithms|pubkeyaccepted(?:algorithms|keytypes)|casignaturealgorithms|"
                       r"sigalgs|algs?|algorithms?|keytype|keyspec)$")
+# Kubernetes takes these settings as IANA group numbers.
+GROUP_IDS = {"23": "secp256r1", "24": "secp384r1", "25": "secp521r1", "29": "X25519", "30": "X448", "512": "MLKEM512", "513": "MLKEM768",
+             "514": "MLKEM1024", "4587": "SecP256r1MLKEM768", "4588": "X25519MLKEM768", "4589": "SecP384r1MLKEM1024"}
 MAC_KEYS = re.compile(r"^macs$")
 PROTO_KEYS = re.compile(r"(?:protocols?|minprotocol|tlsminversion|tlsminimumprotocolversion)$")
 KEY_VALUE = re.compile(r"""^\s*(?:-\s+)?(?:export\s+|ENV\s+|ARG\s+)?["']?([A-Za-z][\w.\-]*)["']?\s*(?::|=|\s)\s*(.*)$""")
 LIST_ITEM = re.compile(r"""^\s*(?:-\s+\S|["'][^"':]+["']\s*,?\s*$)""")
 JSON_PAIR = re.compile(r'"([\w.\-]+)"\s*:\s*"([^"]*)"')
-INLINE = re.compile(r"(?:^|[\s\"'])-?-?D?(curves|ciphers|sigalgs|groups|jdk\.tls\.namedGroups|https\.protocols)[\s=]+"
+INLINE = re.compile(r"(?:^|[\s\"'])-?-?D?(curves|ciphers|sigalgs|groups|jdk\.tls\.namedGroups|https\.protocols|"
+                    r"tls-curve-preferences|tls-cipher-suites|tls-min-version)[\s=]+"
                     r"[\"']?([^\s\"']+)")
 
 # --- Direct patterns: API calls, commands and key paths ------------------------------
@@ -140,44 +150,40 @@ CHAR_LITERALS = {".rs", ".swift", ".cs", ".java", ".scala", ".kt", ".kts"} | {s 
 CHAR = re.compile(r"'(?:\\[^\n]{1,10}?|[^'\\\n])'")
 
 
+# The only characters that can start a comment or a string; everything between them is copied in one piece.
+SPECIAL = {(c, h): re.compile("|".join([r"/[*/]"] * c + [r"(?<!\S)#(?!\[)"] * h + ["[\"`']"])) for c in (0, 1) for h in (0, 1)}
+STRING_END = {q: re.compile(rf"(?:[^{q}\\\n]|\\[\s\S])*(?:{q}|\n|\\?\Z)") for q in "\"`'"}
+
+
 def strip_comments(text: str, path: Path) -> list[str]:
     """Blank out comments while keeping line numbers. Quoted text is preserved."""
     suffix = path.suffix
+    if suffix == ".json":
+        return text.split("\n")
     c_style = suffix in C_STYLE
-    hash_style = not c_style or suffix == ".php"
-    if path.suffix == ".json":
-        return text.splitlines()
-    if path.suffix == ".py":
+    special = SPECIAL[c_style, not c_style or suffix == ".php"]
+    if suffix == ".py":
         text = re.sub(r'(?m)^\s*[rb]?("""|\'\'\')[\s\S]*?\1', lambda m: "\n" * m[0].count("\n"), text)
     if suffix == ".rb":
         text = re.sub(r"(?ms)^=begin\b.*?^=end\b[^\n]*", lambda m: "\n" * m[0].count("\n"), text)
-    out, quote, block, i = [], "", False, 0
-    while i < len(text):
-        ch, two = text[i], text[i:i + 2]
-        if block:
-            if two == "*/":
-                block, i = False, i + 1
-            elif ch == "\n":
-                out.append(ch)
-        elif quote:
-            out.append(ch)
-            if ch == "\\" and i + 1 < len(text):
-                out.append(text[i + 1])
-                i += 1
-            elif ch == quote or ch == "\n":
-                quote = ""
-        elif c_style and two == "/*":
-            block, i = True, i + 1
-        elif (c_style and two == "//") or (hash_style and ch == "#" and text[i:i + 2] != "#[" and (i == 0 or text[i - 1].isspace())):
-            while i < len(text) and text[i] != "\n":
-                i += 1
-            continue
+    out, at = [], 0
+    while found := special.search(text, at):
+        start, token = found.start(), found[0]
+        out.append(text[at:start])
+        if token == "/*":
+            end = text.find("*/", start + 2)
+            at = end + 2 if end >= 0 else len(text)
+            out.append("\n" * text.count("\n", start, at))
+        elif token in {"//", "#"}:
+            end = text.find("\n", start)
+            at = end if end >= 0 else len(text)
+        elif token == "'" and suffix in CHAR_LITERALS and not CHAR.match(text, start):
+            at = start + 1   # a Rust lifetime or a digit separator, not a string
+            out.append(token)
         else:
-            # A lone apostrophe in these languages is a Rust lifetime or a digit separator, not a string.
-            if ch in "\"`" or ch == "'" and (suffix not in CHAR_LITERALS or CHAR.match(text, i)):
-                quote = ch
-            out.append(ch)
-        i += 1
+            at = STRING_END[token].match(text, start + 1).end()
+            out.append(text[start:at])
+    out.append(text[at:])
     return "".join(out).split("\n")
 
 
@@ -185,6 +191,7 @@ def _match_vocab(kind: str, value: str) -> list[tuple[str, str, str]]:
     """Return (family, primitive, matched text) for algorithm names in a setting's value."""
     hits = []
     if kind == "kex":
+        value = re.sub(r"(?<![\w.-])\d+(?![\w.-])", lambda m: GROUP_IDS.get(m[0], m[0]), value)
         hybrids = HYBRID.findall(value)
         if hybrids:
             pure = all(h.upper().startswith("MLKEM") and "X25519" not in h.upper() for h in hybrids)
@@ -210,12 +217,18 @@ def _setting_kind(key: str) -> str | None:
     return None
 
 
-def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
-    raw = path.read_text(encoding="utf-8", errors="replace")
-    original, lines = raw.splitlines(), strip_comments(raw, path)
+def scan_text(path: Path, raw: str, rel: str, pipeline: str) -> list[Finding]:
+    original, lines = raw.split("\n"), strip_comments(raw, path)
     lang, comp, stripped = language(path), component(path), "\n".join(lines)
     rules = {"source": SOURCE_RULES, "shell": COMMAND_RULES + CONFIG_RULES,
              "config": CONFIG_RULES + COMMAND_RULES}[lang]
+    if lang == "source":
+        # The use is counted, not the import.
+        lines = ["" if languages.IMPORT.match(line) and not re.search("[(=]", line) else languages.code_only(line) for line in lines]
+    ready = Lines(lines)
+    candidates, inline = ready.candidates(rules, lambda rule: rule[2]), ready.candidates([INLINE])
+    matcher = languages.Matcher(path.suffix, stripped, ready) if lang == "source" else None
+    is_json = path.suffix == ".json"
     findings: dict[tuple, Finding] = {}
     open_list = None   # kind of a setting whose values continue on later lines
 
@@ -223,20 +236,15 @@ def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
         if not line.strip():
             continue
         hits = []
-        if lang == "source" and languages.IMPORT.match(line) and not re.search("[(=]", line):
-            continue   # the use is counted, not the import
-        if lang == "source":
-            line = languages.code_only(line)
-        for family, primitive, pattern in rules:
+        for family, primitive, pattern in candidates.get(number - 1, ()):
             match = pattern.search(line)
             if match:
                 hits.append((family, primitive, match.group(0).strip(), "pattern"))
-        if lang == "source":
-            hits += [(*h, "pattern") for h in languages.match(line, path.suffix, stripped)]
-            for kind, call in languages.LIST_CALLS:
-                for value in call.findall(line):
-                    hits += [(*h, "option") for h in _match_vocab(kind, value)]
-        if lang != "source":
+        if matcher:
+            hits += [(*h, "pattern") for h in matcher.match(number - 1, line)]
+            for kind, value in matcher.list_values(number - 1, line):
+                hits += [(*h, "option") for h in _match_vocab(kind, value)]
+        else:
             body = re.sub(r"^(\s*)ssl_conf_command\s+", r"\1", line)
             match = KEY_VALUE.match(body)
             if open_list and LIST_ITEM.match(line):
@@ -247,7 +255,7 @@ def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
                 open_list = kind if value in {"", "["} else None
                 if kind:
                     hits += [(*h, "setting") for h in _match_vocab(kind, value)]
-        for key, value in INLINE.findall(line) + (JSON_PAIR.findall(line) if path.suffix == ".json" else []):
+        for key, value in (INLINE.findall(line) if number - 1 in inline else []) + (JSON_PAIR.findall(line) if is_json else []):
             kind = _setting_kind(key)
             if kind:
                 hits += [(*h, "option") for h in _match_vocab(kind, value)]
@@ -258,60 +266,171 @@ def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
     return list(findings.values())
 
 
-PUBLIC_KEY = [("RSA", r"RSA Public-Key|rsaEncryption|Modulus:"), ("ML-DSA", r"ML-DSA-\d+"),
-              ("EDDSA", r"ED25519|ED448"), ("ECDSA", r"id-ecPublicKey|ASN1 OID: \w+|NIST CURVE")]
+# Family of a key from what OpenSSL prints. The numbers are how releases before 3.5 show ML-DSA and SLH-DSA.
+KEY_TYPES = [("RSA", r"rsaEncryption|rsassaPss|^Modulus:"), ("ML-DSA", r"ML-DSA-\d+|2\.16\.840\.1\.101\.3\.4\.3\.1[789]\b"),
+             ("SLH-DSA", r"SLH-DSA-[\w-]+|2\.16\.840\.1\.101\.3\.4\.3\.(?:2\d|3[01])\b"), ("ML-KEM", r"ML-KEM-\d+"),
+             ("EDDSA", r"ED25519|ED448"), ("ECDH", r"X25519|X448"), ("DH", r"DH Public-Key|dhKeyAgreement|X9\.42 DH"),
+             ("ECDSA", r"id-ecPublicKey|ASN1 OID: \w+|NIST CURVE"), ("DSA", r"dsaEncryption|^Q:")]
+KEY_TYPES = [(family, re.compile(pattern, re.M)) for family, pattern in KEY_TYPES]
+SSH_TYPES = {b"ssh-rsa": "RSA", b"ssh-ed25519": "EDDSA", b"ecdsa-sha2-": "ECDSA", b"ssh-dss": "DSA"}
+PEM_BLOCK = re.compile(r"-----BEGIN ([A-Z0-9 ]+)-----[\s\S]+?-----END \1-----")
 
 
-def scan_pem(path: Path, rel: str, pipeline: str, seen: set[str]) -> list[Finding]:
-    """Inspect certificates and keys. Only public parameters are read out or reported."""
-    text = path.read_text(encoding="utf-8", errors="replace")
-    findings = []
-    for match in re.finditer(r"-----BEGIN ([A-Z ]+)-----[\s\S]+?-----END \1-----", text):
-        if match[0] in seen:   # the same certificate repeated in a chain file is one asset
+def _key(label: str, block: str) -> tuple[str | None, str, str]:
+    """(family, details, full description) of one PEM object. Only public parameters are read out or reported."""
+    if label == "OPENSSH PRIVATE KEY":   # names its key type before the encrypted part, so no passphrase is needed
+        try:
+            head = base64.b64decode("".join(block.split("\n")[1:-1]))[:400]
+        except binascii.Error:
+            return None, "", ""
+        family = next((f for name, f in SSH_TYPES.items() if name in head), None)
+        return family, f"{family} (OpenSSH key)", ""
+    if label.endswith("CERTIFICATE"):
+        text = _openssl(["x509", "-noout", "-text"], block)
+        # Not the whole text: an EC certificate issued by an ML-DSA authority names both.
+        about = text.partition("Public Key Algorithm:")[2].partition("X509v3 extensions:")[0].partition("Signature Algorithm:")[0]
+    elif label.endswith("PRIVATE KEY"):
+        text = about = _openssl(["pkey", "-noout", "-text_pub", "-passin", "pass:"], block)
+    elif label == "PUBLIC KEY":
+        text = about = _openssl(["pkey", "-pubin", "-noout", "-text"], block)
+    else:
+        return None, "", ""
+    for family, pattern in KEY_TYPES:
+        if found := pattern.search(about):
+            size = re.search(r"\((\d+) bit", about)
+            name = found[0] if found[0].startswith(family) else family
+            return family, f"{family} {size[1]} bit" if size else name, text
+    # A passphrase hides the key, but the older formats still name its type: "RSA PRIVATE KEY".
+    family = {"RSA": "RSA", "EC": "ECDSA", "DSA": "DSA"}.get(label.removesuffix(" PRIVATE KEY"))
+    return family, f"{family} (details unreadable)", text
+
+
+def _pem_objects(raw: str, rel: str, pipeline: str, seen: set[str], line: int | None = None) -> tuple[list[Finding], list[str]]:
+    """Inspect certificates and keys. Returns findings, and a note for each object that could not be read.
+
+    `line` is where the text came from, if it was decoded from a single line of a larger file.
+    """
+    findings: dict[tuple, Finding] = {}
+    unread = []
+
+    def add(number, family, primitive, detail, evidence):
+        findings.setdefault((number, family), Finding(rel, number, family, primitive, detail, evidence, "pem", "pki", pipeline))
+
+    for match in PEM_BLOCK.finditer(raw):
+        label, block = match[1], match[0]
+        if block in seen:   # the same certificate repeated in a chain file is one asset
             continue
-        seen.add(match[0])
-        label, line = match[1], text.count("\n", 0, match.start()) + 1
-        if label == "CERTIFICATE":
-            proc = _pipe(["x509", "-noout", "-text"], match[0])
-        elif label.endswith("PRIVATE KEY"):
-            public = _pipe(["pkey", "-pubout"], match[0])
-            proc = _pipe(["pkey", "-pubin", "-noout", "-text"], public)
-        elif label == "PUBLIC KEY":
-            proc = _pipe(["pkey", "-pubin", "-noout", "-text"], match[0])
-        else:
-            continue
-        size = re.search(r"\((\d+) bit", proc)
-        family = next((f for f, pattern in PUBLIC_KEY if re.search(pattern, proc)), None)
+        seen.add(block)
+        number = line or raw.count("\n", 0, match.start()) + 1
+        family, detail, text = _key(label, block)
         if family:
-            detail = f"{family} {size[1]} bit" if size and family != "ML-DSA" else re.search(r"ML-DSA-\d+|$", proc)[0] or family
-            findings.append(Finding(rel, line, family, "signature", detail, f"{label.title()}: {detail}",
-                                    "pem", "pki", pipeline))
-        if label == "CERTIFICATE" and re.search(r"Signature Algorithm: \S*sha1", proc, re.I):
-            findings.append(Finding(rel, line, "SHA1", "hash", "sha1 certificate signature",
-                                    "Certificate signed with SHA-1", "pem", "pki", pipeline))
-    return findings
+            add(number, family, {"ECDH": "kex", "DH": "kex", "ML-KEM": "kex"}.get(family, "signature"), detail, f"{label.title()}: {detail}")
+        else:
+            unread.append(f"{rel}:{number}: {label.lower()} could not be read (damaged, encrypted or unsupported)")
+        if label.endswith("CERTIFICATE") and re.search(r"Signature Algorithm: \S*sha1", text, re.I):
+            add(number, "SHA1", "hash", "sha1 certificate signature", "Certificate signed with SHA-1")
+    return list(findings.values()), unread
 
 
-def _pipe(args: list[str], data: str) -> str:
-    proc = subprocess.run([openssl.binary(), *args], input=data, capture_output=True, text=True,
-                          errors="replace", timeout=15, env=openssl.env())
-    return proc.stdout
+def scan_pem(raw: str, rel: str, pipeline: str, seen: set[str]) -> tuple[list[Finding], list[str]]:
+    if not PEM_BLOCK.search(raw):
+        return [], [f"{rel}: no complete PEM object"]
+    return _pem_objects(raw, rel, pipeline, seen)
+
+
+BASE64_PEM = re.compile(r"LS0tLS1CRUdJTi[A-Za-z0-9+/]+=*")   # "-----BEGIN", as in a Kubernetes Secret or kubeconfig
+
+
+def scan_embedded(raw: str, rel: str, pipeline: str, seen: set[str]) -> tuple[list[Finding], list[str]]:
+    """Certificates and keys inside a config file, as indented PEM text or in base64."""
+    findings, unread = [], []
+    if "-----BEGIN " in raw:
+        findings, unread = _pem_objects("\n".join(line.strip() for line in raw.split("\n")), rel, pipeline, seen)
+    for match in BASE64_PEM.finditer(raw):
+        line = raw.count("\n", 0, match.start()) + 1
+        try:
+            text = base64.b64decode(match[0]).decode("utf-8", errors="replace").replace("\r\n", "\n")
+        except binascii.Error:
+            text = ""
+        if not PEM_BLOCK.search(text):
+            unread.append(f"{rel}:{line}: base64 PEM could not be read")
+        found, notes = _pem_objects(text, rel, pipeline, seen, line)
+        findings, unread = findings + found, unread + notes
+    return findings, unread
+
+
+def _openssl(args: list[str], data: str) -> str:
+    try:
+        return subprocess.run([openssl.binary(), *args], input=data, capture_output=True, text=True,
+                              errors="replace", timeout=15, env=openssl.env()).stdout
+    except subprocess.TimeoutExpired:
+        return ""
+
+
+# (file name, TLS or SSH is in use, key exchange is set, what decides otherwise)
+DEFAULT_KEX = [
+    (re.compile(r"\.conf$"), re.compile(r"(?m)^\s*listen\s[^;]*\bssl\b"), 
+     re.compile(r"ssl_ecdh_curve|ssl_conf_command\s+(?:Groups|Curves)"), "OpenSSL"),
+    (re.compile(r"nats.*\.conf$"), re.compile(r"(?m)^\s*tls\b"), re.compile(r"curve_preferences"), "the Go release nats-server was built with"),
+    (re.compile(r"\.properties$"), re.compile(r"(?m)^\s*(?:listeners|security\.protocol|security\.inter\.broker\.protocol)\s*=.*SSL"),
+     re.compile(r"ssl\.named\.groups"), "the Java release, or jdk.tls.namedGroups"),
+    (re.compile(r"^sshd?_config"), re.compile(r"\S"), re.compile(r"(?mi)^\s*KexAlgorithms\b"), "OpenSSH"),
+]
+
+
+def default_kex(path: Path, raw: str) -> str | None:
+    """Name what decides key exchange where a config leaves it open. Such a file may be PQ or not; the text cannot tell."""
+    checks = [check for check in DEFAULT_KEX if check[0].search(path.name)]
+    text = "\n".join(strip_comments(raw, path)) if checks else ""
+    return next((decider for _, in_use, chosen, decider in checks if in_use.search(text) and not chosen.search(text)), None)
+
+
+def _files(root: Path, errors: list[str]) -> Iterator[tuple[Path, str]]:
+    """Files to look at, without descending into skipped folders. Folders that cannot be opened are added to `errors`."""
+    def note(error):
+        errors.append(f"{Path(error.filename).relative_to(root).as_posix()}: {error.strerror}")
+
+    for folder, folders, names in os.walk(root, onerror=note):
+        folders[:] = [f for f in folders if f not in SKIP_DIRS]
+        for name in names:
+            path = Path(folder, name)
+            if name not in SKIP_FILES and name not in SKIP_DIRS and path.is_file():
+                yield path, path.relative_to(root).as_posix()
+
+
+def _scan_file(path: Path, rel: str, pipeline: str, seen: set[str]) -> tuple[list[Finding], list[str]]:
+    if path.is_symlink():
+        return [], [rel]
+    try:
+        data = path.read_bytes() if path.stat().st_size <= MAX_BYTES else b"\0"
+    except OSError as error:
+        return [], [f"{rel}: {error.strerror}"]
+    if b"\0" in data[:4096]:
+        return [], [rel]
+    raw = data.decode("utf-8", errors="replace").replace("\r\n", "\n").replace("\r", "\n")
+    # Private keys often have no extension (id_rsa), so the content decides too.
+    if raw.lstrip().startswith("-----BEGIN ") or path.suffix.lower() in PEM and "-----BEGIN " in raw:
+        return scan_pem(raw, rel, pipeline, seen)
+    notes = [rel] if path.suffix.lower() in NO_RULES else []
+    if decider := default_kex(path, raw):
+        notes.append(f"{rel}: key exchange is not set, so it depends on {decider}")
+    findings = scan_text(path, raw, rel, pipeline)
+    if language(path) == "config":
+        found, unread = scan_embedded(raw, rel, pipeline, seen)
+        findings, notes = findings + found, notes + unread
+    return findings, notes
 
 
 def scan(root: Path, pipeline: str = "") -> tuple[list[Finding], list[str]]:
-    """Scan a pipeline directory. Returns findings and the files not (fully) covered."""
-    root, pipeline = Path(root), pipeline or Path(root).name
-    findings, skipped, seen = [], [], set()
+    """Scan a pipeline directory. Returns findings, and what was not (fully) covered: a path, with a reason where there is one."""
+    root = Path(root)
+    if not root.is_dir():
+        raise NotADirectoryError(f"{root} is not a directory")
+    pipeline = pipeline or root.name
+    findings, uncovered, seen = [], [], set()
     # Chain files go last so a certificate is attributed to its own file, not the bundle.
-    for path in sorted(root.rglob("*"), key=lambda p: (".fullchain." in p.name, p.as_posix())):
-        rel = path.relative_to(root).as_posix()
-        if not path.is_file() or path.name in SKIP_FILES or SKIP_DIRS & set(path.relative_to(root).parts):
-            continue
-        if path.is_symlink() or path.stat().st_size > MAX_BYTES or b"\0" in path.read_bytes()[:4096]:
-            skipped.append(rel)
-            continue
-        if path.suffix.lower() in NO_RULES:
-            skipped.append(rel)
-        is_pem = path.suffix in PEM and b"-----BEGIN" in path.read_bytes()
-        findings += scan_pem(path, rel, pipeline, seen) if is_pem else scan_text(path, rel, pipeline)
-    return findings, skipped
+    for path, rel in sorted(_files(root, uncovered), key=lambda f: (".fullchain." in f[0].name, f[1])):
+        found, notes = _scan_file(path, rel, pipeline, seen)
+        findings += found
+        uncovered += notes
+    return findings, uncovered

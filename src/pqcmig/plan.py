@@ -145,8 +145,11 @@ def create(root: Path, findings: list[Finding], policy: dict, profile_name: str 
                         "No template for this setting in the selected profile")
             else:
                 dispose(f, cap["status"], cap["reason"])
+        elif cap["status"] == "auto":
+            # Templates only cover what pki.yaml and the served configs describe, not, say, a key inside a Kubernetes Secret.
+            dispose(f, "manual", "Not part of this pipeline's PKI, so there is nothing to reissue it from")
         else:
-            dispose(f, cap["status"], cap.get("reason", "No migration template for this component"))
+            dispose(f, cap["status"], cap["reason"])
 
     ordered = _order(actions)
     files = sorted({a["file"] for a in ordered if "file" in a})

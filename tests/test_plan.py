@@ -46,3 +46,12 @@ def test_ssh_host_keys_are_blocked_not_migrated(build, policy):
 def test_certificates_nothing_presents_are_not_claimed(build, policy):
     items = make_plan(build("P2-object-store"), policy)["items"]
     assert {i["disposition"] for i in items if "kms-client" in i["file"]} == {"manual"}
+
+
+def test_a_certificate_outside_the_pipeline_pki_is_left_to_a_person(build, policy):
+    """It used to be marked automatic with no action, and planning failed."""
+    root = build("P1-tls-model-api")
+    (root / "extra.pem").write_bytes((root / "certs/root.crt").read_bytes().replace(b"\n", b"\n", 1) + b"\n")
+    (root / "certs/root.crt").unlink()
+    item, = [i for i in make_plan(root, policy)["items"] if i["file"] == "extra.pem"]
+    assert item["disposition"] == "manual"

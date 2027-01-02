@@ -31,7 +31,12 @@ def test_full_workflow(tmp_path, capsys):
 def test_scan_names_uncovered_files(tmp_path, capsys):
     (tmp_path / "a.lua").write_text("x")
     assert main(["scan", str(tmp_path)]) == 0
-    assert "NOT COVERED by any rule: a.lua" in capsys.readouterr().out
+    assert "NOT COVERED, so check by hand:\n  a.lua\n" in capsys.readouterr().out
+
+
+def test_scanning_a_path_that_does_not_exist_is_an_error(tmp_path, capsys):
+    """It used to print "0 vulnerable"."""
+    assert main(["scan", str(tmp_path / "typo")]) == 2 and "not a directory" in capsys.readouterr().err
 
 
 def test_evaluate_and_errors(tmp_path, capsys):

@@ -59,6 +59,8 @@ jobs:
           ip link set lo mtu 1500
           tc qdisc add dev lo root netem delay 20ms limit 10000
           python scripts/latency.py --samples 40 --rtt-ms 40 --out out/latency-rtt40.json
+      - name: Find the certificate size at which the handshake costs another round trip
+        run: python scripts/latency.py --sweep --rtt-ms 40 --out out/latency-sweep.json
       - uses: actions/upload-artifact@v7
         if: always()
         with: {name: latency, path: out/latency-*.json}

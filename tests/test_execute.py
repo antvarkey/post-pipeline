@@ -84,6 +84,31 @@ def test_faults_roll_back_to_the_last_good_phase(build, policy, phase, fault):
     assert execute._tree(root) == before["tree"]
 
 
+@pytest.mark.parametrize("error,outcome", [(KeyError("x"), None), (KeyboardInterrupt(), KeyboardInterrupt)])
+def test_nothing_is_left_half_applied_when_validation_breaks(build, policy, monkeypatch, error, outcome):
+    """An unexpected error or Ctrl-C while checking used to leave the phase in place with no rollback."""
+    root, trees, real = build(P1), [], validate.pipeline
+
+    def breaks(path, plan, pol, phase):
+        if phase == 2:
+            raise error
+        trees.append(execute._tree(path))
+        return real(path, plan, pol, phase)
+
+    monkeypatch.setattr(validate, "pipeline", breaks)
+    if outcome:
+        with pytest.raises(outcome):
+            run(root, policy)
+    else:
+        assert run(root, policy)["status"] == "rolled_back"
+    assert execute._tree(root) == trees[1]   # the state after phase 1
+
+
+def test_runs_in_the_same_second_get_their_own_folder(build, policy):
+    root = build(P1)
+    assert len({execute._new_run(root) for _ in range(3)}) == 3
+
+
 def test_manual_rollback_restores_every_byte(build, policy):
     root = build(P1)
     before = execute._tree(root)
