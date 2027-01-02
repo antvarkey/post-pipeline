@@ -1,0 +1,376 @@
+# External evaluation set 4: 74 files drawn at random from 26 projects that sets 1 to 3 do not use, up to 3 each, from the
+# non-test source files with at least 3 lines that name a vulnerable or broken algorithm.
+#
+# Labelled by hand before the scanner was run on them, by the rule of set 3. It is also read this way: a table that turns a
+# configured name into an algorithm counts, as it does in set 3, and turning a key into bytes does not. One drawn file is left
+# out, vector's cipher_policy.rs: most of its 408 candidate lines are tests of cipher names, which the rule does not settle.
+- repo: ansible/ansible
+  commit: 89219f0982e82dfcdc2b47c58cd5d3f49ac37c44
+  path: lib/ansible/modules/get_url.py
+  sha256: 33843d3a8d0f8eb5dc359e163522f8bc05fa3c65989eda2be9b3b792f8e798aa
+  labels: {SHA1: [665, 676], MD5: [725]}
+- repo: ansible/ansible
+  commit: 89219f0982e82dfcdc2b47c58cd5d3f49ac37c44
+  path: lib/ansible/plugins/filter/core.py
+  sha256: 34c261d7e93f3ec257fc6aab8c7346dcaf7657ff38f54ab1ea9ace428d4bde10
+  labels: {SHA1: [352, 827], MD5: [365, 825]}
+- repo: ansible/ansible
+  commit: 89219f0982e82dfcdc2b47c58cd5d3f49ac37c44
+  path: lib/ansible/utils/hashing.py
+  sha256: f0ba17c67df869fa885b1520ad944772f6d3b53c57a8d1a9509709432971478f
+  labels: {SHA1: [34, 43], MD5: [79, 85]}
+- repo: saltstack/salt
+  commit: e25996f4fcc9b9639e6f518d04921b687a4d336e
+  path: salt/client/ssh/wrapper/x509_v2.py
+  sha256: 8b98443e9d159783b8d18e522c6fbcd864362f5518f21b36204078bfcc035e5d
+  labels: {}
+- repo: saltstack/salt
+  commit: e25996f4fcc9b9639e6f518d04921b687a4d336e
+  path: salt/utils/hashutils.py
+  sha256: b740b3ce3ec6f86bbe9418fbf929dfe2fb07a55d2bc6279b9ef85833dc435f9b
+  labels: {MD5: [79, 143], SHA1: [88]}
+- repo: saltstack/salt
+  commit: e25996f4fcc9b9639e6f518d04921b687a4d336e
+  path: salt/states/ssh_known_hosts.py
+  sha256: 02abd8f1091a56c2dd2571d10d3ba12f721bd7f118f0779cc3769987b7a6d1f5
+  labels: {}
+- repo: mitmproxy/mitmproxy
+  commit: 6bcc80a87d61246ff9546e6fce2592adae9d7343
+  path: mitmproxy/connection.py
+  sha256: e8e7f3a695e17cd134be6728258a98bdcbda52304655532595b31564732ca726
+  labels: {}
+- repo: mitmproxy/mitmproxy
+  commit: 6bcc80a87d61246ff9546e6fce2592adae9d7343
+  path: mitmproxy/proxy/layers/tls.py
+  sha256: 1a7d91d83846c2b660da0c414af6138a6af5ddad2f8e0fd37fdf9ec3ee9e7423
+  labels: {}
+- repo: mitmproxy/mitmproxy
+  commit: 6bcc80a87d61246ff9546e6fce2592adae9d7343
+  path: mitmproxy/net/tls.py
+  sha256: 6058b0408a46b78d9d43457bab0095752a0be985682d12080d5dd783a2e1b5c0
+  labels: {TLS-LEGACY: [49, 50, 51], ECDH: [176], DH: [292]}
+- repo: django/django
+  commit: de3886e0126ca7eaec894471dce073b23ca791a0
+  path: django/db/models/functions/__init__.py
+  sha256: 567d129e852fc736089c84744690711c716bf263b73d7d3c962b645fc1c228ea
+  labels: {}
+- repo: django/django
+  commit: de3886e0126ca7eaec894471dce073b23ca791a0
+  path: django/db/backends/sqlite3/_functions.py
+  sha256: af42d8e7af692d23a56be5359826055028bccd37440c28af628e96c64813bd4e
+  labels: {MD5: [72, 414], SHA1: [76, 460]}
+- repo: django/django
+  commit: de3886e0126ca7eaec894471dce073b23ca791a0
+  path: django/utils/cache.py
+  sha256: 481d14fe2f8c968700f64177f1f1912d26c7fc4127ba9c7acdd20eda22e8f727
+  labels: {MD5: [125, 356, 368, 380]}
+- repo: bitwarden/server
+  commit: e215c3bb1c72657277b6cddad220c590f21eb577
+  path: src/Core/Auth/Services/Implementations/WebAuthnAlgorithmPolicy.cs
+  sha256: b86538e1979f12e390fb18be341c1503cb2d61ee55a83da017fb66bb2ff4ecdc
+  labels: {EDDSA: [39], ECDSA: [40, 41, 42], RSA: [43, 44, 45, 46, 47, 48]}
+- repo: bitwarden/server
+  commit: e215c3bb1c72657277b6cddad220c590f21eb577
+  path: src/SharedWeb/Certificates/IdentityCertificateSlots.cs
+  sha256: 3601ccd29fb03afcf1933ec975c88910afb9ee734cf2a2e0c914da6a44322f2d
+  labels: {}
+- repo: bitwarden/server
+  commit: e215c3bb1c72657277b6cddad220c590f21eb577
+  path: bitwarden_license/src/Sso/Utilities/Saml2/Saml2EncryptedAssertionInspector.cs
+  sha256: e43b14c0dae1b8a390fffae0cd5067feca2190b33cef35f4c2a2b48dfbb49694
+  labels: {}
+- repo: jellyfin/jellyfin
+  commit: 208076efc56bcabe0168e56a6fca7d0262cf08dd
+  path: src/Jellyfin.LiveTv/Listings/SchedulesDirectCachedDay.cs
+  sha256: 9cb9dd21b2e312c3cd1672b9c95be93739b3f4e4ee120b59f38a42467c445d95
+  labels: {}
+- repo: jellyfin/jellyfin
+  commit: 208076efc56bcabe0168e56a6fca7d0262cf08dd
+  path: MediaBrowser.Common/Extensions/BaseExtensions.cs
+  sha256: 09b2eee468abee1feb0e16c0280c538c23c63acd3b34a7ce7d942430b573032c
+  labels: {MD5: [33]}
+- repo: jellyfin/jellyfin
+  commit: 208076efc56bcabe0168e56a6fca7d0262cf08dd
+  path: src/Jellyfin.LiveTv/Listings/SchedulesDirectDtos/ProgramDto.cs
+  sha256: 224934f7210ffcba0647689535eaf76b64d8fb767782925488961f3404bc413e
+  labels: {}
+- repo: PowerShell/PowerShell
+  commit: c9f042ffde6e177d8cb855a48e985e53c603a4f3
+  path: src/System.Management.Automation/security/CatalogHelper.cs
+  sha256: cc45bb0d42cc80a5ef382b23d3246a0d003779fa37f564018395ec2b10230406
+  labels: {SHA1: [129]}
+- repo: PowerShell/PowerShell
+  commit: c9f042ffde6e177d8cb855a48e985e53c603a4f3
+  path: src/Microsoft.PowerShell.Commands.Utility/commands/utility/GetHash.cs
+  sha256: 1353bdd576aaf06526a903d528db041b1232e5cc1565ff6a689b3774876ab25c
+  labels: {SHA1: [133, 248], MD5: [141, 252]}
+- repo: PowerShell/PowerShell
+  commit: c9f042ffde6e177d8cb855a48e985e53c603a4f3
+  path: src/System.Management.Automation/utils/CryptoUtils.cs
+  sha256: d96bbb06b9f07e98040db609fd4207e8c666306642cd42cf808b2215853cc276
+  labels: {RSA: [110, 111, 437, 471, 526]}
+- repo: dani-garcia/vaultwarden
+  commit: 8c567d959512e6bd6aa7a90a06a1bba93afd5e40
+  path: src/error.rs
+  sha256: 7cfbe1d31da7f497d2ba9e4abb1539b251c048e2849af2b16751487fa93db203
+  labels: {}
+- repo: dani-garcia/vaultwarden
+  commit: 8c567d959512e6bd6aa7a90a06a1bba93afd5e40
+  path: src/crypto.rs
+  sha256: 7a195b01c1611adeaad4162642b747fdac97b8594d89f44ec170d9a7f9d9e8d5
+  labels: {RSA: [24, 31], SHA1: [78]}
+- repo: dani-garcia/vaultwarden
+  commit: 8c567d959512e6bd6aa7a90a06a1bba93afd5e40
+  path: src/api/test_seeder.rs
+  sha256: 8b4db81a8747ab6e36de4f70565b6722d048f3dced873c583a0a2ce5ca0db9c6
+  labels: {RSA: [229, 537], EDDSA: [458]}
+- repo: vectordotdev/vector
+  commit: 1bba5c6535289f1ad933701d64fadff6c853cdf9
+  path: lib/vector-core/src/tls/incoming.rs
+  sha256: c34f7a3955c348ef86e12c1b48476973492422f8f4f70675915891346525769d
+  labels: {RSA: [724, 743]}
+- repo: vectordotdev/vector
+  commit: 1bba5c6535289f1ad933701d64fadff6c853cdf9
+  path: src/sinks/s3_common/service.rs
+  sha256: f057b3dc8bf7ad02159b38a64dcdb11a22178fb8b94992bc51ef89408d33ccfa
+  labels: {MD5: [113]}
+- repo: denoland/deno
+  commit: c47fc1c0d453d6b077002749dcbf7e1d988b6139
+  path: ext/crypto/subtle_key.rs
+  sha256: 9a390e7608c7c2063fa99e56a032541516ddea29c6a05da6ac77e01ee29304fa
+  labels: {SHA1: [195]}
+- repo: denoland/deno
+  commit: c47fc1c0d453d6b077002749dcbf7e1d988b6139
+  path: ext/crypto/digest.rs
+  sha256: d015685759876086727d8b7c193534b9ff5dba73aeb9d12e91293823794b3b91
+  labels: {SHA1: [134]}
+- repo: denoland/deno
+  commit: c47fc1c0d453d6b077002749dcbf7e1d988b6139
+  path: ext/node_crypto/dh.rs
+  sha256: 65e8d0f05daffc92e78ec170dbc03e5fb5be12b05fd782170b470d14f18a7cfd
+  labels: {DH: [65, 74, 83, 86]}
+- repo: thunderbird/thunderbird-android
+  commit: fb74f0127de26d34b8ce0ea5897ed500ec32c389
+  path: feature/migration/qrcode/src/main/kotlin/app/k9mail/feature/migration/qrcode/ui/QrCodeScannerViewModel.kt
+  sha256: f1ad1a4964d001ad063b19c0edd7a24263320687368de473bf414b95e28c6b9c
+  labels: {SHA1: [95, 166]}
+- repo: thunderbird/thunderbird-android
+  commit: fb74f0127de26d34b8ce0ea5897ed500ec32c389
+  path: feature/account/server/certificate/src/main/kotlin/app/k9mail/feature/account/server/certificate/domain/usecase/FormatServerCertificateError.kt
+  sha256: 5c7b6792189b10cd1fcbdf6002a46e9af4c93f7c8a4d0ce6150062aca971312a
+  labels: {SHA1: [35, 56]}
+- repo: thunderbird/thunderbird-android
+  commit: fb74f0127de26d34b8ce0ea5897ed500ec32c389
+  path: mail/protocols/imap/src/main/java/com/fsck/k9/mail/store/imap/RealImapConnection.kt
+  sha256: d349a60ccb442ec41c6bf08c6c8df9230246efbefdab335052d56f6c6c5a360f
+  labels: {MD5: [443, 455]}
+- repo: signalapp/Signal-Android
+  commit: c05596c69b6af86bd7383ff32c30090f6d80d0d2
+  path: app/src/main/java/org/thoughtcrime/securesms/push/SignalServiceNetworkAccess.kt
+  sha256: 2c3f7b38c04e2b3e82ee43510f5e80192ff47be17a811c92b366c20726ba169f
+  labels: {ECDH: [90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 111, 112, 113, 114, 115, 116, 127, 128, 129, 130, 131, 132], RSA: [100, 101, 102, 103, 117, 118, 119, 133, 134, 135]}
+- repo: signalapp/Signal-Android
+  commit: c05596c69b6af86bd7383ff32c30090f6d80d0d2
+  path: app/src/main/java/org/thoughtcrime/securesms/s3/S3.kt
+  sha256: 102dfbff198e1bfae2d27395f92fe5765811fcdd45dd217dcd8d4e6e4d39e802
+  labels: {MD5: [124, 178]}
+- repo: signalapp/Signal-Android
+  commit: c05596c69b6af86bd7383ff32c30090f6d80d0d2
+  path: lib/emoji/src/main/java/org/signal/emoji/EmojiFiles.kt
+  sha256: 62303288134683ee26673e0adedbfa55e7e7495c788d0b6c6ea8ad64071b05b6
+  labels: {MD5: [112]}
+- repo: apache/pulsar
+  commit: 79fe20466dfc4342cc3e6a368eb75a31f1dd4f4f
+  path: pulsar-broker-common/src/main/java/org/apache/pulsar/broker/authentication/utils/AuthTokenUtils.java
+  sha256: f485a9d23cbd11e540b001ccc64afbddb371fb80b8ea5ee6e43ac34f10944002
+  labels: {RSA: [105], ECDSA: [107]}
+- repo: apache/pulsar
+  commit: 79fe20466dfc4342cc3e6a368eb75a31f1dd4f4f
+  path: pulsar-broker-common/src/main/java/org/apache/pulsar/jetty/tls/JettyTlsFactory.java
+  sha256: 0ffab3096f8fcb522b72cb3cb9ea32fc1270ff9f6396a3cad9bbe5c20d3d577c
+  labels: {}
+- repo: apache/pulsar
+  commit: 79fe20466dfc4342cc3e6a368eb75a31f1dd4f4f
+  path: pulsar-broker-auth-oidc/src/main/java/org/apache/pulsar/broker/authentication/oidc/AuthenticationProviderOpenID.java
+  sha256: 66e3f223d2b4c66f09b935cf1c90d5ae37590a5c844d3994a765230342861b5e
+  labels: {RSA: [426, 429, 432], ECDSA: [435, 438, 441]}
+- repo: apache/nifi
+  commit: a9e6ed4e0f9fba094b3f65dc5d433470c55c3ad6
+  path: nifi-extension-bundles/nifi-snowflake-bundle/nifi-snowflake-services/src/main/java/org/apache/nifi/snowflake/service/RSAKeyAuthorizationProvider.java
+  sha256: 7fd1381f5612c181e0ac6e599ba66f758f3dd0003f19c11314b3f8b64c4e1e2a
+  labels: {RSA: [175, 184, 194, 197]}
+- repo: apache/nifi
+  commit: a9e6ed4e0f9fba094b3f65dc5d433470c55c3ad6
+  path: nifi-extension-bundles/nifi-standard-bundle/nifi-standard-processors/src/main/java/org/apache/nifi/processors/standard/ListenFTP.java
+  sha256: 1868a288f2a12f728a1e8e197d1e0fd936be49aed54664d0e3212495fc5efae4
+  labels: {}
+- repo: apache/nifi
+  commit: a9e6ed4e0f9fba094b3f65dc5d433470c55c3ad6
+  path: nifi-extension-bundles/nifi-aws-bundle/nifi-aws-processors/src/main/java/org/apache/nifi/processors/aws/s3/encryption/ServerSideCEncryptionStrategy.java
+  sha256: 2dc55b22ec5e7cb5a96fbe24d460baf24c73806f1a7126664309783f65244935
+  labels: {}
+- repo: apache/kafka
+  commit: 7029963adce67a95e29bcaf08394d8e8d17e2898
+  path: clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/assertion/AssertionUtils.java
+  sha256: 8c10a4371b0363908d71ef311a92dff350959516aae9aa8d249ce3a8dd65e55b
+  labels: {RSA: [105, 112], ECDSA: [106, 116]}
+- repo: apache/kafka
+  commit: 7029963adce67a95e29bcaf08394d8e8d17e2898
+  path: storage/src/main/java/org/apache/kafka/storage/internals/log/SkimpyOffsetMap.java
+  sha256: 5957ee6a3d402076c469510b532ab81ab0c7571efb29c750ee0db743504a2f73
+  labels: {MD5: [68]}
+- repo: apache/kafka
+  commit: 7029963adce67a95e29bcaf08394d8e8d17e2898
+  path: clients/src/main/java/org/apache/kafka/common/config/SslConfigs.java
+  sha256: 62a5203c85492e615da54434a6fe8b68778f3345c9bb39b5a1b7a9d496de9124
+  labels: {}
+- repo: grafana/grafana
+  commit: 6c8f7c0aed3cbe45a488d3e908048ab1a76a35db
+  path: pkg/infra/slugify/slugify.go
+  sha256: 7d9688dec0c9e310583492a80a35a3f3dffc1c5cca0dff23a45bcae81a7d4f9c
+  labels: {SHA1: [59]}
+- repo: grafana/grafana
+  commit: 6c8f7c0aed3cbe45a488d3e908048ab1a76a35db
+  path: apps/provisioning/pkg/repository/local/local.go
+  sha256: b599d295df537936a5cbc2fa0e1254d3a3a95a85fd0b257e7092334e53b63429
+  labels: {SHA1: [326]}
+- repo: grafana/grafana
+  commit: 6c8f7c0aed3cbe45a488d3e908048ab1a76a35db
+  path: pkg/util/md5.go
+  sha256: c2d5e027210503e309655c2cf935aac09c56cadc34cf43b174220871924a1194
+  labels: {MD5: [13]}
+- repo: argoproj/argo-cd
+  commit: 77f1c8c1556ad00547e9d94ca259bc1e8c740644
+  path: cmd/argocd/commands/repo.go
+  sha256: 25ab48ef64cc1fcadd6bef81c6dff033b12a03c9a5ee17d98904859f274771e8
+  labels: {}
+- repo: argoproj/argo-cd
+  commit: 77f1c8c1556ad00547e9d94ca259bc1e8c740644
+  path: util/tls/tls.go
+  sha256: 503a82b1a721f1aacc880d13d276eb54432c679ae933729b66449ba11a0f467d
+  labels: {TLS-LEGACY: [40, 41], ECDH: [198, 199, 200, 201, 202, 203, 204, 205, 206, 207], RSA: [302], ECDSA: [304, 306, 308, 310]}
+- repo: argoproj/argo-cd
+  commit: 77f1c8c1556ad00547e9d94ca259bc1e8c740644
+  path: util/git/ssh.go
+  sha256: d89c8f5fd70eef9136e858199179927eeeccde117c52f3ac6db6959bee0f44a2
+  labels: {ECDH: [15, 16, 17, 18, 19, 28, 29, 30], DH: [20, 21, 22, 31, 32], SHA1: [22]}
+- repo: hashicorp/vault
+  commit: 8daa387cc473dbca4749ec00602b6d16f98a5235
+  path: vault/ha.go
+  sha256: 649a3c89a12ef73c66699e79587e6529f965ac87eb9c4f6e55e35a1401790c4f
+  labels: {}
+- repo: hashicorp/vault
+  commit: 8daa387cc473dbca4749ec00602b6d16f98a5235
+  path: vault/testing_util_stubs_oss.go
+  sha256: 9b2502ac2f0b17d600c5dc1d7089ab8aa25c953ecdd6f22a9cad17a59eec8019
+  labels: {}
+- repo: hashicorp/vault
+  commit: 8daa387cc473dbca4749ec00602b6d16f98a5235
+  path: sdk/database/dbplugin/v5/database.go
+  sha256: bccc2fb55b31376fe4f1fad4ea275ad18fef7b6bcf7bd289f13c1614e9eab9d1
+  labels: {}
+- repo: RocketChat/Rocket.Chat
+  commit: 5731433ab4ad431968d7df60fbddfbc961783a78
+  path: packages/model-typings/src/models/IFederationKeysModel.ts
+  sha256: ad1fe81b74b14bf8de8d0fc8e2c5219c7441d05199c5879526d5df1b0113d7bd
+  labels: {}
+- repo: RocketChat/Rocket.Chat
+  commit: 5731433ab4ad431968d7df60fbddfbc961783a78
+  path: packages/ddp-client/src/e2ee/session.ts
+  sha256: d2e3e922c4cdb5f5166d5d7f6ea0f334c9e9d2e10a914ada5dd596e0ad294dd0
+  labels: {RSA: [782, 808]}
+- repo: RocketChat/Rocket.Chat
+  commit: 5731433ab4ad431968d7df60fbddfbc961783a78
+  path: packages/node-poplib/src/index.ts
+  sha256: b5fcf95d7860d1f2d04b06415a7f018ec2e753481b8370d9d99a841da5f38253
+  labels: {MD5: [394, 417, 473]}
+- repo: puppetlabs/puppet
+  commit: e227c27540975c25aa22d533a52424a9d2fc886a
+  path: lib/puppet/util/checksums.rb
+  sha256: dd8bf394c19574e350c69c5f63d269d461e8751dd3762eb8ef969c1dc03baad6
+  labels: {MD5: [15, 187, 196, 201], SHA1: [16, 258, 267, 272]}
+- repo: puppetlabs/puppet
+  commit: e227c27540975c25aa22d533a52424a9d2fc886a
+  path: lib/puppet/file_serving/http_metadata.rb
+  sha256: c804239c1d4e6346de1adc97a46b61afce276efc9a62475fc7c566e6a05e7e86
+  labels: {}
+- repo: puppetlabs/puppet
+  commit: e227c27540975c25aa22d533a52424a9d2fc886a
+  path: lib/puppet/type/file/checksum.rb
+  sha256: 6f5542af87050615490cfce53b01bf59b0cbd25cb303ed65eaffcc6ac557759e
+  labels: {MD5: [16], SHA1: [16]}
+- repo: matomo-org/matomo
+  commit: 27325684f1e741bf8edc0a06e6457659636595a0
+  path: core/Concurrency/Lock.php
+  sha256: c4584e44a4da990b6da6a146310416bae56e20c5f4bbdfcc9520920ce86bfd5a
+  labels: {MD5: [141]}
+- repo: matomo-org/matomo
+  commit: 27325684f1e741bf8edc0a06e6457659636595a0
+  path: core/Updates/1.2-rc1.php
+  sha256: be04454bf4e601a1e566e145442951fb6fe0b35f85bb4d7b620b62590b862470
+  labels: {}
+- repo: matomo-org/matomo
+  commit: 27325684f1e741bf8edc0a06e6457659636595a0
+  path: plugins/UsersManager/UsersManager.php
+  sha256: 05be18d87bd3eb7c3e8c80db6e688ae38334dfb490e057e4d41046a6380ae0c6
+  labels: {SHA1: [152], MD5: [282]}
+- repo: nginx/nginx
+  commit: bf52e2adfa3120b2fcc7dea2fdddd851103249f1
+  path: src/mail/ngx_mail_ssl_module.c
+  sha256: d76816aa1da9ca46cd5f73a01fc8653ea0aa185d4a19ed418657971cdb197e97
+  labels: {TLS-LEGACY: [47, 48, 49, 50], DH: [500], ECDH: [504]}
+- repo: nginx/nginx
+  commit: bf52e2adfa3120b2fcc7dea2fdddd851103249f1
+  path: src/event/quic/ngx_event_quic_tokens.c
+  sha256: 2b4a7556dc5bb6d8785a1356f65256e2cb180c42e981ee3a5fd5429181730f31
+  labels: {}
+- repo: nginx/nginx
+  commit: bf52e2adfa3120b2fcc7dea2fdddd851103249f1
+  path: src/event/quic/ngx_event_quic.c
+  sha256: 2a02f13337c294fb838acf3f7a70338f63e376d7308b02582262aa84171f1b23
+  labels: {SHA1: [1514, 1515, 1518, 1521]}
+- repo: postgres/postgres
+  commit: 8a892d6cbd1e84048456bc8f0f92b67de21dea7d
+  path: src/backend/utils/adt/cryptohashfuncs.c
+  sha256: d58e2d5f0843ce57e2a0d40672b15b3e6ce263d41fe80373491d73e8c7f41322
+  labels: {MD5: [45, 67]}
+- repo: postgres/postgres
+  commit: 8a892d6cbd1e84048456bc8f0f92b67de21dea7d
+  path: src/common/md5_common.c
+  sha256: f9ca612ff4ebfb2b43628c77577b82771f37f22142d6603ed04f066aba4d606f
+  labels: {MD5: [80, 113, 168]}
+- repo: postgres/postgres
+  commit: 8a892d6cbd1e84048456bc8f0f92b67de21dea7d
+  path: src/backend/utils/misc/guc_tables.c
+  sha256: e12540b00f450fcbe56fa10cacf092aab6eb7adcf54dff53391c07b2f091eadf
+  labels: {MD5: [436], TLS-LEGACY: [443, 444]}
+- repo: mongodb/mongo
+  commit: d0681281a241b1c2f86132b16fa36cba32caacef
+  path: src/mongo/scripting/mozjs/wasm/scope/scope_test_invocation.cpp
+  sha256: e54f0016d35235bce0e305616e5eaabeabdcb7a1991b930793bda35c8b0f9bf9
+  labels: {MD5: [92]}
+- repo: mongodb/mongo
+  commit: d0681281a241b1c2f86132b16fa36cba32caacef
+  path: src/mongo/db/exec/expression/evaluate_hash.cpp
+  sha256: 78d9c7afeecbf61e1ee80871a512df45ca50e042b7cf89b6cb8c5c65d4cf5b4c
+  labels: {MD5: [27, 79]}
+- repo: mongodb/mongo
+  commit: d0681281a241b1c2f86132b16fa36cba32caacef
+  path: src/mongo/bson/bsontypes.cpp
+  sha256: f13376830b814b76a0687845961c583f4711ff11665437287d4e4a76bf8d9599
+  labels: {}
+- repo: bitwarden/ios
+  commit: 52cb514ff9b61820d948d854e3c998766ed8cec7
+  path: AuthenticatorShared/Core/Vault/Services/TOTP/TOTPCryptoHashAlgorithm.swift
+  sha256: 09dd4ffb125c101d479e4fa0b50c277164a9b7cb0fea73208c6e4cd83fef1b16
+  labels: {SHA1: [6, 24]}
+- repo: bitwarden/ios
+  commit: 52cb514ff9b61820d948d854e3c998766ed8cec7
+  path: BitwardenShared/Core/Vault/Services/TOTP/TOTPCryptoHashAlgorithm.swift
+  sha256: 097511d592e484c1fe5bc2d55ed96f1678b1d664d5c81affdef893b5809a5f91
+  labels: {SHA1: [4, 18]}
+- repo: bitwarden/ios
+  commit: 52cb514ff9b61820d948d854e3c998766ed8cec7
+  path: BitwardenShared/Core/Platform/Services/KeychainClientCertSigner.swift
+  sha256: 45286480849c8c011449fc5c677d1c1793b118ebd891d4493ed1d4b207080d2b
+  labels: {RSA: [108], ECDSA: [112, 113, 136, 137]}
