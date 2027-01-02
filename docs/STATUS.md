@@ -1,7 +1,7 @@
-# Part 2 status, 2026-12-31
+# Part 2 status, 2027-01-02
 
-Measured with OpenSSL 3.5.7 on Windows. Raw numbers: [results.json](results.json) (rerun with `python scripts/measure.py`)
-[latency.json](latency.json), and the first run on each unseen set: heldout-run-[1](heldout-run-1.json),
+Measured with OpenSSL 3.5.10 on Linux, except where noted. Raw numbers: [results.json](results.json) (rerun with
+`python scripts/measure.py`), [brokers.json](brokers.json), [latency.json](latency.json) (Windows, OpenSSL 3.5.7), and the first run on each unseen set: heldout-run-[1](heldout-run-1.json),
 [2](heldout-run-2.json), [3](heldout-run-3.json), [4](heldout-run-4.json).
 
 | Plan metric (section 5.5) | Target | Result | Met |
@@ -10,8 +10,8 @@ Measured with OpenSSL 3.5.7 on Windows. Raw numbers: [results.json](results.json
 | Discovery recall, held-out | 85% | **72/93 = 77%** (95% CI 68-85%) | **No** |
 | Discovery precision, held-out | 90% | **72/84 = 86%** (95% CI 77-92%) | **No** |
 | Plan validity | 100% | 24/24 pipeline, profile and mode combinations | Yes |
-| Automated migration success | 85% of assets | **28/106 = 26%** (95% CI 19-36%) | **No** |
-| Rollback time | 5 min | 1.5 s worst of 12 injected faults, all restored | Yes, in the lab |
+| Automated migration success | 85% of assets | **28/106 = 26%** of all vulnerable assets in the lab (95% CI 19-36%) | **No** |
+| Rollback time | 5 min | 0.13 s worst of 12 injected faults, all restored (1.5 s on Windows) | Yes, in the lab |
 | Data integrity events | 0 | 0; any file changed outside the plan fails the phase | Yes |
 | Downgrades that succeed | 0 | 0 on 3 TLS endpoints. SSH cannot prevent them in hybrid mode, see below | TLS only |
 
@@ -20,7 +20,8 @@ Not measured: classification accuracy and priority agreement (both need human la
 ## What is behind the two misses
 
 - **Held-out recall.** Each row is a single run on code the scanner had not been tuned on. After it, the misses were fixed
-  and that set became a regression set. The scanner has not changed since run 4.
+  and that set became a regression set. Since run 4 the scanner finds more kinds of
+  key and setting (see below), but none of that was tuned on run 4's misses, and its counts on sets 1 to 3 are unchanged.
 
   | Run | Unseen set | Recall | Precision |
   |---|---|---|---|
@@ -34,7 +35,25 @@ Not measured: classification accuracy and priority agreement (both need human la
   The code is not the author's, but the labels are. Typical misses: names passed through variables, and wrapper functions.
 - **Automated migration.** Every action the planner attempted passed. The denominator is every vulnerable asset, and most
   are application code, KMS keys, JWTs, Kafka and NATS settings that the planner hands to a person. Seven SSH
-  key findings are blocked because the OpenSSH release tested has no ML-DSA keys.
+  key findings are blocked because the OpenSSH release tested has no ML-DSA keys. Do not carry 26% over to other code: there the
+  scanner also misses some assets, so the share of the true total would be lower.
+
+## Brokers
+
+Real brokers on loopback with an OpenSSL client ([brokers.json](brokers.json), `python scripts/brokers.py`):
+
+| Broker | Client offers the hybrid | Client sends classical first but supports the hybrid |
+|---|---|---|
+| NATS 2.15.4, default | Hybrid | Hybrid |
+| NATS, curves pinned as in lab P3 | **Refused** | **Classical** |
+| MinIO 2025-10-15, default | Hybrid | Hybrid |
+| Kafka 4.4.0 on Java 27, default | Hybrid | **Classical, silently** |
+| Kafka, `-Djdk.tls.namedGroups=X25519MLKEM768` | Hybrid | Hybrid |
+
+- So NATS and MinIO need no change unless someone has pinned the curves. Removing the pin is the fix.
+- Kafka lets the client's order decide, as SSH does. The Java setting stops that, but also refuses classical-only clients and applies
+  to every TLS connection in that Java process.
+- The planner still hands Kafka and NATS to a person. Automating NATS now looks practical.
 
 ## Findings worth keeping
 
@@ -68,23 +87,41 @@ of added round trip and 1500-byte packets
 | X25519MLKEM768, ML-DSA-65 chain | 0.70 ms | **39.8 ms** |
 
 So the key exchange is nearly free, but a retry or the ML-DSA chain costs one more round trip. For the chain, the likely cause
-is its size (about 16 KB) exceeding TCP's usual initial window (about 14.6 KB); this was not confirmed with a packet capture.
-If so, a shorter chain or a larger initial window would avoid it.
+is its size. A sweep confirms that size alone does it: with a plain RSA certificate padded to different sizes, the handshake gained
+39.9 ms between 12,810 and 13,310 bytes from the server
+([run 53256741114](https://github.com/antvarkey/post-pipeline/actions/runs/53256741114)). That is below TCP's usual initial window of about
+14.6 KB, so trimming a chain to just under 14.6 KB would not help. The exact point will differ with other servers and packet sizes.
 
 A whole `ssh host command` showed no measurable difference (69 ms against 70 ms, 20 each).
+
+## Fixed on 2027-01-02
+
+Each has a regression test, except speed.
+
+- **False "already PQ".** A certificate with a classical key signed by an ML-DSA authority was listed as ML-DSA. `ML-DSA-65` in a config was
+  also reported as classical DSA.
+- **Silent gaps.** Damaged or encrypted keys, and configs that leave key exchange to a library default, are now listed under "NOT COVERED".
+  A path that does not exist is an error; it used to print "0 vulnerable".
+- **Missed assets.** X25519, DSA, ML-KEM, SLH-DSA and OpenSSH-format keys; certificates inside Kubernetes Secrets and other configs;
+  Kubernetes TLS settings, which use numbers such as 4588 for X25519MLKEM768.
+- **Half-applied migrations.** If validation itself crashed, or you pressed Ctrl-C, changed files stayed changed. Now the phase is undone.
+- **SSH.** One probe per PQ algorithm, so dropping one that older or Go clients rely on fails the check.
+- **Scoring.** Signatures can have an `acceptance_years` period. `scan` says when the ranking depends on the quantum computer date.
+- **Speed.** Scanning is 2 to 3.5 times faster, with no finding lost on any tree compared (Go's crypto source: 5.5 s to 1.9 s).
 
 ## Limits
 
 - The migration's own checks use `openssl s_server` started from nginx config. CI also runs the migrated configs on real nginx
-  1.26.3 and OpenSSH 10.0 `sshd`, and all pass. MinIO, Kafka and NATS were not run.
+  1.26.3 and OpenSSH 10.0 `sshd`, and all pass. Brokers were run for key exchange only, one of each, not with migrated configs.
 - Without `sshd`, as on the Windows development machine, the SSH server is simulated with asyncssh.
 - Client certificates and broker certificates are inventoried but not migrated.
 - Approval is an audit record, not authentication.
-- Capability entries in `policy.yaml` come from web searches on 2026-12-31, mostly secondary sources. Recheck before citing.
+- Kafka and NATS entries in `policy.yaml` were checked against running brokers on 2027-01-02. The others come from web searches on
+  2026-12-31, mostly secondary sources. Recheck before citing.
 
 ## Next
 
 1. Follow names through variables and wrappers (a parser, such as tree-sitter), then a new held-out set labelled by someone else.
-2. Docker Compose lab with real MinIO, Kafka and NATS.
+2. Migrate NATS automatically, and run the migrated broker configs on real brokers in CI.
 3. Human labels for sensitivity and priority ranking.
 4. Part 1. This repo was empty, so the closed loop has nothing to connect to yet.

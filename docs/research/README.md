@@ -8,40 +8,18 @@ automated PDF downloads, so only abstracts were read. Most are preprints without
 
 To search the full texts, run `python scripts/fetch_papers.py`, then `grep -ri "your term" out/papers/*.txt`.
 
-## What should change here
+## What these papers changed here
 
-1. **The SSH check can miss a lost algorithm.** `_ssh_live` in `validate.py` connects with one modern client that offers only the
-   first configured algorithm. Shipped clients fall into separate groups: Go's has ML-KEM but not NTRU Prime, and OpenSSH 8.9-9.7
-   the reverse ([2609.07849](https://arxiv.org/abs/2609.07849)). Confirmed here with OpenSSH 9.6: a config of
-   `sntrup761x25519-sha512@openssh.com,curve25519-sha256` passes all three checks, though an ML-KEM-only client would get classical
-   key exchange. The built-in policy lists both, so its plans are not affected; an edited policy could be.
-   *Fix: one probe per PQ family, each also offering classical, and fail if a family is missing.*
+All six suggestions from the first round are done. Details and results are in [STATUS.md](../STATUS.md).
 
-2. **The extra TLS round trip probably starts below 14.6 KB.** STATUS.md blames the ML-DSA chain's size (about 16 KB). That fits,
-   but OpenSSL's writes leave part-filled segments, so in one study a 13,165-byte server flight already stalled
-   against a 14,480-byte window ([2612.12600](https://arxiv.org/abs/2612.12600)). Trimming the chain to just under 14.6 KB may not
-   help. The exact point depends on the setup.
-   *Fix: sweep certificate size in the 40 ms CI job and report where the step falls.*
-
-3. **Signatures need a different clock from secrecy.** The score uses `validity_years` for signatures. Exposure really lasts until
-   the last verifier stops accepting the classical key, which in past transitions came years after the replacement or never
-   ([2612.11354](https://arxiv.org/abs/2612.11354)). That matters most for P4 (artifact signing).
-   *Fix: add an acceptance-window field for signing assets, and report classical trust removed as well as PQ added.*
-
-4. **One `crqc_year` hides too much.** 2035 is one point in a wide range. One forecast gives about 1 in 6 by 2035 and 60% by 2050
-   ([2606.14484](https://arxiv.org/abs/2606.14484)). Others plan for 2029, and estimates for elliptic curves have
-   fallen faster than for RSA ([2603.28846](https://arxiv.org/abs/2603.28846), [2603.28627](https://arxiv.org/abs/2603.28627)).
-   *Fix: score at 2030, 2035 and 2040 and show which rankings change. Consider an earlier date for elliptic curves.*
-
-5. **Say which success rate is meant.** Finding 80 of 100 assets and migrating 76 is 95% of those found but 76% of the total
-   ([2612.11211](https://arxiv.org/abs/2612.11211)). STATUS.md already uses the stricter kind for the lab (28/106). It should
-   say so, and not carry that figure over to code where recall is 77%.
-
-6. **The scanner stays silent about things it cannot read.** A damaged certificate, a password-protected private key, and an nginx
-   config with TLS on but no `ssl_ecdh_curve` all give no finding and are not listed as uncovered (tried here, OpenSSL 3.0.13).
-   The same silence hid both ML-DSA certificates from another tool, and that study found library defaults had
-   turned on hybrid key exchange with nothing in the config to show it ([2612.35590](https://arxiv.org/abs/2612.35590)).
-   *Fix: list unreadable keys and certificates as uncovered, and report "key exchange set by library default" as its own finding.*
+| What the papers showed | What was done |
+|---|---|
+| SSH clients fall into groups: Go's has ML-KEM but not NTRU Prime, OpenSSH 8.9-9.7 the reverse ([2609.07849](https://arxiv.org/abs/2609.07849)) | One live probe per PQ algorithm; losing one fails the check |
+| The extra TLS round trip can start below 14.6 KB ([2612.12600](https://arxiv.org/abs/2612.12600)) | Measured in CI: it starts between 12,810 and 13,310 bytes, close to that paper's 13,165 |
+| A signature is exposed until the last verifier stops accepting the old key ([2612.11354](https://arxiv.org/abs/2612.11354)) | `acceptance_years` for signing assets. Reporting classical trust *removed* is still open |
+| One quantum computer date hides too much: one forecast gives about 1 in 6 by 2035 ([2606.14484](https://arxiv.org/abs/2606.14484)), others plan for 2029 ([2603.28846](https://arxiv.org/abs/2603.28846)) | Scored at 2030, 2035 and 2040; `scan` says if the ranking changes |
+| Success can mean "of those found" or "of all" ([2612.11211](https://arxiv.org/abs/2612.11211)) | STATUS.md says 26% is of all lab assets |
+| Silence hides unreadable certificates and library defaults ([2612.35590](https://arxiv.org/abs/2612.35590)) | Both are listed as not covered |
 
 ## Is the scanner's 77% recall bad?
 
@@ -63,13 +41,63 @@ It is in line with similar tools, but these tests differ in code, labels and cou
   best match. Also CryptoAPI-Bench for Java wrappers ([2112.04037](https://arxiv.org/abs/2112.04037)), and possibly
   Crypsy's set and the 8,443 public nginx configs ([2605.17955](https://arxiv.org/abs/2605.17955)). Availability and licences were not checked.
 
+## Data pipelines: Kafka, Kubernetes, Databricks and Scale AI
+
+Kafka and Kubernetes points come from their own documentation, read on 2027-01-02. The rest are papers, listed under "Data pipelines" in papers.tsv.
+
+**Apache Kafka**
+
+- Delivery is at least once by default. Exactly once holds from Kafka topic to Kafka topic with transactions; writing anywhere else needs
+  the other system's help, for example storing the offset with the output
+  ([design](https://github.com/apache/kafka/blob/trunk/docs/design/design.md)).
+- That guarantee can break across config files. Kafka caps a transaction at 15 minutes by default, so a pipeline that may be down longer
+  than about 14 minutes cannot keep it ([2611.31298](https://arxiv.org/abs/2611.31298)). Keep a broker migration's downtime well below that.
+- Kafka's documented way to change security is in phases: open a second port, move clients, then close the old one
+  ([guide](https://github.com/apache/kafka/blob/trunk/docs/security/incorporating-security-features-in-a-running-cluster.md)). That suits a PQ
+  move too, though Java sets the TLS groups for the whole process, so two ports on one broker cannot differ.
+- Certificates can be replaced without a restart, but must come from the same authority or clients may fail
+  ([broker configs](https://github.com/apache/kafka/blob/trunk/docs/configuration/broker-configs.md)). So moving to an ML-DSA authority
+  means adding it to every truststore first.
+- Data on disk is not encrypted ([security model](https://github.com/apache/kafka/blob/trunk/docs/security/security-model.md)), so PQ
+  TLS does nothing for stored messages.
+
+**Kubernetes**
+
+- Hybrid key exchange has been the default since v1.33, but a v1.32 component talking to a v1.33 one silently drops to classical
+  ([blog](https://kubernetes.io/blog/2025/07/18/pqc-in-k8s/)). Upgrade both ends, then check what is negotiated.
+- TLS groups are set by number (`tlsCurvePreferences`, `--tls-curve-preferences`), and their order is ignored. The scanner now reads these.
+- kubeadm can create ML-DSA cluster certificates, and v1.38 kubelets can use them. The API server and etcd must support them too
+  ([kubeadm](https://github.com/kubernetes/website/blob/main/content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md)).
+- Secrets are stored unencrypted by default, and base64 is not encryption. The scanner now looks inside them for certificates.
+- A CronJob may create two Jobs or none, and a Job may start the same program twice, so the docs ask for idempotent jobs
+  ([CronJob](https://github.com/kubernetes/website/blob/main/content/en/docs/concepts/workloads/controllers/cron-jobs.md)). Any scheduled key rotation must be safe to run twice.
+- 90% of 287 open-source Helm applications had a network misconfiguration ([2506.21134](https://arxiv.org/abs/2506.21134)), and over 14% of
+  the operators studied could be used to reach across namespaces, including to Secrets ([2507.03387](https://arxiv.org/abs/2507.03387)).
+
+**Databricks**
+
+- Enzyme refreshes pipeline tables incrementally and falls back to a full recompute when it cannot prove the shortcut is right. It is tested by
+  comparing both results on random queries ([2603.27775](https://arxiv.org/abs/2603.27775)). The scanner's speed-up was checked the same way.
+- An access policy can be installed correctly and still decay later, for example when a table is rebuilt
+  ([2612.14398](https://arxiv.org/abs/2612.14398), not by Databricks, but tested on it). The same goes for a PQ config: recheck it after upgrades.
+
+**Scale AI**
+
+- No Scale AI paper on building data pipelines was found. Its research is about evaluating models and agents.
+- The useful lesson is about test data. Models scored up to 8% lower on a fresh copy of a well-known maths benchmark
+  ([2405.00332](https://arxiv.org/abs/2405.00332)), and SWE-Bench Pro keeps 12 repositories private to catch overfitting
+  ([2509.16941](https://arxiv.org/abs/2509.16941)). Our scanner needs the same: a fresh set, labelled by someone else.
+- For P5: 63% of diagnosed agent failures on real MCP servers were reasoning errors, not tool-call errors
+  ([2602.00933](https://arxiv.org/abs/2602.00933)), and models that refuse harmful requests in chat often comply as browser agents
+  ([2410.13886](https://arxiv.org/abs/2410.13886)).
+
 ## Evidence for each lab pipeline
 
 | Pipeline | What the papers add |
 |---|---|
 | P1 TLS API | Keep SLH-DSA out of the leaf: about 1.4 s per handshake in one test ([2604.06100](https://arxiv.org/abs/2604.06100)). Merkle tree certificates are the main way to shrink the flight ([2604.24869](https://arxiv.org/abs/2604.24869)). On 100 ms links hybrid key exchange added no stall, but larger ML-DSA chains cost 100-200 ms ([2612.48965](https://arxiv.org/abs/2612.48965)) |
 | P2 object store | Per-object ML-KEM cost 4-5% throughput, only when the client CPU was full, plus 1,056 bytes an object ([2610.21457](https://arxiv.org/abs/2610.21457)). Old versions and backups stay classical unless handled ([2612.09285](https://arxiv.org/abs/2612.09285)) |
-| P3 messaging | No Kafka or NATS measurement found, only small MQTT tests. Measuring either would be new |
+| P3 messaging | No Kafka or NATS measurement found, only small MQTT tests. Our own, for key exchange only, is in [STATUS.md](../STATUS.md#brokers) |
 | P4 signing | Sigstore-style model signing exists ([2505.22778](https://arxiv.org/abs/2505.22778)). Test signatures against a second implementation: 12 of 160 migrated signers passed only their own check ([2512.12989](https://arxiv.org/abs/2512.12989)). Ours signs and verifies with the same OpenSSL |
 | P5 agent tools | 40.55% of 7,973 remote MCP servers had no authentication ([2605.22333](https://arxiv.org/abs/2605.22333)), so check for that before signature algorithms. ML-DSA-65 ID tokens exceed the 4,096-byte cookie limit ([2612.40065](https://arxiv.org/abs/2612.40065)) |
 | P6 SSH | 45.2% of scanned SSH hosts support PQ, mostly NTRU Prime ([2611.09703](https://arxiv.org/abs/2611.09703)). Strict key exchange is often wrong ([2509.10895](https://arxiv.org/abs/2509.10895)), and our checks do not test it |

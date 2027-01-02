@@ -23,13 +23,15 @@ is used if it is newer. In CI, `PQCMIG_NO_SKIPS=1` turns any skip into a failure
 |---|---|
 | `python scripts/measure.py` | Migration, rollback and message sizes, to `docs/results.json` |
 | `python scripts/latency.py` | Handshake latency, to `docs/latency.json` |
+| `python scripts/latency.py --sweep --rtt-ms 40` | The certificate size that costs another round trip (needs a delay added first) |
+| `python scripts/brokers.py --nats nats-server` | Key exchange on real NATS, MinIO and Kafka, to `docs/brokers.json` |
 | `python scripts/external_eval.py 3` | The scanner against pinned open-source files (sets 1 to 3; downloads them) |
 
 ## Use
 
 ```
 pqcmig lab lab/pipelines/P1-tls-model-api out/p1        # lab copy with throwaway keys
-pqcmig scan out/p1 --out out/reports                    # CBOM, findings, uncovered files
+pqcmig scan out/p1 --out out/reports                    # CBOM, findings, what was not covered
 pqcmig plan out/p1 --out out/p1-plan.json               # review this file
 pqcmig approve out/p1-plan.json --by "your name"
 pqcmig migrate out/p1 out/p1-plan.json                  # validates after every phase
@@ -43,7 +45,7 @@ pqcmig rollback out/p1 out/p1/.pqcmig/<run>
 
 | Stage | Module | Notes |
 |---|---|---|
-| Discover | `discover.py`, `languages.py`, `cbom.py` | Every finding cites file and line. Files in languages without rules are listed as not covered |
+| Discover | `discover.py`, `languages.py`, `prefilter.py`, `cbom.py` | Every finding cites file and line. Unreadable keys, library defaults and languages without rules are listed as not covered |
 | Classify, prioritise | `assess.py` | Formula and weights are in `data/policy.yaml` |
 | Plan | `plan.py` | Each finding is `auto`, `residual`, `manual` or `blocked`, with a reason |
 | Execute, roll back | `execute.py` | Needs an approval that matches the plan's hash. Snapshot before each phase |
