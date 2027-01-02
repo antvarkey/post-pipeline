@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import openssl
 from . import languages
+from . import names
 from .model import Finding
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pqcmig"}
@@ -27,6 +28,8 @@ PEM = {".pem", ".crt", ".cer", ".key", ".pub"}
 # --- Algorithm names, used on the values of crypto settings --------------------------
 
 HYBRID = re.compile(r"[\w-]*(?:mlkem|sntrup)[\w@.-]*", re.I)
+# ML-DSA signed together with a classical key, as OpenSSH 10.7 does. Safe while either half holds.
+COMPOSITE = re.compile(r"[\w-]*mldsa\d+-(?:ed25519|p\d+)[\w@.-]*", re.I)
 VOCAB = {
     "kex": [
         ("ECDH", re.compile(r"prime256v1|secp(?:256|384|521)r1|(?:Curve)?P-?(?:256|384|521)|x25519|x448|"
@@ -77,7 +80,7 @@ SOURCE_RULES = [
                            r"generateKeyPair(?:Sync)?\(\s*['\"]rsa|\bx509\.SHA\d+WithRSA\w*|padding\.PSS"),
     _p("RSA", "signature", r"[\"'][RP]S(?:256|384|512)[\"']|(?:SigningMethod|SignatureAlgorithm\.)[RP]S\d{3}"),
     _p("ECDSA", "signature", r"\bec\.(?:generate_private_key|ECDSA)|\becdsa\.(?:GenerateKey|Sign\w*)|"
-                             r"getInstance\(\s*\"(?:EC|\w+withECDSA)\"|ECGenParameterSpec\(|generateKeyPair(?:Sync)?\(\s*['\"]ec['\"]"),
+                             r"getInstance\(\s*\"(?:EC|\w+withECDSA)\"|ECGenParameterSpec\(\s*\"|generateKeyPair(?:Sync)?\(\s*['\"]ec['\"]"),
     _p("ECDSA", "signature", r"[\"']ES(?:256|384|512)[\"']|(?:SigningMethod|SignatureAlgorithm\.)ES\d{3}"),
     _p("EDDSA", "signature", r"\bed25519\.(?:GenerateKey|Sign|Ed25519PrivateKey)|Ed25519PrivateKey\.generate"),
     _p("ECDH", "kex", r"\bec\.ECDH\b|\becdh\.(?:P\d+|X25519)\(|tls\.(?:CurveP\d+|X25519)\b|X25519PrivateKey|"
@@ -93,6 +96,7 @@ COMMAND_RULES = [
     _p("ECDSA", "signature", r"ecparam\b|ec_paramgen_curve|ssh-keygen\b.*-t\s*ecdsa|-keyalg\s+EC\b|"
                              r"\bcosign\s+(?:sign|generate-key-pair)", re.I),
     _p("EDDSA", "signature", r"ssh-keygen\b.*-t\s*ed25519|-algorithm\s+ed25519", re.I),
+    _p("ML-DSA", "signature", r"ssh-keygen\b.*-t\s*(?:ssh-)?mldsa", re.I),
     _p("DH", "kex", r"openssl\s+dhparam", re.I),
     _p("SHA1", "hash", r"(?:openssl|req|x509|dgst)\b.*\s-sha1\b|\bsha1sum\b"),
     _p("MD5", "hash", r"\bmd5sum\b|dgst\b.*\s-md5\b"),
@@ -100,7 +104,8 @@ COMMAND_RULES = [
 CONFIG_RULES = [
     _p("RSA", "signature", r"(?:HostKey|IdentityFile)\s+\S*rsa\S*"),
     _p("ECDSA", "signature", r"(?:HostKey|IdentityFile)\s+\S*ecdsa\S*"),
-    _p("EDDSA", "signature", r"(?:HostKey|IdentityFile)\s+\S*ed25519\S*"),
+    _p("EDDSA", "signature", r"(?:HostKey|IdentityFile)\s+(?!\S*mldsa)\S*ed25519\S*"),
+    _p("ML-DSA", "signature", r"(?:HostKey|IdentityFile)\s+\S*mldsa\S*"),
     _p("DH", "kex", r"ssl_dhparam\s+\S+|ssl-dh-param-file\s+\S+"),
     _p("RSA", "pke", r"RSAES_OAEP\w*|RSA-OAEP[\w-]*"),
     _p("EDDSA", "signature", r"openssh_keypair:.*type:\s*ed25519"),
@@ -190,6 +195,9 @@ def _match_vocab(kind: str, value: str) -> list[tuple[str, str, str]]:
             pure = all(h.upper().startswith("MLKEM") and "X25519" not in h.upper() for h in hybrids)
             hits.append(("ML-KEM" if pure else "HYBRID-KEM", "kex", ",".join(hybrids)))
         value = HYBRID.sub(" ", value)
+    if kind == "signature" and (composite := COMPOSITE.findall(value)):
+        hits.append(("ML-DSA", "signature", ",".join(composite)))
+        value = COMPOSITE.sub(" ", value)
     if kind == "cipher":   # "!3DES" and "-RC4" switch a cipher off
         value = re.sub(r"(?<![\w])[!-][\w+-]+", " ", value)
     for family, pattern in VOCAB[kind]:
@@ -210,6 +218,18 @@ def _setting_kind(key: str) -> str | None:
     return None
 
 
+def _repeats_next(lines: list[str], number: int) -> bool:
+    """`name: 'ES256',` right above `value: 'ES256',` is the label of the same option."""
+    label = re.match(r"""\s*(?:name|label|title)\s*:\s*(["'][\w.-]+["']),?\s*$""", lines[number - 1])
+    return bool(label) and number < len(lines) and bool(re.match(r"\s*(?:value|id)\s*:\s*" + re.escape(label[1]), lines[number]))
+
+
+def _ephemeral(lines: list[str], number: int) -> bool:
+    """An EC_KEY that is then handed to a key exchange is ECDH, not ECDSA."""
+    made = re.search(r"(\w+)\s*=\s*EC_KEY_new", lines[number - 1])
+    return bool(made) and bool(re.search(rf"(?:set_tmp_ecdh|ECDH_compute_key)\([^;]*\b{made[1]}\b", "\n".join(lines[number:number + 10])))
+
+
 def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
     raw = path.read_text(encoding="utf-8", errors="replace")
     original, lines = raw.splitlines(), strip_comments(raw, path)
@@ -217,6 +237,7 @@ def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
     rules = {"source": SOURCE_RULES, "shell": COMMAND_RULES + CONFIG_RULES,
              "config": CONFIG_RULES + COMMAND_RULES}[lang]
     findings: dict[tuple, Finding] = {}
+    context = names.Names(lines, path) if lang == "source" else None
     open_list = None   # kind of a setting whose values continue on later lines
 
     for number, line in enumerate(lines, 1):
@@ -226,13 +247,15 @@ def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
         if lang == "source" and languages.IMPORT.match(line) and not re.search("[(=]", line):
             continue   # the use is counted, not the import
         if lang == "source":
+            if number in context.vocabulary | context.labels or _repeats_next(lines, number):
+                continue   # a name for an algorithm; its uses are counted
             line = languages.code_only(line)
         for family, primitive, pattern in rules:
             match = pattern.search(line)
             if match:
                 hits.append((family, primitive, match.group(0).strip(), "pattern"))
         if lang == "source":
-            hits += [(*h, "pattern") for h in languages.match(line, path.suffix, stripped)]
+            hits += [(*h, "pattern") for h in languages.match(line, path.suffix, stripped, context, number)]
             for kind, call in languages.LIST_CALLS:
                 for value in call.findall(line):
                     hits += [(*h, "option") for h in _match_vocab(kind, value)]
@@ -251,6 +274,8 @@ def scan_text(path: Path, rel: str, pipeline: str) -> list[Finding]:
             kind = _setting_kind(key)
             if kind:
                 hits += [(*h, "option") for h in _match_vocab(kind, value)]
+        if lang == "source":
+            hits = [("ECDH", "kex", *h[2:]) if h[0] == "ECDSA" and _ephemeral(lines, number) else h for h in hits]
         for family, primitive, params, detector in hits:
             # One finding per line and family: RSA signing and RSA wrapping on one line are one change.
             findings.setdefault((number, family), Finding(

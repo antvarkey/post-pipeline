@@ -4,7 +4,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 from pathlib import Path
 
-from pqcmig import languages
+from pqcmig import languages, names
 from pqcmig.discover import NO_RULES, SOURCE, scan, strip_comments
 
 POSITIVE = [
@@ -92,6 +92,55 @@ def test_look_alikes_are_silent(tmp_path, suffix, line):
 def test_shared_type_names_are_resolved_by_library(tmp_path):
     for library, family in (("p256::ecdsa::SigningKey", "ECDSA"), ("ed25519_dalek::SigningKey", "EDDSA")):
         assert families(tmp_path, ".rs", f"use {library};\nlet k = SigningKey::generate(&mut r);") == {family}
+
+
+def lines_found(tmp_path, suffix, text, name="a"):
+    (tmp_path / f"{name}{suffix}").write_text(text, encoding="utf-8")
+    return {(f.line, f.family) for f in scan(tmp_path)[0]}
+
+
+CONTEXT = [
+    # A constant named after its algorithm is vocabulary: its uses count. One named after a role is the choice itself.
+    (".scala", 'val RSA = "RSA"\nval g = KeyFactory.getInstance(RSA)', {(2, "RSA")}),
+    (".rb", 'ALGORITHM = "X25519"\nk = OpenSSL::PKey.generate_key(ALGORITHM)', {(1, "ECDH"), (2, "ECDH")}),
+    (".java", 'static final Oid RSA_ID = Oid.OID_1_2_840_113549_1_1_1;\nparse(bytes, RSA_ID);', {(2, "RSA")}),
+    (".kt", 'algorithm = "RSA"\nalgorithm = "EC"\ncrypto.make(algorithm)', {(1, "RSA"), (2, "ECDSA")}),
+    (".java", 'static final String EC = "EC";\nif (name.equals(EC)) log.info("x", EC);', set()),
+    (".go", 'var ids = asn1.ObjectIdentifier{1, 2, 840, 10045, 2, 1}', {(1, "ECDSA")}),
+    # Enclosing functions and classes name the algorithm of a generic call, innermost first.
+    (".cpp", "bool rsaVerify(Key * k)\n{\n    return genericVerify(k);\n}\nbool macVerify(Key * k)\n{\n    return otherVerify(k);\n}", {(3, "RSA")}),
+    (".js", "const ecdsaOk = (() => {\n  sig = crypto.sign(null, d, k);\n})();\nconst ed25519Ok = (() => {\n  sig = crypto.sign(null, d, k);\n})();", {(2, "ECDSA"), (5, "EDDSA")}),
+    (".cs", "class KeyExchangeECDH {\n    void Go() {\n        var s = impl.CalculateAgreement(peer);\n    }\n}", {(3, "ECDH")}),
+    (".rs", "let k = rsa_key_pair_from(der)?;", {(1, "RSA")}),
+    (".c", "EC_KEY *e = EC_KEY_new_by_curve_name(nid);\nSSL_CTX_set_tmp_ecdh(ctx, e);", {(1, "ECDH"), (2, "ECDH")}),
+    # Names that label an algorithm without using it.
+    (".php", "OPENSSL_KEYTYPE_RSA => 'RSA',", set()),
+    (".ts", "{\n  name: 'ES256',\n  value: 'ES256',\n}", {(3, "ECDSA")}),
+    (".h", '#define TXT_ECDHE_RSA "ECDHE-RSA-AES128-SHA"\nint SHA1_Init(SHA_CTX *c);', set()),
+    (".h", '#define DEFAULT_CIPHERS "ECDHE-RSA-AES128-SHA"', {(1, "ECDH")}),
+    (".py", "import crypto\nif isinstance(key, RSAKey):\n    pass", set()),
+    (".rs", 'x.map_err(|e| DecodingError::parse("ECDSA", e)) // crypto', set()),
+]
+
+
+@pytest.mark.parametrize("suffix,text,expected", CONTEXT)
+def test_names_are_followed_within_a_file(tmp_path, suffix, text, expected):
+    assert lines_found(tmp_path, suffix, text) == expected
+
+
+@pytest.mark.parametrize("name,expected", [("KeyExchangeECDH", {"ECDH"}), ("generateEcKeyPair", {"ECDSA"}), ("EdDSA", {"EDDSA"}),
+                                           ("MLDSA65", {"ML-DSA"}), ("decode", set()), ("hmacSHA256", set()), ("rsaOrEcdsa", {"RSA", "ECDSA"})])
+def test_families_in_identifiers(name, expected):
+    assert names.families(name) == expected
+
+
+def test_large_files_are_scanned_in_linear_time(tmp_path):
+    """Per-line lookups used to repeat whole-file searches."""
+    import time
+    (tmp_path / "a.py").write_text("crypto = 1\n" + "value = some_call(first, second) + other  # words\n" * 8000)
+    started = time.perf_counter()
+    scan(tmp_path)
+    assert time.perf_counter() - started < 8
 
 
 def test_every_language_with_rules_has_a_positive_example():
