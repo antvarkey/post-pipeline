@@ -21,7 +21,7 @@ pqcmig = "pqcmig.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-pqcmig = ["data/*.yaml"]
+pqcmig = ["data/*.yaml", "data/*.java"]
 
 [tool.pytest.ini_options]
 markers = ["nginx: runs a real nginx", "ssh: makes live SSH connections"]

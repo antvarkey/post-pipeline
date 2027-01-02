@@ -8,10 +8,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 
-import yaml
-
-from . import lab, validate
+from . import lab, target, validate
 from . import plan as planning
+from .adapters import ADAPTERS
 from .discover import scan
 
 STATE = ".pqcmig"
@@ -63,47 +62,6 @@ def restore(root: Path, manifest: Path) -> None:
         raise ExecutionError("restored files do not match the snapshot")
 
 
-def _replace_line(path: Path, old: str, new: str, line: int) -> None:
-    lines = path.read_text(encoding="utf-8").split("\n")
-    matches = [i for i, text in enumerate(lines) if text == old]
-    if not matches:
-        raise ExecutionError(f"{path.name}: expected line not found")
-    lines[min(matches, key=lambda i: abs(i + 1 - line))] = new
-    path.write_text("\n".join(lines), encoding="utf-8", newline="\n")
-
-
-def apply(root: Path, action: dict) -> set[str]:
-    """Carry out one action. Returns the files it is allowed to have changed."""
-    if action["kind"] == "set_line":
-        _replace_line(root / action["file"], action["old"], action["new"], action["line"])
-        return {action["file"]}
-    if action["kind"] == "issue_cert":
-        spec = next(c for c in lab.pki(root) if c["name"] == action["name"])
-        return {p.relative_to(root).as_posix() for p in lab.issue(root / "certs", spec, action["target"], ".pq")}
-    if action["kind"] == "serve_cert":
-        path, name = root / action["file"], action["name"]
-        lines = path.read_text(encoding="utf-8").split("\n")
-        out = []
-        for text in lines:
-            is_cert = text.split()[:1] in (["ssl_certificate"], ["ssl_certificate_key"]) and f"/{name}." in text
-            if not is_cert or action["mode"] == "hybrid":
-                out.append(text)
-            if is_cert:
-                out.append(text.replace(f"/{name}.", f"/{name}.pq."))
-        path.write_text("\n".join(out), encoding="utf-8", newline="\n")
-        return {action["file"]}
-    if action["kind"] == "dual_sign":
-        path = root / action["file"]
-        config = lab.load_yaml(path)
-        added = {"alg": action["target"], "name": f"{action['name']}.pq"}
-        keep = config["signers"] if action["mode"] == "hybrid" else \
-            [s for s in config["signers"] if s["name"] != action["name"]]
-        config["signers"] = keep + [added]
-        path.write_text(yaml.safe_dump(config, sort_keys=False), encoding="utf-8", newline="\n")
-        return {action["file"]}
-    raise ExecutionError(f"unknown action kind {action['kind']}")
-
-
 def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
             fault: Callable[[Path, int], None] | None = None) -> dict:
     """Run an approved plan. `fault(root, phase)` lets tests break things between apply and validate."""
@@ -114,6 +72,9 @@ def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
     problems = planning.check(plan, root, policy, vulnerable)
     problems += [f"{f} changed since planning" for f, checksum in plan["preconditions"].items()
                  if not (root / f).is_file() or planning.sha256(root / f) != checksum]
+    here = target.installed()
+    problems += [f"this machine has {product} {here.get(product, 'not installed')}, so it cannot check a plan that needs {minimum}"
+                 for product, minimum in plan.get("requires", {}).items() if not target.at_least(here.get(product, "0"), minimum)]
     if problems:
         raise ExecutionError("; ".join(problems))
 
@@ -123,7 +84,8 @@ def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
     run_dir = root / STATE / datetime.now(timezone.utc).strftime("%y%m%d-%H%M%S-%f")   # a retry can follow within a second
     run_dir.mkdir(parents=True)
     audit = Audit(run_dir / "audit.jsonl")
-    audit.write("start", plan=approval["plan_digest"], approver=approval["approver"], mode=plan["mode"])
+    audit.write("start", plan=approval["plan_digest"], approver=approval["approver"], mode=plan["mode"], target=plan["target"],
+                checked_on=here)
     baseline = validate.pipeline(root, plan, policy, 0)
     if not all(c["ok"] for c in baseline):
         audit.write("abort", reason="baseline checks failed", checks=baseline)
@@ -136,7 +98,7 @@ def migrate(root: Path, plan: dict, approval: dict | None, policy: dict,
         before, allowed, error = _tree(root), set(), ""
         try:
             for action in (a for a in plan["actions"] if a["phase"] == phase):
-                allowed |= apply(root, action)
+                allowed |= ADAPTERS[action["system"]].apply(root, action)
                 audit.write("applied", action=action["id"], target=action["target"])
             if fault:
                 fault(root, phase)

@@ -5,3 +5,4 @@ exposure: partner
 sensitivity: confidential
 secrecy_years: 8
 validity_years: 3
+target: {openssh: "10.7"}   # versions on the machines this config runs on

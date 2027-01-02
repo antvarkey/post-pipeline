@@ -5,3 +5,4 @@ exposure: internal
 sensitivity: confidential
 secrecy_years: 7
 validity_years: 2
+target: {nats-server: "2.15"}   # versions on the machines this config runs on

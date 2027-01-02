@@ -5,3 +5,4 @@ exposure: internet
 sensitivity: internal
 secrecy_years: 1
 validity_years: 12
+target: {openssl: "3.5"}   # versions on the machines this config runs on

@@ -5,6 +5,8 @@ from conftest import PIPELINES, make_plan
 
 from pqcmig import plan as planning
 from pqcmig import sshlab
+from pqcmig.adapters import openssh
+from pqcmig.adapters.base import Context
 from pqcmig.discover import scan
 
 
@@ -24,10 +26,13 @@ def _weaken(p): p["actions"][0]["new"] = p["actions"][0]["old"].replace("X25519"
 def _wrong_alg(p): next(a for a in p["actions"] if a["kind"] == "issue_cert")["target"] = "RSA-2048"
 def _drop_item(p): p["items"].pop()
 def _cycle(p): p["actions"][3]["needs"] = [p["actions"][4]["id"]]
+def _other_system(p): p["actions"][0]["system"] = "openssh"
+def _hide_version(p): p["requires"] = {}
+def _other_target(p): p["target"] = {"openssl": "4.0"}
 def _unknown_kind(p): p["actions"][0]["kind"] = "shell"
 
 
-@pytest.mark.parametrize("tamper", [_reorder, _escape, _weaken, _wrong_alg, _drop_item, _cycle, _unknown_kind])
+@pytest.mark.parametrize("tamper", [_reorder, _escape, _weaken, _wrong_alg, _drop_item, _cycle, _unknown_kind, _other_system, _hide_version, _other_target])
 def test_checker_rejects_tampered_plans(build, policy, tamper):
     root = build("P1-tls-model-api")
     plan = make_plan(root, policy)
@@ -61,7 +66,7 @@ def test_ssh_lists_gain_ml_dsa_and_lose_broken_ciphers(build, policy, real_sshd)
 
 
 def test_pq_only_never_removes_the_keys_people_log_in_with(build, policy, real_sshd):
-    assert not any(line.split()[0] in planning.SSH_SIGNATURES for line in _sshd_lines(build("P6-remote-access"), policy, "pq-only"))
+    assert not any(line.split()[0] in openssh.SIGNATURE_LISTS for line in _sshd_lines(build("P6-remote-access"), policy, "pq-only"))
 
 
 @pytest.mark.parametrize("kind,known", [("simulated", sshlab.KEYS), ("sshd", ["ssh-ed25519", "rsa-sha2-512"])])
@@ -72,8 +77,9 @@ def test_ssh_signatures_stay_manual_without_an_openssh_that_can_prove_them(build
 
 
 @pytest.mark.parametrize("value", ["+ssh-rsa", "sk-ssh-ed25519@openssh.com,ssh-ed25519", "ssh-mldsa44-ed25519,ssh-ed25519"])
-def test_ssh_lists_the_lab_cannot_test_are_not_changed(policy, real_sshd, value):
-    assert planning._ssh_list(f"HostKeyAlgorithms {value}", policy["profiles"]["default"], "hybrid") is None
+def test_ssh_lists_the_lab_cannot_test_are_not_changed(build, policy, real_sshd, value):
+    ctx = Context.load(build("P6-remote-access"), policy, "default", "hybrid")
+    assert openssh.algorithm_list(ctx, f"HostKeyAlgorithms {value}") is None
 
 
 def test_certificates_nothing_presents_are_not_claimed(build, policy):
