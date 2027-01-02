@@ -1,0 +1,655 @@
+{
+ "scanner_sha256": "ae701f9ea4264b1fb4ce6bb54e932b388349f880260a584ec8fb8775a3f333ed",
+ "recall": {
+  "value": 0.3,
+  "hits": 21,
+  "total": 70,
+  "ci95": [
+   0.205,
+   0.415
+  ]
+ },
+ "precision": {
+  "value": 0.429,
+  "hits": 21,
+  "total": 49,
+  "ci95": [
+   0.3,
+   0.567
+  ]
+ },
+ "mean_recall_per_file": 0.448,
+ "languages": {
+  ".go": {
+   "recall": {
+    "value": 0.444,
+    "hits": 12,
+    "total": 27,
+    "ci95": [
+     0.276,
+     0.627
+    ]
+   },
+   "precision": {
+    "value": 0.923,
+    "hits": 12,
+    "total": 13,
+    "ci95": [
+     0.667,
+     0.986
+    ]
+   }
+  },
+  ".java": {
+   "recall": {
+    "value": 0.162,
+    "hits": 6,
+    "total": 37,
+    "ci95": [
+     0.077,
+     0.311
+    ]
+   },
+   "precision": {
+    "value": 0.194,
+    "hits": 6,
+    "total": 31,
+    "ci95": [
+     0.092,
+     0.363
+    ]
+   }
+  },
+  ".py": {
+   "recall": {
+    "value": 0.5,
+    "hits": 3,
+    "total": 6,
+    "ci95": [
+     0.188,
+     0.812
+    ]
+   },
+   "precision": {
+    "value": 0.6,
+    "hits": 3,
+    "total": 5,
+    "ci95": [
+     0.231,
+     0.882
+    ]
+   }
+  }
+ },
+ "files": {
+  "certbot-5.12.1.tar.gz/certbot-5.12.1/src/certbot/configuration.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "apache_libcloud-3.9.1.tar.gz/apache_libcloud-3.9.1/libcloud/common/aliyun.py": {
+   "hits": 1,
+   "labelled": 2,
+   "reported": 1,
+   "missed": [
+    [
+     130,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "snowflake_connector_python-5.4.0.tar.gz/snowflake_connector_python-5.4.0/src/snowflake/connector/connection_config.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "python_jose-3.5.0.tar.gz/python_jose-3.5.0/jose/jws.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "twisted-26.10.0.tar.gz/twisted-26.10.0/docs/core/howto/listings/amp/command_client.py": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     36,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "certbot-5.12.1.tar.gz/certbot-5.12.1/src/certbot/_internal/storage.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 2,
+   "missed": [],
+   "false_positives": [
+    [
+     1113,
+     "RSA"
+    ],
+    [
+     1114,
+     "ECDSA"
+    ]
+   ]
+  },
+  "apache_libcloud-3.9.1.tar.gz/apache_libcloud-3.9.1/libcloud/storage/drivers/google_storage.py": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "snowflake_connector_python-5.4.0.tar.gz/snowflake_connector_python-5.4.0/src/snowflake/connector/_internal/_private_key_helper.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "python_jose-3.5.0.tar.gz/python_jose-3.5.0/docs/conf.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "twisted-26.10.0.tar.gz/twisted-26.10.0/src/twisted/mail/_pop3client.py": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     884,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "apache_libcloud-3.9.1.tar.gz/apache_libcloud-3.9.1/libcloud/container/drivers/kubernetes.py": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "v4.35.2.zip/github.com/go-acme/lego/v4@v4.35.2/providers/dns/hyperone/internal/token.go": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 3,
+   "missed": [],
+   "false_positives": [
+    [
+     38,
+     "RSA"
+    ]
+   ]
+  },
+  "v7.4.1.zip/github.com/minio/minio-go/v7@v7.4.1/s3-error.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v1.76.1.zip/github.com/rclone/rclone@v1.76.1/backend/sharefile/upload.go": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [],
+   "false_positives": []
+  },
+  "v1.7.2.zip/github.com/cloudflare/cfssl@v1.7.2/transport/ca/localca/signer.go": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     111,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "v0.31.0.zip/github.com/smallstep/certificates@v0.31.0/ca/adminClient.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v3.1.16.zip/github.com/pion/dtls/v3@v3.1.16/flight3handler.go": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     271,
+     "ECDH"
+    ],
+    [
+     274,
+     "ECDH"
+    ],
+    [
+     287,
+     "ECDH"
+    ],
+    [
+     291,
+     "ECDH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "v4.35.2.zip/github.com/go-acme/lego/v4@v4.35.2/cmd/setup.go": {
+   "hits": 0,
+   "labelled": 6,
+   "reported": 0,
+   "missed": [
+    [
+     103,
+     "RSA"
+    ],
+    [
+     105,
+     "RSA"
+    ],
+    [
+     107,
+     "RSA"
+    ],
+    [
+     109,
+     "RSA"
+    ],
+    [
+     111,
+     "ECDSA"
+    ],
+    [
+     113,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "v7.4.1.zip/github.com/minio/minio-go/v7@v7.4.1/pkg/credentials/sts_client_grants.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v1.76.1.zip/github.com/rclone/rclone@v1.76.1/fs/operations/lsjson.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v1.7.2.zip/github.com/cloudflare/cfssl@v1.7.2/scan/crypto/tls/generate_cert.go": {
+   "hits": 8,
+   "labelled": 9,
+   "reported": 8,
+   "missed": [
+    [
+     61,
+     "EDDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "v0.31.0.zip/github.com/smallstep/certificates@v0.31.0/authority/provisioner/sshpop.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "v3.1.16.zip/github.com/pion/dtls/v3@v3.1.16/internal/ciphersuite/tls_ecdhe_ecdsa_with_aes_128_gcm_sha256.go": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     25,
+     "ECDSA"
+    ],
+    [
+     30,
+     "ECDH"
+    ],
+    [
+     40,
+     "ECDH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "nimbus-jose-jwt-10.11.1-sources.jar/com/nimbusds/jose/crypto/impl/AESKW.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "sshd-core-3.0.0-M8-sources.jar/org/apache/sshd/common/kex/BuiltinDHFactories.java": {
+   "hits": 0,
+   "labelled": 17,
+   "reported": 13,
+   "missed": [
+    [
+     60,
+     "DH"
+    ],
+    [
+     60,
+     "SHA1"
+    ],
+    [
+     79,
+     "DH"
+    ],
+    [
+     79,
+     "SHA1"
+    ],
+    [
+     93,
+     "DH"
+    ],
+    [
+     107,
+     "DH"
+    ],
+    [
+     121,
+     "DH"
+    ],
+    [
+     135,
+     "DH"
+    ],
+    [
+     149,
+     "DH"
+    ],
+    [
+     170,
+     "DH"
+    ],
+    [
+     170,
+     "SHA1"
+    ],
+    [
+     192,
+     "DH"
+    ],
+    [
+     212,
+     "ECDH"
+    ],
+    [
+     226,
+     "ECDH"
+    ],
+    [
+     240,
+     "ECDH"
+    ],
+    [
+     257,
+     "ECDH"
+    ],
+    [
+     292,
+     "ECDH"
+    ]
+   ],
+   "false_positives": [
+    [
+     650,
+     "DH"
+    ],
+    [
+     651,
+     "DH"
+    ],
+    [
+     652,
+     "DH"
+    ],
+    [
+     653,
+     "DH"
+    ],
+    [
+     654,
+     "DH"
+    ],
+    [
+     655,
+     "DH"
+    ],
+    [
+     656,
+     "DH"
+    ],
+    [
+     657,
+     "DH"
+    ],
+    [
+     658,
+     "DH"
+    ],
+    [
+     659,
+     "ECDH"
+    ],
+    [
+     660,
+     "ECDH"
+    ],
+    [
+     661,
+     "ECDH"
+    ],
+    [
+     662,
+     "ECDH"
+    ]
+   ]
+  },
+  "undertow-core-2.4.4.Final-sources.jar/io/undertow/websockets/client/WebSocket13ClientHandshake.java": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "netty-handler-5.0.0.Alpha2-sources.jar/io/netty/handler/ssl/SslHandler.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "tomcat-coyote-11.0.30-sources.jar/org/apache/tomcat/util/net/TLSClientHelloExtractor.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "activemq-broker-6.4.1-sources.jar/org/apache/activemq/transport/nio/AutoInitNioSSLTransport.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "nimbus-jose-jwt-10.11.1-sources.jar/com/nimbusds/jose/proc/JWSAlgorithmFamilyJWSKeySelector.java": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     116,
+     "ECDSA"
+    ],
+    [
+     116,
+     "RSA"
+    ],
+    [
+     121,
+     "RSA"
+    ],
+    [
+     124,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "sshd-core-3.0.0-M8-sources.jar/org/apache/sshd/core/CoreModuleProperties.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "undertow-core-2.4.4.Final-sources.jar/io/undertow/security/impl/DigestAuthenticationMechanism.java": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 3,
+   "missed": [],
+   "false_positives": [
+    [
+     190,
+     "MD5"
+    ]
+   ]
+  },
+  "netty-handler-5.0.0.Alpha2-sources.jar/io/netty/handler/ssl/JdkSslContext.java": {
+   "hits": 3,
+   "labelled": 13,
+   "reported": 3,
+   "missed": [
+    [
+     111,
+     "ECDH"
+    ],
+    [
+     112,
+     "ECDH"
+    ],
+    [
+     114,
+     "ECDH"
+    ],
+    [
+     116,
+     "RSA"
+    ],
+    [
+     117,
+     "RSA"
+    ],
+    [
+     119,
+     "RSA"
+    ],
+    [
+     120,
+     "3DES"
+    ],
+    [
+     120,
+     "RSA"
+    ],
+    [
+     121,
+     "RC4"
+    ],
+    [
+     121,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "tomcat-coyote-11.0.30-sources.jar/org/apache/tomcat/util/net/openssl/ciphers/OpenSSLCipherConfigurationParser.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 11,
+   "missed": [],
+   "false_positives": [
+    [
+     267,
+     "MD5"
+    ],
+    [
+     271,
+     "SHA1"
+    ],
+    [
+     401,
+     "RSA"
+    ],
+    [
+     402,
+     "RSA"
+    ],
+    [
+     404,
+     "RSA"
+    ],
+    [
+     412,
+     "ECDH"
+    ],
+    [
+     428,
+     "ECDSA"
+    ],
+    [
+     429,
+     "ECDSA"
+    ],
+    [
+     434,
+     "DH"
+    ],
+    [
+     618,
+     "ECDSA"
+    ],
+    [
+     640,
+     "RSA"
+    ]
+   ]
+  },
+  "nimbus-jose-jwt-10.11.1-sources.jar/com/nimbusds/jwt/util/DateUtils.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  }
+ }
+}
