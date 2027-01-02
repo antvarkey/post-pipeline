@@ -4,6 +4,9 @@
 # Labelled by hand before the scanner was run on them, by the rule of set 3. It is also read this way: a table that turns a
 # configured name into an algorithm counts, as it does in set 3, and turning a key into bytes does not. One drawn file is left
 # out, vector's cipher_policy.rs: most of its 408 candidate lines are tests of cipher names, which the rule does not settle.
+#
+# Two labels were corrected after docs/heldout-run-5.json was recorded: six RSA lines were missing in KeychainClientCertSigner.swift,
+# and the SHA-1 in an SSH key exchange name was counted in ssh.go, which the other sets do not do. That record keeps the old labels.
 - repo: ansible/ansible
   commit: 89219f0982e82dfcdc2b47c58cd5d3f49ac37c44
   path: lib/ansible/modules/get_url.py
@@ -253,7 +256,7 @@
   commit: 77f1c8c1556ad00547e9d94ca259bc1e8c740644
   path: util/git/ssh.go
   sha256: d89c8f5fd70eef9136e858199179927eeeccde117c52f3ac6db6959bee0f44a2
-  labels: {ECDH: [15, 16, 17, 18, 19, 28, 29, 30], DH: [20, 21, 22, 31, 32], SHA1: [22]}
+  labels: {ECDH: [15, 16, 17, 18, 19, 28, 29, 30], DH: [20, 21, 22, 31, 32]}
 - repo: hashicorp/vault
   commit: 8daa387cc473dbca4749ec00602b6d16f98a5235
   path: vault/ha.go
@@ -373,4 +376,4 @@
   commit: 52cb514ff9b61820d948d854e3c998766ed8cec7
   path: BitwardenShared/Core/Platform/Services/KeychainClientCertSigner.swift
   sha256: 45286480849c8c011449fc5c677d1c1793b118ebd891d4493ed1d4b207080d2b
-  labels: {RSA: [108], ECDSA: [112, 113, 136, 137]}
+  labels: {RSA: [108, 130, 131, 132, 133, 134, 135], ECDSA: [112, 113, 136, 137]}

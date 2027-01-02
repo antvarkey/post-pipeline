@@ -34,8 +34,8 @@ def test_migrated_configs_are_checked_over_live_sessions(build, policy, mode):
     root = build("P6-remote-access")
     plan = make_plan(root, policy, mode=mode)
     result = execute.migrate(root, plan, planning.approve(plan, "test"), policy)
+    assert result["status"] == "migrated", result.get("failed", result)
     live = [c for c in result["checks"] if "live session" in c["check"]]
-    assert result["status"] == "migrated"
     assert {c["check"].split(":")[0] for c in live} == {"sshd_config", "ssh_config"}
     assert {c["detail"]["kex"] for c in live} == {PQ, NTRU}
 

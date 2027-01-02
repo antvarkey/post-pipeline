@@ -53,7 +53,7 @@ CSHARP = [
     _r("RSA", "signature", r"\bRSA(?:CryptoServiceProvider|Cng|OpenSsl)?\.Create\(", r"\bnew\s+RSA(?:CryptoServiceProvider|Cng|OpenSsl|PKCS1\w+|OAEP\w+)\(",
        r"\bSecurityAlgorithms\.Rsa\w+", r"\bRSA(?:Encryption|Signature)Padding\.", r"\bRSA(?:Encryption|Signature)PaddingMode\.",
        r"\.GetRSA(?:Private|Public)Key\(", r"\bXmlDsigRSA\w+", r"\bnew\s+(?:Rsa\w+(?:Generator|Engine|Signer)|Pkcs1Encoding|OaepEncoding|PssSigner)\(",
-       r"(?i:\b\w*rsa\w*)\.(?:Sign|Verify|Encrypt|Decrypt)\w*\(", r"\"[\w/-]*withRSA\w*\"", r"\(RSA(?:CryptoServiceProvider|Cng)?\)\s*\w", r"\bJwsAlgorithm\.[RP]S\d+"),
+       r"(?i:\b\w*rsa\w*)\.(?:Sign|Verify|(?:En|De)crypt(?!With)|Import(?:Parameters|FromPem|RSA|Pkcs8|Subject|Encrypted))\w*\(", r"\"[\w/-]*withRSA\w*\"", r"\(RSA(?:CryptoServiceProvider|Cng)?\)\s*\w", r"\bJwsAlgorithm\.[RP]S\d+"),
     _r("ECDSA", "signature", r"\bECDsa(?:Cng|OpenSsl)?\.Create\(", r"\bnew\s+ECDsa(?:Cng|OpenSsl|Signer)\(", r"\bSecurityAlgorithms\.Ecdsa\w+",
        r"\.GetECDsa(?:Private|Public)Key\(", r"(?i:\b\w*ecdsa\w*)\.(?:Sign|Verify)\w*\(", r"\"[\w-]*withECDSA\"", r"\bCngAlgorithm\.ECDsa\w*"),
     _r("ECDH", "kex", r"\bECDiffieHellman(?:Cng|OpenSsl)?\.Create\(", r"\bnew\s+(?:ECDiffieHellman\w+|ECDH\w*Agreement|X25519Agreement)\(",
@@ -69,6 +69,8 @@ CSHARP = [
 ]
 
 RUST = [
+    _r("RSA", "signature", r"\b(?:Private|Public)Key::(?:new|from)\w*\(", needs=r"\brsa::"),
+    _r("DH", "kex", r"\b(?:PrivateKey::new\(|\w+\.compute_(?:public_key|shared_secret)\()", needs=r"\bDiffieHellman\b"),
     _r("RSA", "signature", r"\bRsaPrivateKey::(?:new|from)\w*", r"\bRsa::(?:generate|private_key|public_key|from)\w*", r"\bRSA_P(?:KCS1|SS)_\w+",
        r"\bOaep::new\w*", r"\bPkcs1v15(?:Sign|Encrypt)\b(?!\s*[,;}])", r"\bRsaKeyPair::(?:from|generate|new)\w*", r"\bAlgorithm::[RP]S\d+", r"\bPKey::from_rsa\(",
        r"\bPadding::PKCS1\w*", r"\bSignatureScheme::RSA_\w+", r"\bPKCS_RSA_\w+", r"\bSigAlg::Rsa\w*"),
@@ -83,12 +85,13 @@ RUST = [
        r"\bEphemeralPrivateKey::generate\(", r"\bPKey::generate_x(?:25519|448)\(", r"\bkx_group::(?:X25519|SECP\d+R1)\b(?!MLKEM)", r"\bx25519\(",
        r"\bdiffie_hellman\(", r"\bMontgomeryPoint::\w+\(", r"\.mul_(?:base_)?clamped\("),
     _r("DH", "kex", r"\bDh::(?:get|params|generate|from)\w*\(", r"\bset_tmp_dh\("),
-    _r("SHA1", "hash", r"\bSha1::(?:new|digest|default)\w*", r"\bMessageDigest::sha1\(", r"\bSHA1_FOR_LEGACY\w*", r"\bsha1::\w+\("),
+    _r("SHA1", "hash", r"\bSha1::(?:new|digest|default)\w*", r"\bMessageDigest::sha1\(", r"\b(?:HMAC_)?SHA1_FOR_LEGACY\w*", r"\bsha1::\w+\("),
     _r("MD5", "hash", r"\bMd5::(?:new|digest|default)\w*", r"\bMessageDigest::md5\(", r"\bmd5::compute\("),
     _r("TLS-LEGACY", "protocol", r"\bSslVersion::(?:TLS1(?:_1)?|SSL3)\b", r"\bProtocol::(?:Tlsv1[01]|Sslv3)\b(?!\)?\s*=>)", r"\bVersion::TLS_1_[01]\b"),
 ]
 
 RUBY = [
+    _r("SHA1", "hash", r"(?<![\w:\[]):sha1\s*,"), _r("MD5", "hash", r"(?<![\w:\[]):md5\s*,"),
     _r("RSA", "signature", r"\bPKey::RSA(?:\.(?:new|generate)|\()", r"\.(?:public|private)_(?:en|de)crypt\b", r"generate_key\(\s*['\"]RSA",
        r"\bRSA_(?:PKCS1|NO)_\w*PADDING\b", r"\.sign_pss\b|\.verify_pss\b"),
     _r("ECDSA", "signature", r"\bPKey::EC\.(?:new|generate)", r"\.dsa_(?:sign|verify)_asn1\b", r"generate_key\(\s*['\"]EC['\"]", r"\bEC::Group\.new"),
@@ -115,6 +118,8 @@ PHP = [
 ]
 
 SWIFT = [
+    _r("RSA", "signature", r"(?:[=\[(:,]|\breturn)\s*\.rsaP(?:kcs1|ss)\w*"), _r("ECDSA", "signature", r"(?:[=\[(:,]|\breturn)\s*\.ecdsaP\d+\w*"),
+    _r("EDDSA", "signature", r"(?:[=\[(:,]|\breturn)\s*\.ed25519\b"), _r("SHA1", "hash", r"(?:[=\[(:,]|\breturn)\s*\.sha1\b"), _r("MD5", "hash", r"(?:[=\[(:,]|\breturn)\s*\.md5\b"),
     _r("RSA", "signature", r"\bkSecAttrKeyTypeRSA\b", r"\.rsa(?:Signature|Encryption)\w*", r"\b_?RSA\.(?:Signing|Encryption)\.\w+(?:\.init)?\(", r"\bkSecPaddingPKCS1\w*"),
     _r("ECDSA", "signature", r"\bP(?:256|384|521)\.Signing\.\w+\s*\(", r"\bkSecAttrKeyTypeEC\w*", r"\.ecdsaSignature\w*"),
     _r("EDDSA", "signature", r"\bCurve25519\.Signing\.\w+\s*\("),
@@ -125,12 +130,12 @@ SWIFT = [
 ]
 
 JVM = [
-    _r("RSA", "signature", r"\bRSAKeyGenParameterSpec\(", r"getInstance\(\s*(?:\w+\.)*RSA\w*\s*[,)]", r"\bnew\s+RSA(?:Engine|DigestSigner|Key\.Builder)\(", r"\bRSAKeyPairGenerator\(", r"\bnew\s+RSA\w+Spec\(", r"\bgetKey(?:PairGenerator|Factory)\([\w.]*RSA\w*\)", r"\bSSH_RSA\b(?!\s*[.=])", r"\bRSA_SHA\d+_\w+", r"\bJWSAlgorithm\.[RP]S\d+", r"\bJWEAlgorithm\.RSA\w+", r"\bJwtAlgorithm\.[RP]S\d+",
+    _r("RSA", "signature", r"\bRSAKeyGenParameterSpec\(", r"getInstance\(\s*(?:\w+\.)*(?i:rsa)\w*(?:\.\w+\(\))?\s*[,)]", r"\bnew\s+RSA(?:Engine|DigestSigner|Key\.Builder)\(", r"\bRSAKeyPairGenerator\(", r"\bnew\s+RSA\w+Spec\(", r"\bgetKey(?:PairGenerator|Factory)\([\w.]*RSA\w*\)", r"\bSSH_RSA\b(?!\s*[.=])", r"\bRSA_SHA\d+_\w+", r"\bJWSAlgorithm\.[RP]S\d+", r"\bJWEAlgorithm\.RSA\w+", r"\bJwtAlgorithm\.[RP]S\d+",
        r"\bAlgorithm\.RSA\d+\("),
-    _r("ECDSA", "signature", r"\bJWSAlgorithm\.ES\d+", r"\bJwtAlgorithm\.ES\d+", r"\bAlgorithm\.ECDSA\d+\(", r"getInstance\(\s*\"ECDSA\""),
+    _r("ECDSA", "signature", r"\bJWSAlgorithm\.ES\d+", r"\bJwtAlgorithm\.ES\d+", r"\bAlgorithm\.ECDSA\d+\(", r"getInstance\(\s*\"ECDSA\"", r"(?:[(,]|\breturn)\s*\"EC\"\s*[,);]"),
     _r("EDDSA", "signature", r"getInstance\(\s*\"(?:EdDSA|Ed25519|Ed448)\"", r"\bJWSAlgorithm\.EdDSA\b", r"\bEd25519Signer\("),
-    _r("ECDH", "kex", r"getInstance\(\s*\"X448\"", r"\bJWEAlgorithm\.ECDH\w+"),
-    _r("DSA", "signature", r"getInstance\(\s*\"(?:DSA|\w+withDSA)\""),
+    _r("ECDH", "kex", r"getInstance\(\s*\"X448\"", r"\bJWEAlgorithm\.ECDH\w+", r"[(,]\s*\"XDH\"\s*[,)]"),
+    _r("DSA", "signature", r"getInstance\(\s*\"(?:DSA|\w+withDSA)\"", r"[(,]\s*\"DSA\"\s*[,)]"),
     _r("TLS-LEGACY", "protocol", r"getInstance\(\s*\"(?:TLSv1(?:\.1)?|SSLv?[23]?)\""),
 ]
 
@@ -146,16 +151,23 @@ JAVASCRIPT = [
 _CRYPTO = r"(?i:openssl|crypto|keypair|key_pair|keyfactory|signature|\bjwt|\bpkey|\bssh)"
 _VERB = r"\w*(?:\(\))?(?:\.|->|::)_?(?:signature|sign|verify|encrypt|decrypt|derive)\w*\("
 _KEYED = r"(?i:\b(?:key_?|sig\w*_?)?(?:type|alg|algo|algorithm)\b[^'\"\n]{0,12}(?:['\"]|\s:)"
+_DIGEST = r"(?i:digest|hash|checksum|hmac|crypto|\bssh|signature)"
+_HASHED = r"(?i:\b\w*(?:hash|digest|alg|hmac|checksum)\w*['\"]?\s*(?:[:=(]|=>)\s*['\"]"
 COMMON = [
-    _r("RSA", "signature", r"(?i:\b\w*rsa)" + _VERB, r"['\"](?:RSA|RSA-PSS|[RP]S(?:256|384|512)|(?:SHA-?\d+|MD5)withRSA|ssh-rsa|rsa-sha2-\d+)['\"]",
+    _r("RSA", "signature", r"(?i:\b\w*rsa)" + _VERB, r"['\"](?:RSA|RSA-PSS|RSASSA-PSS|[RP]S(?:256|384|512)|(?:SHA-?\d+|MD5)withRSA|ssh-rsa|rsa-sha2-\d+)['\"]",
        _KEYED + r"rsa\b)", r"(?i:\bsha_?\d+_?with_?rsa\w*)", needs=_CRYPTO),
     _r("ECDSA", "signature", r"(?i:\b\w*(?:ecdsa|p256|p384|p521))" + _VERB, r"['\"](?:ECDSA|ES(?:256K?|384|512)|SHA-?\d+withECDSA|ecdsa-sha2-\w+)['\"]",
        r"(?<![=!<>])=\s*['\"](?:EC|prime256v1|secp\d+[rk]1)['\"]", _KEYED + r"(?:ec|ecdsa)\b)", r"(?i:\b(?:sha_?\d+_?with_?ecdsa|ecdsa_?with_?sha_?\d+)\b)", needs=_CRYPTO),
     _r("EDDSA", "signature", r"(?i:\b\w*ed(?:25519|dsa))" + _VERB, r"['\"](?:EdDSA|Ed25519|Ed448|ED25519|ssh-ed25519)['\"]", _KEYED + r"ed25519\b)", needs=_CRYPTO),
     _r("ECDH", "kex", r"(?i:\b\w*(?:ecdh|x25519))" + _VERB, r"['\"](?:ECDH|X25519|X448|ecdh-sha2-\w+|curve25519-sha256(?:@libssh\.org)?)['\"]", needs=_CRYPTO),
     _r("DH", "kex", r"['\"]diffie-hellman-group[\w-]+['\"]"),
-    _r("SHA1", "hash", r"['\"](?:SHA-?1|hmac-sha1[\w@.-]*)['\"]", r"(?i:\bsha_?1_?with_?\w+)", needs=_CRYPTO),
-    _r("MD5", "hash", r"['\"](?:MD5|hmac-md5[\w@.-]*)['\"]", needs=_CRYPTO + r"|(?i:digest)"),
+    _r("RSA", "signature", r"\b[A-Z]\w*(?:\.|::)[RP]S(?:256|384|512)\b", r"\bTLS_RSA_WITH_\w+(?!\w|\s*=[^=>])"),
+    _r("ECDSA", "signature", r"\b[A-Z]\w*(?:\.|::)ES(?:256K?|384|512)\b"), _r("EDDSA", "signature", r"\b[A-Z]\w*(?:\.|::)EdDSA\b", r"\b\w*Algorithm(?:\.|::)Ed25519\b"),
+    _r("ECDH", "kex", r"\bTLS_ECDHE_\w+(?!\w|\s*=[^=>])"), _r("DH", "kex", r"\bTLS_DHE_\w+_WITH_\w+(?!\w|\s*=[^=>])"),
+    _r("SHA1", "hash", r"\b[A-Z]\w*(?:(?:\.|::)(?:SHA_?1|Sha1)|::sha1)\b(?!::|\()", r"[(,]\s*[A-Z][A-Z\d_]*_SHA1\s*[,)]", _HASHED + r"sha-?1['\"])", needs=_DIGEST),
+    _r("MD5", "hash", r"\b[A-Z]\w*(?:(?:\.|::)(?:MD5|Md5)|::md5)\b(?!::|\()", r"[(,]\s*[A-Z][A-Z\d_]*_MD5\s*[,)]", _HASHED + r"md5['\"])", needs=_DIGEST),
+    _r("SHA1", "hash", r"['\"](?:SHA-?1|hmac-sha1[\w@.-]*)['\"]", r"(?i:\bsha_?1_?with_?\w+)", needs=_DIGEST),
+    _r("MD5", "hash", r"['\"](?:MD5|hmac-md5[\w@.-]*)['\"]", needs=_DIGEST),
     _r("TLS-LEGACY", "protocol", r"(?i:['\"](?:TLSv1(?:[._][01])?|TLS1[._][01]|SSLv[23])['\"])"),
 ]
 
@@ -172,6 +184,7 @@ GO = [
 ]
 
 PYTHON = [
+    _r("TLS-LEGACY", "protocol", r"\bSSL\.(?:TLS1(?:_1)?|SSL[23])_VERSION\b"), _r("ECDH", "kex", r"\.set_tmp_ecdh\("), _r("DH", "kex", r"(?:\.|_)set_tmp_dh\("),
     _r("RSA", "signature", r"\bPKCS1v15\(", r"\bPKCS1_(?:OAEP|v1_5|PSS)\.new", r"\bpkcs1_15\.new", r"\bpss\.new\(", r"\bRSA\.(?:import_key|importKey|construct)\("),
     _r("ECDSA", "signature", r"(?<!\.)\bECDSA\(", r"\bec\.SECP\d+\w+\(", r"\bECC\.(?:generate|import_key)\(", r"\bDSS\.new\(", r"\bECDSAKey\b",
        r"\becdsa\.(?:SigningKey|VerifyingKey)\."),
@@ -203,15 +216,37 @@ PROSE = re.compile(r"\"(?:[^\"\\\n]|\\.)*\"|'(?:[^'\\\n]|\\.)*'")
 COMPARED = re.compile(r"(?:===?|!==?)\s*\(?\s*(?:\"[^\"]*\"|'[^']*'|[\w:.$]+(?![\w:.$(]))")
 
 
-def code_only(line: str) -> str:
-    """Drop what names an algorithm without using it: messages (strings with spaces) and comparisons."""
-    line = PROSE.sub(lambda m: m[0] if not re.search(r"[\w).:,] \w", m[0]) else '""', line)
-    line = re.sub(r"^\s*case\b[^:]*:", "", line)
-    return COMPARED.sub("==", line)
+_ARGS = r"\((?:[^()]|\([^()]*\))*\)"
+_COMPARE = r"\.(?:equals\w*|Equals|equal\?|eql\?|contentEquals|startsWith|StartsWith|endsWith|EndsWith|contains|Contains|includes|has)"
+COMPARES = re.compile(rf"(?:\"[^\"]*\"|[\w.]+(?=\.))?{_COMPARE}{_ARGS}")
+# What is named in an error or a log line is not used there.
+MESSAGE = re.compile(r"(?i)(?:\b|_)(?:err(?:or|msg)?\w*|fail\w*|warn\w*|log(?:ger)?|throw|raise|panic|printf?|println|debug|abort)\b[\w.:!]*[ (]|\b(?:failed|error|err)\w*\(")
+COMPARE_HINT = re.compile(r"qual|eql|With\(|ontains|ncludes|has\(")
+CASE = re.compile(r"^\s*case\b[^:]*:")
+SENTENCE = re.compile(r"[\w).:,] \w")
+ARM = re.compile(r"^[^(){}=]*?(?:->|=>)")
+
+
+def code_only(line: str, suffix: str = "") -> str:
+    """Drop what names an algorithm without using it: messages, comparisons and the patterns of a switch."""
+    if not line or line.isspace():
+        return line
+    quoted = '"' in line or "'" in line
+    if quoted:
+        line = PROSE.sub(lambda m: '""' if SENTENCE.search(m[0]) else m[0], line)
+    if "case" in line:
+        line = CASE.sub("", line)
+    if suffix in {".rs", ".kt", ".scala"} and ("->" in line or "=>" in line):
+        line = ARM.sub("", line)
+    if "(" in line and COMPARE_HINT.search(line):
+        line = COMPARES.sub("", line)
+    if quoted and (message := MESSAGE.search(line)):
+        line = line[:message.end()] + PROSE.sub('""', line[message.end():])
+    return COMPARED.sub("==", line) if "==" in line or "!=" in line else line
 
 
 # key.sign(...) names no algorithm. If the file mentions only one signature family, it is that one.
-GENERIC = re.compile(r"(?i)(?:\b|@|\$|_)\w*(?:key|signer|verifier|crypto)\w*(?:\.|->)(?:sign|verify|try_?sign|create_?signature|verify_?signature)\w*\(")
+GENERIC = re.compile(r"(?i)(?:\b|@|\$|_)\w*(?:key|signer|verifier|crypto|signature|builder)\w*(?:\.|->)(?:sign|verify|try_?sign|create_?signature|verify_?signature)\w*\(")
 SIGNERS = {"RSA": re.compile(r"(?i)rsa(?!ge|l\b)"), "ECDSA": re.compile(r"(?i)ecdsa|\bEC\b"), "EDDSA": re.compile(r"(?i)ed25519|eddsa"),
            "ML-DSA": re.compile(r"(?i)ml_?-?dsa")}
 

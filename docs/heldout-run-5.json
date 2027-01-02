@@ -1,0 +1,1459 @@
+{
+ "scanner_sha256": "544356915f41a2abc63b168d16903b63f78103ee6da12a476aab3464bc31af11",
+ "recall": {
+  "value": 0.384,
+  "hits": 78,
+  "total": 203,
+  "ci95": [
+   0.32,
+   0.453
+  ]
+ },
+ "precision": {
+  "value": 0.716,
+  "hits": 78,
+  "total": 109,
+  "ci95": [
+   0.625,
+   0.792
+  ]
+ },
+ "mean_recall_per_file": 0.406,
+ "languages": {
+  ".c": {
+   "recall": {
+    "value": 0.333,
+    "hits": 6,
+    "total": 18,
+    "ci95": [
+     0.163,
+     0.563
+    ]
+   },
+   "precision": {
+    "value": 0.75,
+    "hits": 6,
+    "total": 8,
+    "ci95": [
+     0.409,
+     0.929
+    ]
+   }
+  },
+  ".cpp": {
+   "recall": {
+    "value": 0.0,
+    "hits": 0,
+    "total": 3,
+    "ci95": [
+     0,
+     0.562
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".cs": {
+   "recall": {
+    "value": 0.333,
+    "hits": 7,
+    "total": 21,
+    "ci95": [
+     0.172,
+     0.546
+    ]
+   },
+   "precision": {
+    "value": 0.538,
+    "hits": 7,
+    "total": 13,
+    "ci95": [
+     0.291,
+     0.768
+    ]
+   }
+  },
+  ".go": {
+   "recall": {
+    "value": 0.971,
+    "hits": 33,
+    "total": 34,
+    "ci95": [
+     0.851,
+     0.995
+    ]
+   },
+   "precision": {
+    "value": 0.943,
+    "hits": 33,
+    "total": 35,
+    "ci95": [
+     0.814,
+     0.984
+    ]
+   }
+  },
+  ".java": {
+   "recall": {
+    "value": 0.647,
+    "hits": 11,
+    "total": 17,
+    "ci95": [
+     0.413,
+     0.827
+    ]
+   },
+   "precision": {
+    "value": 0.5,
+    "hits": 11,
+    "total": 22,
+    "ci95": [
+     0.307,
+     0.693
+    ]
+   }
+  },
+  ".kt": {
+   "recall": {
+    "value": 0.0,
+    "hits": 0,
+    "total": 41,
+    "ci95": [
+     0,
+     0.086
+    ]
+   },
+   "precision": {
+    "value": null,
+    "hits": 0,
+    "total": 0,
+    "ci95": [
+     0.0,
+     1.0
+    ]
+   }
+  },
+  ".php": {
+   "recall": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 3,
+    "total": 3,
+    "ci95": [
+     0.438,
+     1
+    ]
+   }
+  },
+  ".py": {
+   "recall": {
+    "value": 0.111,
+    "hits": 3,
+    "total": 27,
+    "ci95": [
+     0.039,
+     0.281
+    ]
+   },
+   "precision": {
+    "value": 0.5,
+    "hits": 3,
+    "total": 6,
+    "ci95": [
+     0.188,
+     0.812
+    ]
+   }
+  },
+  ".rb": {
+   "recall": {
+    "value": 0.6,
+    "hits": 6,
+    "total": 10,
+    "ci95": [
+     0.313,
+     0.832
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 6,
+    "total": 6,
+    "ci95": [
+     0.61,
+     1.0
+    ]
+   }
+  },
+  ".rs": {
+   "recall": {
+    "value": 0.267,
+    "hits": 4,
+    "total": 15,
+    "ci95": [
+     0.109,
+     0.52
+    ]
+   },
+   "precision": {
+    "value": 0.8,
+    "hits": 4,
+    "total": 5,
+    "ci95": [
+     0.376,
+     0.964
+    ]
+   }
+  },
+  ".swift": {
+   "recall": {
+    "value": 0.444,
+    "hits": 4,
+    "total": 9,
+    "ci95": [
+     0.189,
+     0.733
+    ]
+   },
+   "precision": {
+    "value": 0.4,
+    "hits": 4,
+    "total": 10,
+    "ci95": [
+     0.168,
+     0.687
+    ]
+   }
+  },
+  ".ts": {
+   "recall": {
+    "value": 0.2,
+    "hits": 1,
+    "total": 5,
+    "ci95": [
+     0.036,
+     0.624
+    ]
+   },
+   "precision": {
+    "value": 1.0,
+    "hits": 1,
+    "total": 1,
+    "ci95": [
+     0.207,
+     1
+    ]
+   }
+  }
+ },
+ "files": {
+  "ansible/ansible/lib/ansible/modules/get_url.py": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     665,
+     "SHA1"
+    ],
+    [
+     676,
+     "SHA1"
+    ],
+    [
+     725,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "ansible/ansible/lib/ansible/plugins/filter/core.py": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     352,
+     "SHA1"
+    ],
+    [
+     365,
+     "MD5"
+    ],
+    [
+     825,
+     "MD5"
+    ],
+    [
+     827,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "ansible/ansible/lib/ansible/utils/hashing.py": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     34,
+     "SHA1"
+    ],
+    [
+     43,
+     "SHA1"
+    ],
+    [
+     79,
+     "MD5"
+    ],
+    [
+     85,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "saltstack/salt/salt/client/ssh/wrapper/x509_v2.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "saltstack/salt/salt/utils/hashutils.py": {
+   "hits": 2,
+   "labelled": 3,
+   "reported": 2,
+   "missed": [
+    [
+     143,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "saltstack/salt/salt/states/ssh_known_hosts.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "mitmproxy/mitmproxy/mitmproxy/connection.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 3,
+   "missed": [],
+   "false_positives": [
+    [
+     32,
+     "TLS-LEGACY"
+    ],
+    [
+     33,
+     "TLS-LEGACY"
+    ],
+    [
+     34,
+     "TLS-LEGACY"
+    ]
+   ]
+  },
+  "mitmproxy/mitmproxy/mitmproxy/proxy/layers/tls.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "mitmproxy/mitmproxy/mitmproxy/net/tls.py": {
+   "hits": 0,
+   "labelled": 5,
+   "reported": 0,
+   "missed": [
+    [
+     49,
+     "TLS-LEGACY"
+    ],
+    [
+     50,
+     "TLS-LEGACY"
+    ],
+    [
+     51,
+     "TLS-LEGACY"
+    ],
+    [
+     176,
+     "ECDH"
+    ],
+    [
+     292,
+     "DH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "django/django/django/db/models/functions/__init__.py": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "django/django/django/db/backends/sqlite3/_functions.py": {
+   "hits": 1,
+   "labelled": 4,
+   "reported": 1,
+   "missed": [
+    [
+     76,
+     "SHA1"
+    ],
+    [
+     414,
+     "MD5"
+    ],
+    [
+     460,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "django/django/django/utils/cache.py": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     125,
+     "MD5"
+    ],
+    [
+     356,
+     "MD5"
+    ],
+    [
+     368,
+     "MD5"
+    ],
+    [
+     380,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "bitwarden/server/src/Core/Auth/Services/Implementations/WebAuthnAlgorithmPolicy.cs": {
+   "hits": 0,
+   "labelled": 10,
+   "reported": 0,
+   "missed": [
+    [
+     39,
+     "EDDSA"
+    ],
+    [
+     40,
+     "ECDSA"
+    ],
+    [
+     41,
+     "ECDSA"
+    ],
+    [
+     42,
+     "ECDSA"
+    ],
+    [
+     43,
+     "RSA"
+    ],
+    [
+     44,
+     "RSA"
+    ],
+    [
+     45,
+     "RSA"
+    ],
+    [
+     46,
+     "RSA"
+    ],
+    [
+     47,
+     "RSA"
+    ],
+    [
+     48,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "bitwarden/server/src/SharedWeb/Certificates/IdentityCertificateSlots.cs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "bitwarden/server/bitwarden_license/src/Sso/Utilities/Saml2/Saml2EncryptedAssertionInspector.cs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "jellyfin/jellyfin/src/Jellyfin.LiveTv/Listings/SchedulesDirectCachedDay.cs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "jellyfin/jellyfin/MediaBrowser.Common/Extensions/BaseExtensions.cs": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "jellyfin/jellyfin/src/Jellyfin.LiveTv/Listings/SchedulesDirectDtos/ProgramDto.cs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "PowerShell/PowerShell/src/System.Management.Automation/security/CatalogHelper.cs": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 2,
+   "missed": [
+    [
+     129,
+     "SHA1"
+    ]
+   ],
+   "false_positives": [
+    [
+     78,
+     "SHA1"
+    ],
+    [
+     544,
+     "SHA1"
+    ]
+   ]
+  },
+  "PowerShell/PowerShell/src/Microsoft.PowerShell.Commands.Utility/commands/utility/GetHash.cs": {
+   "hits": 2,
+   "labelled": 4,
+   "reported": 4,
+   "missed": [
+    [
+     248,
+     "SHA1"
+    ],
+    [
+     252,
+     "MD5"
+    ]
+   ],
+   "false_positives": [
+    [
+     275,
+     "MD5"
+    ],
+    [
+     276,
+     "SHA1"
+    ]
+   ]
+  },
+  "PowerShell/PowerShell/src/System.Management.Automation/utils/CryptoUtils.cs": {
+   "hits": 4,
+   "labelled": 5,
+   "reported": 6,
+   "missed": [
+    [
+     111,
+     "RSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     744,
+     "RSA"
+    ],
+    [
+     782,
+     "RSA"
+    ]
+   ]
+  },
+  "dani-garcia/vaultwarden/src/error.rs": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "dani-garcia/vaultwarden/src/crypto.rs": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     24,
+     "RSA"
+    ],
+    [
+     31,
+     "RSA"
+    ],
+    [
+     78,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "dani-garcia/vaultwarden/src/api/test_seeder.rs": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     229,
+     "RSA"
+    ],
+    [
+     458,
+     "EDDSA"
+    ],
+    [
+     537,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "vectordotdev/vector/lib/vector-core/src/tls/incoming.rs": {
+   "hits": 1,
+   "labelled": 2,
+   "reported": 1,
+   "missed": [
+    [
+     743,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "vectordotdev/vector/src/sinks/s3_common/service.rs": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "denoland/deno/ext/crypto/subtle_key.rs": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "denoland/deno/ext/crypto/digest.rs": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 2,
+   "missed": [],
+   "false_positives": [
+    [
+     168,
+     "SHA1"
+    ]
+   ]
+  },
+  "denoland/deno/ext/node_crypto/dh.rs": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     65,
+     "DH"
+    ],
+    [
+     74,
+     "DH"
+    ],
+    [
+     83,
+     "DH"
+    ],
+    [
+     86,
+     "DH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "thunderbird/thunderbird-android/feature/migration/qrcode/src/main/kotlin/app/k9mail/feature/migration/qrcode/ui/QrCodeScannerViewModel.kt": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     95,
+     "SHA1"
+    ],
+    [
+     166,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "thunderbird/thunderbird-android/feature/account/server/certificate/src/main/kotlin/app/k9mail/feature/account/server/certificate/domain/usecase/FormatServerCertificateError.kt": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     35,
+     "SHA1"
+    ],
+    [
+     56,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "thunderbird/thunderbird-android/mail/protocols/imap/src/main/java/com/fsck/k9/mail/store/imap/RealImapConnection.kt": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     443,
+     "MD5"
+    ],
+    [
+     455,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "signalapp/Signal-Android/app/src/main/java/org/thoughtcrime/securesms/push/SignalServiceNetworkAccess.kt": {
+   "hits": 0,
+   "labelled": 32,
+   "reported": 0,
+   "missed": [
+    [
+     90,
+     "ECDH"
+    ],
+    [
+     91,
+     "ECDH"
+    ],
+    [
+     92,
+     "ECDH"
+    ],
+    [
+     93,
+     "ECDH"
+    ],
+    [
+     94,
+     "ECDH"
+    ],
+    [
+     95,
+     "ECDH"
+    ],
+    [
+     96,
+     "ECDH"
+    ],
+    [
+     97,
+     "ECDH"
+    ],
+    [
+     98,
+     "ECDH"
+    ],
+    [
+     99,
+     "ECDH"
+    ],
+    [
+     100,
+     "RSA"
+    ],
+    [
+     101,
+     "RSA"
+    ],
+    [
+     102,
+     "RSA"
+    ],
+    [
+     103,
+     "RSA"
+    ],
+    [
+     111,
+     "ECDH"
+    ],
+    [
+     112,
+     "ECDH"
+    ],
+    [
+     113,
+     "ECDH"
+    ],
+    [
+     114,
+     "ECDH"
+    ],
+    [
+     115,
+     "ECDH"
+    ],
+    [
+     116,
+     "ECDH"
+    ],
+    [
+     117,
+     "RSA"
+    ],
+    [
+     118,
+     "RSA"
+    ],
+    [
+     119,
+     "RSA"
+    ],
+    [
+     127,
+     "ECDH"
+    ],
+    [
+     128,
+     "ECDH"
+    ],
+    [
+     129,
+     "ECDH"
+    ],
+    [
+     130,
+     "ECDH"
+    ],
+    [
+     131,
+     "ECDH"
+    ],
+    [
+     132,
+     "ECDH"
+    ],
+    [
+     133,
+     "RSA"
+    ],
+    [
+     134,
+     "RSA"
+    ],
+    [
+     135,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "signalapp/Signal-Android/app/src/main/java/org/thoughtcrime/securesms/s3/S3.kt": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     124,
+     "MD5"
+    ],
+    [
+     178,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "signalapp/Signal-Android/lib/emoji/src/main/java/org/signal/emoji/EmojiFiles.kt": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     112,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "apache/pulsar/pulsar-broker-common/src/main/java/org/apache/pulsar/broker/authentication/utils/AuthTokenUtils.java": {
+   "hits": 1,
+   "labelled": 2,
+   "reported": 3,
+   "missed": [
+    [
+     107,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     104,
+     "RSA"
+    ],
+    [
+     106,
+     "ECDSA"
+    ]
+   ]
+  },
+  "apache/pulsar/pulsar-broker-common/src/main/java/org/apache/pulsar/jetty/tls/JettyTlsFactory.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "apache/pulsar/pulsar-broker-auth-oidc/src/main/java/org/apache/pulsar/broker/authentication/oidc/AuthenticationProviderOpenID.java": {
+   "hits": 6,
+   "labelled": 6,
+   "reported": 12,
+   "missed": [],
+   "false_positives": [
+    [
+     111,
+     "RSA"
+    ],
+    [
+     112,
+     "RSA"
+    ],
+    [
+     113,
+     "RSA"
+    ],
+    [
+     114,
+     "ECDSA"
+    ],
+    [
+     115,
+     "ECDSA"
+    ],
+    [
+     116,
+     "ECDSA"
+    ]
+   ]
+  },
+  "apache/nifi/nifi-extension-bundles/nifi-snowflake-bundle/nifi-snowflake-services/src/main/java/org/apache/nifi/snowflake/service/RSAKeyAuthorizationProvider.java": {
+   "hits": 1,
+   "labelled": 4,
+   "reported": 2,
+   "missed": [
+    [
+     175,
+     "RSA"
+    ],
+    [
+     184,
+     "RSA"
+    ],
+    [
+     194,
+     "RSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     48,
+     "RSA"
+    ]
+   ]
+  },
+  "apache/nifi/nifi-extension-bundles/nifi-standard-bundle/nifi-standard-processors/src/main/java/org/apache/nifi/processors/standard/ListenFTP.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "apache/nifi/nifi-extension-bundles/nifi-aws-bundle/nifi-aws-processors/src/main/java/org/apache/nifi/processors/aws/s3/encryption/ServerSideCEncryptionStrategy.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "apache/kafka/clients/src/main/java/org/apache/kafka/common/security/oauthbearer/internals/secured/assertion/AssertionUtils.java": {
+   "hits": 2,
+   "labelled": 4,
+   "reported": 4,
+   "missed": [
+    [
+     106,
+     "ECDSA"
+    ],
+    [
+     116,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     58,
+     "RSA"
+    ],
+    [
+     59,
+     "ECDSA"
+    ]
+   ]
+  },
+  "apache/kafka/storage/src/main/java/org/apache/kafka/storage/internals/log/SkimpyOffsetMap.java": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "apache/kafka/clients/src/main/java/org/apache/kafka/common/config/SslConfigs.java": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "grafana/grafana/pkg/infra/slugify/slugify.go": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "grafana/grafana/apps/provisioning/pkg/repository/local/local.go": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "grafana/grafana/pkg/util/md5.go": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "argoproj/argo-cd/cmd/argocd/commands/repo.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "argoproj/argo-cd/util/tls/tls.go": {
+   "hits": 17,
+   "labelled": 17,
+   "reported": 19,
+   "missed": [],
+   "false_positives": [
+    [
+     276,
+     "RSA"
+    ],
+    [
+     278,
+     "ECDSA"
+    ]
+   ]
+  },
+  "argoproj/argo-cd/util/git/ssh.go": {
+   "hits": 13,
+   "labelled": 14,
+   "reported": 13,
+   "missed": [
+    [
+     22,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "hashicorp/vault/vault/ha.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "hashicorp/vault/vault/testing_util_stubs_oss.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "hashicorp/vault/sdk/database/dbplugin/v5/database.go": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "RocketChat/Rocket.Chat/packages/model-typings/src/models/IFederationKeysModel.ts": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "RocketChat/Rocket.Chat/packages/ddp-client/src/e2ee/session.ts": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     782,
+     "RSA"
+    ],
+    [
+     808,
+     "RSA"
+    ]
+   ],
+   "false_positives": []
+  },
+  "RocketChat/Rocket.Chat/packages/node-poplib/src/index.ts": {
+   "hits": 1,
+   "labelled": 3,
+   "reported": 1,
+   "missed": [
+    [
+     394,
+     "MD5"
+    ],
+    [
+     417,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "puppetlabs/puppet/lib/puppet/util/checksums.rb": {
+   "hits": 6,
+   "labelled": 8,
+   "reported": 6,
+   "missed": [
+    [
+     15,
+     "MD5"
+    ],
+    [
+     16,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "puppetlabs/puppet/lib/puppet/file_serving/http_metadata.rb": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "puppetlabs/puppet/lib/puppet/type/file/checksum.rb": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     16,
+     "MD5"
+    ],
+    [
+     16,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "matomo-org/matomo/core/Concurrency/Lock.php": {
+   "hits": 1,
+   "labelled": 1,
+   "reported": 1,
+   "missed": [],
+   "false_positives": []
+  },
+  "matomo-org/matomo/core/Updates/1.2-rc1.php": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "matomo-org/matomo/plugins/UsersManager/UsersManager.php": {
+   "hits": 2,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [],
+   "false_positives": []
+  },
+  "nginx/nginx/src/mail/ngx_mail_ssl_module.c": {
+   "hits": 4,
+   "labelled": 6,
+   "reported": 4,
+   "missed": [
+    [
+     500,
+     "DH"
+    ],
+    [
+     504,
+     "ECDH"
+    ]
+   ],
+   "false_positives": []
+  },
+  "nginx/nginx/src/event/quic/ngx_event_quic_tokens.c": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "nginx/nginx/src/event/quic/ngx_event_quic.c": {
+   "hits": 0,
+   "labelled": 4,
+   "reported": 0,
+   "missed": [
+    [
+     1514,
+     "SHA1"
+    ],
+    [
+     1515,
+     "SHA1"
+    ],
+    [
+     1518,
+     "SHA1"
+    ],
+    [
+     1521,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "postgres/postgres/src/backend/utils/adt/cryptohashfuncs.c": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 2,
+   "missed": [
+    [
+     45,
+     "MD5"
+    ],
+    [
+     67,
+     "MD5"
+    ]
+   ],
+   "false_positives": [
+    [
+     48,
+     "MD5"
+    ],
+    [
+     70,
+     "MD5"
+    ]
+   ]
+  },
+  "postgres/postgres/src/common/md5_common.c": {
+   "hits": 0,
+   "labelled": 3,
+   "reported": 0,
+   "missed": [
+    [
+     80,
+     "MD5"
+    ],
+    [
+     113,
+     "MD5"
+    ],
+    [
+     168,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "postgres/postgres/src/backend/utils/misc/guc_tables.c": {
+   "hits": 2,
+   "labelled": 3,
+   "reported": 2,
+   "missed": [
+    [
+     436,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "mongodb/mongo/src/mongo/scripting/mozjs/wasm/scope/scope_test_invocation.cpp": {
+   "hits": 0,
+   "labelled": 1,
+   "reported": 0,
+   "missed": [
+    [
+     92,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "mongodb/mongo/src/mongo/db/exec/expression/evaluate_hash.cpp": {
+   "hits": 0,
+   "labelled": 2,
+   "reported": 0,
+   "missed": [
+    [
+     27,
+     "MD5"
+    ],
+    [
+     79,
+     "MD5"
+    ]
+   ],
+   "false_positives": []
+  },
+  "mongodb/mongo/src/mongo/bson/bsontypes.cpp": {
+   "hits": 0,
+   "labelled": 0,
+   "reported": 0,
+   "missed": [],
+   "false_positives": []
+  },
+  "bitwarden/ios/AuthenticatorShared/Core/Vault/Services/TOTP/TOTPCryptoHashAlgorithm.swift": {
+   "hits": 1,
+   "labelled": 2,
+   "reported": 1,
+   "missed": [
+    [
+     24,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "bitwarden/ios/BitwardenShared/Core/Vault/Services/TOTP/TOTPCryptoHashAlgorithm.swift": {
+   "hits": 1,
+   "labelled": 2,
+   "reported": 1,
+   "missed": [
+    [
+     18,
+     "SHA1"
+    ]
+   ],
+   "false_positives": []
+  },
+  "bitwarden/ios/BitwardenShared/Core/Platform/Services/KeychainClientCertSigner.swift": {
+   "hits": 2,
+   "labelled": 5,
+   "reported": 8,
+   "missed": [
+    [
+     108,
+     "RSA"
+    ],
+    [
+     112,
+     "ECDSA"
+    ],
+    [
+     113,
+     "ECDSA"
+    ]
+   ],
+   "false_positives": [
+    [
+     130,
+     "RSA"
+    ],
+    [
+     131,
+     "RSA"
+    ],
+    [
+     132,
+     "RSA"
+    ],
+    [
+     133,
+     "RSA"
+    ],
+    [
+     134,
+     "RSA"
+    ],
+    [
+     135,
+     "RSA"
+    ]
+   ]
+  }
+ }
+}

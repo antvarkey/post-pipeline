@@ -53,7 +53,7 @@ def main():
                                                      "missed": sorted(want - found), "false_positives": sorted(found - want)}
     hits, labelled, reported = (sum(v[i] for v in languages.values()) for i in range(3))
     with_labels = [f for f in files.values() if f["labelled"]]
-    sources = [(REPO / "src/pqcmig" / n).read_text(encoding="utf-8") for n in ("discover.py", "languages.py")]
+    sources = [(REPO / "src/pqcmig" / n).read_text(encoding="utf-8") for n in ("discover.py", "languages.py", "names.py")]
     report = {"scanner_sha256": hashlib.sha256("".join(sources).encode()).hexdigest(),
               "recall": evaluate.rate(hits, labelled), "precision": evaluate.rate(hits, reported),
               "mean_recall_per_file": round(sum(f["hits"] / f["labelled"] for f in with_labels) / len(with_labels), 3),

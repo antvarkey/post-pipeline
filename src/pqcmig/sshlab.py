@@ -78,25 +78,42 @@ def _make_keys() -> tempfile.TemporaryDirectory:
     return folder
 
 
-@contextmanager
-def _openssh_server(kex: list[str], keys: Path):
-    with socket.socket() as sock:
-        sock.bind(("127.0.0.1", 0))
-        port = sock.getsockname()[1]
-    with tempfile.TemporaryDirectory() as tmp:
-        config = Path(tmp) / "sshd_config"
+def _greets(port: int) -> bool:
+    """Whether an SSH server answers. An open port is not enough: another program may have taken it."""
+    try:
+        with socket.create_connection(("127.0.0.1", port), timeout=5) as probe:
+            return probe.recv(4) == b"SSH-"
+    except OSError:
+        return False
+
+
+def _start_sshd(kex: list[str], keys: Path, config: Path) -> tuple[subprocess.Popen, int]:
+    for _attempt in range(3):   # the port is free when chosen, but can be taken before sshd has it
+        with socket.socket() as sock:
+            sock.bind(("127.0.0.1", 0))
+            port = sock.getsockname()[1]
         config.write_text(f"Port {port}\nListenAddress 127.0.0.1\nHostKey {keys}/host\nAuthorizedKeysFile {keys}/user.pub\n"
                           f"KexAlgorithms {','.join(kex)}\nPasswordAuthentication no\nStrictModes no\nUsePAM no\nPidFile none\n"
                           "PermitRootLogin prohibit-password\n")
         proc = subprocess.Popen([sshd(), "-D", "-e", "-f", str(config)], stdin=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        for _ in range(100):
+            if proc.poll() is not None:
+                break
+            if _greets(port):
+                return proc, port
+            time.sleep(0.05)
+        proc.terminate()
+        error = proc.communicate()[1]
+        if "already in use" not in error:
+            break
+    raise OSError(f"sshd did not start: {error[-300:]}")
+
+
+@contextmanager
+def _openssh_server(kex: list[str], keys: Path):
+    with tempfile.TemporaryDirectory() as tmp:
+        proc, port = _start_sshd(kex, keys, Path(tmp) / "sshd_config")
         try:
-            for _ in range(100):
-                with socket.socket() as probe:
-                    if probe.connect_ex(("127.0.0.1", port)) == 0:
-                        break
-                if proc.poll() is not None:
-                    raise OSError(f"sshd did not start: {proc.stderr.read()[-300:]}")
-                time.sleep(0.05)
             yield port
         finally:
             proc.terminate()

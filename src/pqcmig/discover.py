@@ -16,6 +16,7 @@ from pathlib import Path
 from . import openssl
 from . import languages
 from .model import Finding
+from .names import Names
 from .prefilter import Lines
 
 SKIP_DIRS = {".git", "node_modules", "__pycache__", ".pqcmig"}
@@ -87,7 +88,7 @@ SOURCE_RULES = [
                            r"generateKeyPair(?:Sync)?\(\s*['\"]rsa|\bx509\.SHA\d+WithRSA\w*|padding\.PSS"),
     _p("RSA", "signature", r"[\"'][RP]S(?:256|384|512)[\"']|(?:SigningMethod|SignatureAlgorithm\.)[RP]S\d{3}"),
     _p("ECDSA", "signature", r"\bec\.(?:generate_private_key|ECDSA)|\becdsa\.(?:GenerateKey|Sign\w*)|"
-                             r"getInstance\(\s*\"(?:EC|\w+withECDSA)\"|ECGenParameterSpec\(|generateKeyPair(?:Sync)?\(\s*['\"]ec['\"]"),
+                             r"getInstance\(\s*\"(?:EC|\w+withECDSA\w*)\"|ECGenParameterSpec\(|generateKeyPair(?:Sync)?\(\s*['\"]ec['\"]"),
     _p("ECDSA", "signature", r"[\"']ES(?:256|384|512)[\"']|(?:SigningMethod|SignatureAlgorithm\.)ES\d{3}"),
     _p("EDDSA", "signature", r"\bed25519\.(?:GenerateKey|Sign|Ed25519PrivateKey)|Ed25519PrivateKey\.generate"),
     _p("ECDH", "kex", r"\bec\.ECDH\b|\becdh\.(?:P\d+|X25519)\(|tls\.(?:CurveP\d+|X25519)\b|X25519PrivateKey|"
@@ -224,10 +225,12 @@ def scan_text(path: Path, raw: str, rel: str, pipeline: str) -> list[Finding]:
              "config": CONFIG_RULES + COMMAND_RULES}[lang]
     if lang == "source":
         # The use is counted, not the import.
-        lines = ["" if languages.IMPORT.match(line) and not re.search("[(=]", line) else languages.code_only(line) for line in lines]
+        suffix = path.suffix
+        lines = ["" if languages.IMPORT.match(line) and "(" not in line and "=" not in line else languages.code_only(line, suffix) for line in lines]
     ready = Lines(lines)
     candidates, inline = ready.candidates(rules, lambda rule: rule[2]), ready.candidates([INLINE])
     matcher = languages.Matcher(path.suffix, stripped, ready) if lang == "source" else None
+    names = Names(lines, stripped, ready, path.suffix) if lang == "source" else None
     is_json = path.suffix == ".json"
     findings: dict[tuple, Finding] = {}
     open_list = None   # kind of a setting whose values continue on later lines
@@ -241,7 +244,7 @@ def scan_text(path: Path, raw: str, rel: str, pipeline: str) -> list[Finding]:
             if match:
                 hits.append((family, primitive, match.group(0).strip(), "pattern"))
         if matcher:
-            hits += [(*h, "pattern") for h in matcher.match(number - 1, line)]
+            hits += [(*h, "pattern") for h in matcher.match(number - 1, line) + names.match(number - 1, line)]
             for kind, value in matcher.list_values(number - 1, line):
                 hits += [(*h, "option") for h in _match_vocab(kind, value)]
         else:
@@ -263,7 +266,8 @@ def scan_text(path: Path, raw: str, rel: str, pipeline: str) -> list[Finding]:
             # One finding per line and family: RSA signing and RSA wrapping on one line are one change.
             findings.setdefault((number, family), Finding(
                 rel, number, family, primitive, params, original[number - 1].strip()[:200], detector, comp, pipeline))
-    return list(findings.values())
+    counted_elsewhere = names.only_defined({(number - 1, family) for number, family in findings}) if names else ()
+    return [f for f in findings.values() if f.line - 1 not in counted_elsewhere]
 
 
 # Family of a key from what OpenSSL prints. The numbers are how releases before 3.5 show ML-DSA and SLH-DSA.
