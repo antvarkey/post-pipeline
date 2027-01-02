@@ -1,18 +1,4 @@
 theme	id	depth	title	takeaway
-TLS and transport	2612.12600	P	Predicting transport-induced latency thresholds in PQ TLS 1.3 and QUIC	The extra round trip starts below the nominal window: OpenSSL's writes leave part-filled segments. In their setup at MTU 1500 a 13,165-byte flight already stalled, against a 14,480-byte window.
-TLS and transport	2604.24869	P	Network Impact of PQ Certificate Chain Sizes on TTFB	TTFB rises in steps when the chain crosses a flight limit. Merkle tree certificates give 2-3x more room, CDN chain trimming up to about 1.6x.
-TLS and transport	2612.10400	P	PQC Migration: End-to-End Performance Profiling in QUIC	QUIC's 3x amplification limit decides round trips. A 3-certificate ML-DSA-44 chain needs two; a landmark Merkle tree certificate needs one, but only after a PQ-sized ClientHello.
-TLS and transport	2604.06100	P	Signature Placement in PQ TLS Certificate Hierarchies	SLH-DSA in the leaf costs about 1.4 s per handshake, over 1700x an all-ML-DSA chain. Placement matters more than depth.
-TLS and transport	2609.07849	P	Nothing Breaks: No Single Peer Can Soundly Gate PQ Delivery	Shipped SSH clients split into ML-KEM-only (Go) and NTRU-Prime-only (OpenSSH 8.9-9.7). Checking with one client misses the loss of the other family, and nothing fails when it happens.
-TLS and transport	2609.21273	P	Transcript-Bound Combiners for Downgrade-Resilient Hybrid Key Establishment	TLS 1.3's transcript already covers negotiation. A hybrid KEM used outside such a protocol must bind the transcript itself or it can be stripped.
-TLS and transport	2605.17955	P	Operationalising PQ TLS: Configuration Profiling in Financial Infrastructure	Parses nginx with crossplane and resolves inheritance; studied 8,443 public nginx configs. A possible external test corpus for our nginx rules.
-TLS and transport	2603.11006	A	Layered Performance Analysis of TLS 1.3 Handshakes	Measures classical, hybrid and pure PQ groups per layer behind a load balancer at up to 100 transactions/s.
-TLS and transport	2610.27766	A	Testing TLS 1.3 PQC on constrained devices	36 algorithm pairs in wolfSSL on microcontrollers. Elliptic-curve exchange is not always cheaper than ML-KEM there.
-TLS and transport	2604.04191	A	Merkle Tree Certificate PQ PKI for Kubernetes and 5G Core	Replaces a cluster CA with Merkle tree certificates, which drop on-wire CA signatures in landmark mode.
-TLS and transport	2603.28728	A	Study of PQ Status of Widely Used Protocols	Nine protocols surveyed. TLS and Signal lead; DNSSEC and BGP have structural size barriers.
-TLS and transport	2605.06932	A	Aquaman: Transparent Proxy for Quantum-Resilient Key Establishment	Adds PQ at the network edge for clients that cannot be changed.
-TLS and transport	2612.12038	A	Why Are Service Meshes Slow?	Traces per-request mesh overhead by source. Context for any mTLS cost claim.
-TLS and transport	2411.02267	A	Service Mesh Frameworks: the mTLS Test Case	Compares mTLS cost in Istio, Istio Ambient, Linkerd and Cilium (classical cryptography).
 Adoption and measurement	2611.09703	P	PQC Adoption Status in SSH Infrastructure	Of 1.52M SSH hosts, 45.2% support PQ: 44.9% NTRU Prime variants, 5.8% ML-KEM.
 Adoption and measurement	2605.01454	P	PQC Validator for Cloud-Native 5G Core	Lists silent failures: hybrid advertised but X25519 used, PQ leaf on a classical chain, missing mTLS.
 Adoption and measurement	2610.38054	P	Understanding PQC Adoption in Open-Source Software	179 repositories. About 90% of labelled activity is maintenance; build, packaging and dependency failures lead the issues.
@@ -21,13 +7,12 @@ Adoption and measurement	2408.00054	A	PQC Network Instrument	Passive measurement
 Adoption and measurement	2606.16473	A	PQ Readiness of Internet: 2026	32,011 domains: 49.3% support hybrid key exchange, 15.7% still rely on TLS 1.2.
 Adoption and measurement	2503.17830	A	Classifying Implementations that Use PQ Algorithms	PQ use can be fingerprinted from memory and timing in TLS, SSH, QUIC, OpenVPN and OIDC.
 Adoption and measurement	2508.16078	A	PQC Support in Cryptographic Libraries	Nine libraries as of early 2025. Already dated.
-Discovery and CBOM	2608.04857	P	Hidden Ciphers: Static Discovery of Cryptographic Assets	Closest system to ours. Precision 0.87, recall 0.66 per occurrence, 0.96 recall per component; 43 of 67 misses were counting differences. CBOMkit on the Go part: 0.84 and 0.54.
-Discovery and CBOM	2503.19531	P	Cryptoscope: Analyzing cryptographic usages	Interprocedural constant and data-flow analysis. Finds 92% of labelled assets, 98% counting partial matches. Remaining misses are data-flow gaps.
-Discovery and CBOM	2612.11211	P	Can AI Migrate Us to the PQ Era? (survey, 107 sources)	Separates conditional success from end-to-end coverage: 80 of 100 assets found and 76 migrated is 95% or 76%. Ground truth must not come from the tool's own inventory.
-Discovery and CBOM	2512.03775	A	Cryptographic Misuse in Model Context Protocol at Scale	Cross-language detection of crypto misuse in MCP servers, with taint tracking.
-Discovery and CBOM	2602.05759	A	Toward Quantum-Safe Software Engineering (AQuA)	Vision paper: PQC-aware detection, refactoring and hybrid verification.
-Discovery and CBOM	2601.11678	A	Survey on Bills of Materials	Surveys BOM formats, generation and practice.
-Discovery and CBOM	2606.02442	A	Poking Around in the Dark: Shared Understanding of Components	No SBOM tool tested covers all the ways components enter software.
+Adoption and measurement	2025/1668	A	Post-Quantum Cryptography in Practice: A Literature Review of Protocol-Level Transitions and Readiness	Literature review of PQ readiness across TLS, SSH, VPN, PKI and messaging
+Adoption and measurement	2025/479	A	Post Quantum Migration of Tor	Estimates the cost of moving Tor to PQ cryptography
+Code migration	2512.12989	P	Can Coding Agents Migrate to PQC?	12 of 160 patches verified their own signatures but failed outside requirements. Test against a second implementation, in both directions.
+Code migration	2606.07341	A	LLMs for Migration of Code Fragments to PQC	800 paired Python fragments with functional checks; usable as extra Python test cases if released.
+Code migration	2506.00790	A	Quantum Readiness in Mobile Apps	4,000+ Android apps, no PQC in production; no LLM tested produced a correct PQC upgrade.
+Code migration	2612.50982	A	An Integrated Framework for Quantum-Risk Assessment and Automated Migration of Cryptographic Code	Python prototype covering detection, migration, verification, CBOM and a CI gate; the closest end-to-end comparison to this project
 Crypto misuse detection	2007.06122	P	Industrial Experience of Finding Cryptographic Vulnerabilities	Parfait: 86.62% precision and 98.40% recall on CryptoAPI-Bench; 100% precision on 11 real codebases, where CryptoGuard had 31.88%.
 Crypto misuse detection	2112.04037	P	Evaluation of Static Tools with Java Cryptographic API Benchmarks	CryptoAPI-Bench: 181 cases including interprocedural, field- and path-sensitive ones. Ready-made Java cases for wrapper handling.
 Crypto misuse detection	1806.06881	A	CryptoGuard	Program slicing with refinements that cut false alerts by 76-80%.
@@ -36,6 +21,8 @@ Crypto misuse detection	2411.09772	A	Beyond Static Tools: LLMs for Cryptographic
 Crypto misuse detection	2407.16576	A	Beyond Static Pattern Matching? Misuse Detection in the Era of LLMs	Evaluates LLMs as misuse detectors (ISSTA 2025).
 Crypto misuse detection	2409.06561	A	ChatGPT's Potential in Cryptography Misuse Detection	Prompted ChatGPT can outperform static tools on CryptoAPI-Bench.
 Crypto misuse detection	1712.00242	A	A Systematic Evaluation of Static API-Misuse Detectors	Detectors that look capable have very low precision and recall in realistic use.
+Crypto misuse detection	2026/3182	A	Combining Securely Is Hard: Understanding Security Risks in Hybrid Post-Quantum KEM Implementations	Static analysis of 28 hybrid KEM projects found 19 issues in 13, including Mozilla and GnuTLS; 10 confirmed and patched
+Crypto misuse detection	2026/776	A	SCOUT-CT: Sound Constant-Time Outcome with Uncertainty Tracking using multi-taint analysis	Sound constant-time checking that tracks uncertainty to cut false alarms
 Crypto-agility	2606.13425	P	Assessment Framework for Application-Level Cryptographic Agility	Seven dimensions. Older APIs fix the algorithm at every call site, which is why source findings need a developer.
 Crypto-agility	2408.05997	P	On the Formalization of Cryptographic Migration	Models migration as a dependency graph; strongly connected components must move together.
 Crypto-agility	2611.17003	A	Maturity2: Crypto Agility Maturity Models	Three industry models lack measurable, reproducible criteria.
@@ -48,59 +35,7 @@ Crypto-agility	2604.02591	A	The Quantum-Cryptographic Co-evolution	Coordinate-ba
 Crypto-agility	2603.06969	A	Securing Cryptography in the Age of Quantum Computing and AI	Review of quantum and AI-assisted side-channel threats.
 Crypto-agility	2404.01808	A	Software-Defined Cryptography	Central policy and automated enforcement as the agility mechanism.
 Crypto-agility	2601.11104	A	Strategies for Post-Quantum PKI	Requirements for X.509, CRL and OCSP under PQ signatures.
-Code migration	2512.12989	P	Can Coding Agents Migrate to PQC?	12 of 160 patches verified their own signatures but failed outside requirements. Test against a second implementation, in both directions.
-Code migration	2606.07341	A	LLMs for Migration of Code Fragments to PQC	800 paired Python fragments with functional checks; usable as extra Python test cases if released.
-Code migration	2506.00790	A	Quantum Readiness in Mobile Apps	4,000+ Android apps, no PQC in production; no LLM tested produced a correct PQC upgrade.
-Risk and timelines	2612.11354	P	Harvest-Now, Forge-Later	Signature exposure ends when the last verifier drops the classical key, not when a PQ one is added. Code-signing and firmware anchors are worst.
-Risk and timelines	2603.01091	P	Practical Feasibility of Harvest-Now, Decrypt-Later	Storage is cheap enough for bulk capture. Frequent SSH rekeying multiplies the attacker's quantum work for about 2% storage.
-Risk and timelines	2603.28846	P	Securing Elliptic Curve Cryptocurrencies (Google Quantum AI and others)	256-bit curves in minutes with under 500,000 physical qubits, on superconducting assumptions.
-Risk and timelines	2603.28627	P	Shor's algorithm with as few as 10,000 atomic qubits	P-256 in days with about 26,000 atoms; RSA-2048 one to two orders of magnitude slower. Theoretical.
-Risk and timelines	2606.14484	P	Quantum Horizon	Forecast of a CRQC: about 1 in 6 by 2035, 30% by 2040, 60% by 2050.
-Risk and timelines	2505.15917	A	How to factor 2048 bit RSA with less than a million noisy qubits	Under a week, with under 1M qubits. Replaces the 2019 figure.
-Risk and timelines	1905.09749	A	How to factor 2048 bit RSA in 8 hours using 20 million qubits	The older 20M-qubit baseline.
-Risk and timelines	2609.05625	A	256-bit discrete logarithms in 26 days on trapped ions	About 20,000 physical qubits on the authors' own architecture.
-Risk and timelines	2604.02311	A	Space-Efficient Quantum Algorithm for ECDLP	Lower logical-qubit count for elliptic curves.
-Risk and timelines	2611.31158	A	RSA-2048 Below One Billion Toffolis via LLM-Driven Compilation	Lower gate counts for the low-qubit RSA approach.
-PQ algorithm security	2606.13000	A	SoK: The Constant Time Model	Finds a private-key-loading timing leak in OpenSSL and BoringSSL.
-PQ algorithm security	2409.16107	A	Ciphertext malleability side channels in lattice KEMs	Describes the attack and a countermeasure for FrodoKEM-like schemes.
-PQ algorithm security	2611.01144	A	Stacked Hardware Side-Channel Defence for PQC	Proposes a hardware guard layer; simulated.
-PQ algorithm security	2407.02452	A	Hardware-Friendly Shuffling Countermeasure for Kyber	8.7% hardware-efficiency cost.
-PQ algorithm security	2408.00882	A	Benchmarking Attacks on Learning with Errors	First practical benchmarks on standardised parameters, for small and sparse secrets.
-PQ algorithm security	2207.04785	A	SALSA	Transformer attack on small LWE with sparse binary secrets. Not a threat to ML-KEM parameters.
-PQ algorithm security	2303.04178	A	SALSA Picante	Extends SALSA to dimension 350, still sparse binary secrets.
-PQ algorithm security	2403.10328	A	The Cool and the Cruel	Statistical attack on sparse binary LWE secrets.
-PQ algorithm security	2510.02162	A	NoMod	Recovers sparse secrets in reduced Kyber-like settings.
-PQ algorithm security	2608.23785	A	CRQC+AI Vulnerability Spectrum for TLS 1.3	Scenario model; states there is no known break of ML-KEM, ML-DSA or SLH-DSA.
-SSH	2312.12422	A	Terrapin Attack	Prefix truncation in SSH; fixed by strict key exchange. Our checks do not look for it.
-SSH	2509.10895	P	Finding SSH Strict Key Exchange Violations	7 of 10 servers implement strict key exchange incorrectly.
-SSH	2609.26358	A	Formally Modeling the Terrapin Attack	Encrypt-then-MAC modes and ChaCha20-Poly1305 fail the model.
-Identity and tokens	2505.16112	A	Extensible PQ Cryptography Based Authentication	Single-shot machine-to-machine token protocol built on lattice schemes.
-Identity and tokens	2603.24775	A	AIP: Agent Identity Protocol	Delegation tokens across MCP and A2A; signed JWT for one hop.
-Identity and tokens	2605.06933	A	MAGIQ: PQ Multi-Agentic AI Governance	PQ policy enforcement between agents, with proofs.
-Identity and tokens	2604.07695	A	AITH: PQ Continuous Delegation	One ML-DSA-87 delegation certificate, then local checks per action.
-Storage and keys	2610.21457	P	PQ Key Encapsulation in S3-Compatible Object Storage	ML-KEM cost 4.0-4.9% throughput, and only with a saturated client CPU. Adds 1,056 bytes per object. Directly relevant to P2.
-Storage and keys	2612.09285	P	Post-Quantum Encrypted Databases	Old snapshots and backups keep classical protection after migration. Attach a secrecy deadline to each data item.
-Storage and keys	2608.26777	P	Hybrid PQ Encryption with Self-Hosted Keys for SMEs	Every algorithm requirement passed; every gap was in the layers around it, such as client TLS libraries.
-Storage and keys	2605.17061	P	quantum-safe: Hybrid-by-Default Python Library	None of seven audited PQC libraries provides discovery or inventory.
-Storage and keys	2509.15653	A	Future-Proofing Cloud Security Against Quantum Attacks	STRIDE analysis over nine cloud layers, before, during and after transition.
-Storage and keys	2509.08740	A	Membrane: Cryptographic Access Control for Data Lakes	Encrypts the lake so each analyst can decrypt only permitted views.
-Storage and keys	2612.09968	A	Coffer: Per-Tenant Key Control in Lakehouse Tables	One table, one key per tenant, one tenant per file.
-Storage and keys	2312.01354	A	Protecting Sensitive Tabular Data in Hybrid Clouds	Parquet modular encryption with on-premises keys at acceptable cost.
-Storage and keys	2507.17655	A	HSM and TPM Failures in Cloud	Failures come from misconfiguration and APIs, not the hardware.
-Messaging	2601.13423	A	QERS for MQTT, HTTP and HTTPS	Composite score for PQC on small devices.
-Messaging	2605.13698	A	MQTT on Raspberry Pi 5 with PQ Signatures	Small FALCON testbed.
-Messaging	2109.01169	A	TLS Beyond the Broker	A broker with mixed TLS and plaintext clients hides weak hops; adds enforced security levels. Relevant to P3.
-Messaging	2605.15804	A	Security Analysis of MQTT	Demonstrates attacks on MQTT without encryption or authentication.
-Signing and supply chain	2505.22778	P	Machine Learning Models Have a Supply Chain Problem	Sign models with Sigstore and commit to training data. Relevant to P4.
-Signing and supply chain	2510.00554	A	Sentry: Authenticating ML Artifacts on the Fly	GPU-based signing and verification for models and datasets.
-Signing and supply chain	2412.05138	A	Supply Chain Insecurity: Integrity Protection in SBOMs	SBOM generation can be manipulated unnoticed. The same applies to CBOMs.
-Signing and supply chain	2406.08198	A	Interview Study of Software Signing	18 practitioners on why signing is hard to adopt.
-Signing and supply chain	2406.15596	A	Context-Aware Trust Verification (DiVerify)	Identity-based signatures do not show the conditions of signing.
-Signing and supply chain	2605.03309	A	Cryptographic Registry Provenance	Registry countersigns artifacts to stop dependency confusion.
-Signing and supply chain	2310.06300	A	Reference Architecture for Supply Chain Metadata	Architecture for creating, signing and consuming metadata.
-Signing and supply chain	2601.11095	A	Towards Quantum-Resistant Trusted Computing	PQ roadmap for secure boot, measured boot and attestation.
-Signing and supply chain	2512.00110	A	PQ-Resilient Audit Evidence for Regulated Systems	Definitions and migration patterns for long-lived signed logs.
-Signing and supply chain	2612.06716	A	PQ Attestation for Large-Scale PLC Deployments	ML-DSA sustains 3,630 attestations/s; SLH-DSA-128f saturates at 87.
+Crypto-agility	2026/1467	A	Quantum-Safe Cryptography: A Migration Framework for Legacy Systems Toward NIST PQC Standards with the Crypto-Agility Readiness Score	Readiness score tested on 43 repositories; even PQ-native code scored low because algorithms were hard-wired
 Data pipelines	2309.07067	A	Data Pipeline Quality	41 quality factors. Wrong data types cause 33% of data issues, mostly in cleaning.
 Data pipelines	2511.03393	A	Formalizing ETLT and ELTL Design Patterns	Patterns with contracts, versioning and monitoring built in.
 Data pipelines	2608.12375	A	Pipeline Denotational Design	Type-level checks for grain errors that tests on samples miss.
@@ -112,15 +47,37 @@ Data pipelines	2605.00065	A	Lightweight Tamper-Evident Log Verification	Merkle t
 Data pipelines	2306.15007	A	Quality Issues in ML Software Systems	Catalogue from 37 interviews.
 Data pipelines	2602.05944	A	Practitioner Challenges in Regulatory-Aligned Data Quality	EU interviews: fragmented pipelines, reactive audits.
 Data pipelines	2506.01230	A	Stress-Testing ML Pipelines with Adversarial Data Corruption	Searches for the realistic corruption that hurts a pipeline most.
-Operations and rollout	2608.20513	P	Making Deployments Safe at Meta	Phased rollout with health checks that trigger automatic rollback; noise and drift are the hard part.
-Operations and rollout	2610.32078	A	CrowdStrike Channel File 291 Analysis	Validation passed against a definition the consumer did not meet, with no health-gated promotion.
-Operations and rollout	2511.13641	A	Rebound: Secure and Auditable State Rollback	Separates authorised rollback from rollback attacks, with a tamper-evident log.
-Operations and rollout	2410.20273	A	Misconfiguration Prevention for Distributed Cloud	Schema validation plus versioned configuration diffs.
-Operations and rollout	2601.14455	P	Unpacking Security Scanners for GitHub Actions	Nine scanners; none covers every weakness. Examples: 0.57 precision at 0.11 recall, 0.23 at 0.59.
-Operations and rollout	2509.18761	A	Security Smells in Infrastructure as Code	Extends the IaC smell taxonomy to seven tools.
-Operations and rollout	2205.14371	A	GLITCH	One intermediate form for Ansible, Chef and Puppet, so a rule is written once.
-Operations and rollout	2602.03648	A	Can Developers Rely on LLMs for Secure IaC?	7% of scripts generated from vulnerable scenarios were secure.
-Operations and rollout	2607.12428	P	Trust but Verify? Security Debt of Coding Agents	38.9% of agent pull requests contain a security smell, mostly unpinned actions and images.
+Data pipelines	2612.23535	A	What Does a Passing Data-Quality Test Establish? A Critical Survey of Validation Oracles in Data Pipelines	Review of 250 records on what a passing data-quality test proves; a pass can hide violations
+Discovery and CBOM	2608.04857	P	Hidden Ciphers: Static Discovery of Cryptographic Assets	Closest system to ours. Precision 0.87, recall 0.66 per occurrence, 0.96 recall per component; 43 of 67 misses were counting differences. CBOMkit on the Go part: 0.84 and 0.54.
+Discovery and CBOM	2503.19531	P	Cryptoscope: Analyzing cryptographic usages	Interprocedural constant and data-flow analysis. Finds 92% of labelled assets, 98% counting partial matches. Remaining misses are data-flow gaps.
+Discovery and CBOM	2612.11211	P	Can AI Migrate Us to the PQ Era? (survey, 107 sources)	Separates conditional success from end-to-end coverage: 80 of 100 assets found and 76 migrated is 95% or 76%. Ground truth must not come from the tool's own inventory.
+Discovery and CBOM	2512.03775	A	Cryptographic Misuse in Model Context Protocol at Scale	Cross-language detection of crypto misuse in MCP servers, with taint tracking.
+Discovery and CBOM	2602.05759	A	Toward Quantum-Safe Software Engineering (AQuA)	Vision paper: PQC-aware detection, refactoring and hybrid verification.
+Discovery and CBOM	2601.11678	A	Survey on Bills of Materials	Surveys BOM formats, generation and practice.
+Discovery and CBOM	2606.02442	A	Poking Around in the Dark: Shared Understanding of Components	No SBOM tool tested covers all the ways components enter software.
+Discovery and CBOM	2612.35590	P	Can You Track Your Post-Quantum Migration? Lessons from a Ground-Truth Testbed for PQC Readiness Tools	Ground-truth testbed of 108 known properties: 13 of 16 services supported PQ key exchange, yet the merged CBOM listed no PQ algorithm and a certificate scanner silently dropped both ML-DSA certificates
+Discovery and CBOM	2026/834	A	Detecting Post-Quantum and Hybrid TLS Deployments via Raw TLS Record Inspection	Classifies servers from raw ServerHello bytes; a PQ-capable application still negotiated classical TLS, which a config audit missed
+Discovery and CBOM	2026/2345	A	Randomness-Anchored Runtime Discovery of Cryptographic Operations on Linux Using eBPF	eBPF runtime discovery with perfect precision and recall on its classical and ML-KEM workloads, at 14-18% overhead on key generation
+Discovery and CBOM	2026/866	A	Observability for Post-Quantum TLS Readiness: A Multi-Surface Evidence Framework	Separates what a session used from what an endpoint can do; 310 of 1,000 public targets had hybrid capability a single classical session would not show
+Discovery and CBOM	2025/1549	A	Toward Crypto Agility: Automated Analysis of Quantum-Vulnerable TLS via Packet Inspection	Finds quantum-vulnerable algorithms in captured TLS packets, including TLS 1.3 certificates
+Discovery and CBOM	2026/1419	A	ML-QED-Lite: A Lightweight Machine Learning-Based Tool for Supporting Post-Quantum Cryptography Migration in Executable Binaries	Machine-learning screen for quantum-vulnerable code in Linux executables without source
+Identity and tokens	2505.16112	A	Extensible PQ Cryptography Based Authentication	Single-shot machine-to-machine token protocol built on lattice schemes.
+Identity and tokens	2603.24775	A	AIP: Agent Identity Protocol	Delegation tokens across MCP and A2A; signed JWT for one hop.
+Identity and tokens	2605.06933	A	MAGIQ: PQ Multi-Agentic AI Governance	PQ policy enforcement between agents, with proofs.
+Identity and tokens	2604.07695	A	AITH: PQ Continuous Delegation	One ML-DSA-87 delegation certificate, then local checks per action.
+Identity and tokens	2612.40065	A	Post-Quantum OpenID Connect: Measuring the Performance Overhead of ML-DSA Token Signatures and Hybrid TLS in Authorization Code Flows	ML-DSA-44 ID tokens are 5.9x ES256 size; ML-DSA-65 tokens exceed the 4,096-byte cookie limit
+MCP and agents	2605.22333	P	Authentication Security in Real-World Remote MCP Servers	40.55% of 7,973 servers expose tools with no authentication; all 119 OAuth servers tested had a flaw. Relevant to P5.
+MCP and agents	2503.23278	A	MCP: Landscape, Security Threats and Future Directions	Lifecycle view of MCP threats.
+MCP and agents	2512.08290	A	SoK: Security and Safety in the MCP Ecosystem	Taxonomy of attacks and accidental harms, with defences.
+MCP and agents	2603.18063	A	MCP-38	38 threat categories mapped to STRIDE and OWASP.
+MCP and agents	2601.17549	A	Breaking the Protocol	Three protocol-level flaws in MCP; proposes attestation.
+MCP and agents	2604.05969	A	A Formal Security Framework for MCP-Based Agents	7 threat categories and 23 attack vectors.
+MCP and agents	2602.01129	A	SMCP: Secure Model Context Protocol	Proposes a hardened MCP.
+MCP and agents	2511.20920	A	Securing MCP: Risks, Controls and Governance	Practical controls, including per-user scoped authorisation.
+MCP and agents	2504.08623	A	Enterprise-Grade Security for MCP	Mitigation patterns for deployers.
+MCP and agents	2612.48789	A	EPA: Extensible Post-Quantum Authorization	Post-quantum authorization envelope for agent-to-agent and MCP workflows
+MCP and agents	2612.19981	A	AuTHENA: Verifiable Identity, Delegation, and Mandates for Autonomous AI Agents	Short-lived, narrowly scoped tokens for agents, with formal proofs
+MCP and agents	2612.41280	A	Shrinking the Exposure Envelope: Headless Data Mediation for Agentic Access in the Post-Quantum Era	Caps how much data an authorised agent can extract; synthetic pilot, written by the vendor
 ML security	2302.10149	A	Poisoning Web-Scale Training Datasets is Practical	0.01% of LAION-400M for $60. Hash checks on downloads stop the split-view attack.
 ML security	2510.07192	A	Poisoning Attacks Require a Near-constant Number of Samples	About 250 documents suffice from 600M to 13B parameters.
 ML security	2410.13722	A	Persistent Pre-training Poisoning of LLMs	0.1% poisoning survives post-training for three of four attacks.
@@ -136,12 +93,114 @@ ML security	2602.19818	A	SafePickle	Learned scanner for malicious pickles; 90% F
 ML security	2508.19774	A	The Art of Hide and Seek	Maps pickle loading paths that scanners miss.
 ML security	2607.17503	A	ShadowPickle	Evades ten scanners and four model hubs.
 ML security	2509.06703	A	On the (In)Security of Loading ML Models	Zero-days in frameworks that advertise safe loading.
-MCP and agents	2605.22333	P	Authentication Security in Real-World Remote MCP Servers	40.55% of 7,973 servers expose tools with no authentication; all 119 OAuth servers tested had a flaw. Relevant to P5.
-MCP and agents	2503.23278	A	MCP: Landscape, Security Threats and Future Directions	Lifecycle view of MCP threats.
-MCP and agents	2512.08290	A	SoK: Security and Safety in the MCP Ecosystem	Taxonomy of attacks and accidental harms, with defences.
-MCP and agents	2603.18063	A	MCP-38	38 threat categories mapped to STRIDE and OWASP.
-MCP and agents	2601.17549	A	Breaking the Protocol	Three protocol-level flaws in MCP; proposes attestation.
-MCP and agents	2604.05969	A	A Formal Security Framework for MCP-Based Agents	7 threat categories and 23 attack vectors.
-MCP and agents	2602.01129	A	SMCP: Secure Model Context Protocol	Proposes a hardened MCP.
-MCP and agents	2511.20920	A	Securing MCP: Risks, Controls and Governance	Practical controls, including per-user scoped authorisation.
-MCP and agents	2504.08623	A	Enterprise-Grade Security for MCP	Mitigation patterns for deployers.
+ML security	2612.23293	A	SCoRe: Defending LLM Pre-Training Against Data Poisoning With Source-Conditioned Recovery	Pre-training defence against poisoning that conditions on the data source
+Messaging	2601.13423	A	QERS for MQTT, HTTP and HTTPS	Composite score for PQC on small devices.
+Messaging	2605.13698	A	MQTT on Raspberry Pi 5 with PQ Signatures	Small FALCON testbed.
+Messaging	2109.01169	A	TLS Beyond the Broker	A broker with mixed TLS and plaintext clients hides weak hops; adds enforced security levels. Relevant to P3.
+Messaging	2605.15804	A	Security Analysis of MQTT	Demonstrates attacks on MQTT without encryption or authentication.
+Operations and rollout	2608.20513	P	Making Deployments Safe at Meta	Phased rollout with health checks that trigger automatic rollback; noise and drift are the hard part.
+Operations and rollout	2610.32078	A	CrowdStrike Channel File 291 Analysis	Validation passed against a definition the consumer did not meet, with no health-gated promotion.
+Operations and rollout	2511.13641	A	Rebound: Secure and Auditable State Rollback	Separates authorised rollback from rollback attacks, with a tamper-evident log.
+Operations and rollout	2410.20273	A	Misconfiguration Prevention for Distributed Cloud	Schema validation plus versioned configuration diffs.
+Operations and rollout	2601.14455	P	Unpacking Security Scanners for GitHub Actions	Nine scanners; none covers every weakness. Examples: 0.57 precision at 0.11 recall, 0.23 at 0.59.
+Operations and rollout	2509.18761	A	Security Smells in Infrastructure as Code	Extends the IaC smell taxonomy to seven tools.
+Operations and rollout	2205.14371	A	GLITCH	One intermediate form for Ansible, Chef and Puppet, so a rule is written once.
+Operations and rollout	2602.03648	A	Can Developers Rely on LLMs for Secure IaC?	7% of scripts generated from vulnerable scenarios were secure.
+Operations and rollout	2607.12428	P	Trust but Verify? Security Debt of Coding Agents	38.9% of agent pull requests contain a security smell, mostly unpinned actions and images.
+Operations and rollout	2612.41225	A	Post-quantum migration of a deployed quantum-computing web platform: key-storage repair, ML-DSA attestation and remote readiness measurement	Migrating a deployed web platform; separates what a server supports from what a connection used
+Operations and rollout	2025/1792	A	Zero-Downtime Post-Quantum TLS 1.3 Migration: A Bridge-Server-Based Approach	Hot reload and rollback of PQ certificates behind a bridge server
+PQ algorithm security	2606.13000	A	SoK: The Constant Time Model	Finds a private-key-loading timing leak in OpenSSL and BoringSSL.
+PQ algorithm security	2409.16107	A	Ciphertext malleability side channels in lattice KEMs	Describes the attack and a countermeasure for FrodoKEM-like schemes.
+PQ algorithm security	2611.01144	A	Stacked Hardware Side-Channel Defence for PQC	Proposes a hardware guard layer; simulated.
+PQ algorithm security	2407.02452	A	Hardware-Friendly Shuffling Countermeasure for Kyber	8.7% hardware-efficiency cost.
+PQ algorithm security	2408.00882	A	Benchmarking Attacks on Learning with Errors	First practical benchmarks on standardised parameters, for small and sparse secrets.
+PQ algorithm security	2207.04785	A	SALSA	Transformer attack on small LWE with sparse binary secrets. Not a threat to ML-KEM parameters.
+PQ algorithm security	2303.04178	A	SALSA Picante	Extends SALSA to dimension 350, still sparse binary secrets.
+PQ algorithm security	2403.10328	A	The Cool and the Cruel	Statistical attack on sparse binary LWE secrets.
+PQ algorithm security	2510.02162	A	NoMod	Recovers sparse secrets in reduced Kyber-like settings.
+PQ algorithm security	2608.23785	A	CRQC+AI Vulnerability Spectrum for TLS 1.3	Scenario model; states there is no known break of ML-KEM, ML-DSA or SLH-DSA.
+PQ algorithm security	2612.26575	A	An Absorbing Problem: Second-Order Key Recovery from the Masked Keccak Absorption of a Unified ML-KEM/ML-DSA FPGA Implementation	Side-channel attack on a masked FPGA recovered a full ML-KEM-768 key from 9 million traces; breaks the implementation, not the algorithm
+PQ algorithm security	2612.20304	A	A Learning-Based Perspective on the Computational Cost of Post-Quantum Cryptanalysis	Learned pruning gave 1.06-1.28x speedups on small lattice problems; no effect on standard parameters
+PQ algorithm security	2024/1049	A	KyberSlash: Exploiting secret-dependent division timings in Kyber implementations	Secret-dependent division leaked Kyber keys in minutes to hours on two platforms; libraries have been patched
+PQ algorithm security	2025/582	A	Release the Power of Rejected Signatures: An Efficient Side-Channel Attack on the ML-DSA Cryptosystem	ML-DSA key recovery using leakage from both valid and rejected signatures
+PQ algorithm security	2025/009	A	Efficient CPA Attack on Hardware Implementation of ML-DSA in Post-Quantum Root of Trust	Power analysis of ML-DSA hardware in an open-source root of trust
+PQ algorithm security	2026/056	A	Rejection Matters: Efficient Non-Profiling Side-Channel Attack on ML-DSA via Exploiting Public Templates	ML-DSA side-channel attack that needs no clone device
+PQ algorithm security	2025/606	A	An attack on ML-DSA using an implicit hint	Recovers an ML-DSA key if signature nonces share coefficients; needs a leak or fault
+PQ algorithm security	2026/1904	A	When Module Lattice Leaks: Horizontal Fusion Attacks on ML-DSA Implementation	Few-trace, non-profiled attack on ML-DSA implementations, including masked ones
+PQ algorithm security	2026/2566	A	Fault-Induced Nonce Repetition in Threshold Lattice Signatures: A Reveal-Structure Criterion, Cross-Scheme Analysis, and Detection Boundaries	Faults that replay randomness leak shares in threshold lattice signatures
+PQ algorithm security	2024/843	A	Formally verifying Kyber Episode V: Machine-checked IND-CCA security and correctness of ML-KEM in EasyCrypt	Machine-checked proof of ML-KEM's security and of two implementations
+PQ algorithm security	2025/1607	A	Faster Verification of Faster Implementations: Combining Deductive and Circuit-Based Reasoning in EasyCrypt	Scales formal verification to optimised ML-KEM assembly
+PQ algorithm security	2026/2787	A	Symbolic forward secrecy analysis of ML-KEM	Symbolic ProVerif analysis of ML-KEM, including long-term static keys
+Risk and timelines	2612.11354	P	Harvest-Now, Forge-Later	Signature exposure ends when the last verifier drops the classical key, not when a PQ one is added. Code-signing and firmware anchors are worst.
+Risk and timelines	2603.01091	P	Practical Feasibility of Harvest-Now, Decrypt-Later	Storage is cheap enough for bulk capture. Frequent SSH rekeying multiplies the attacker's quantum work for about 2% storage.
+Risk and timelines	2603.28846	P	Securing Elliptic Curve Cryptocurrencies (Google Quantum AI and others)	256-bit curves in minutes with under 500,000 physical qubits, on superconducting assumptions.
+Risk and timelines	2603.28627	P	Shor's algorithm with as few as 10,000 atomic qubits	P-256 in days with about 26,000 atoms; RSA-2048 one to two orders of magnitude slower. Theoretical.
+Risk and timelines	2606.14484	P	Quantum Horizon	Forecast of a CRQC: about 1 in 6 by 2035, 30% by 2040, 60% by 2050.
+Risk and timelines	2505.15917	A	How to factor 2048 bit RSA with less than a million noisy qubits	Under a week, with under 1M qubits. Replaces the 2019 figure.
+Risk and timelines	1905.09749	A	How to factor 2048 bit RSA in 8 hours using 20 million qubits	The older 20M-qubit baseline.
+Risk and timelines	2609.05625	A	256-bit discrete logarithms in 26 days on trapped ions	About 20,000 physical qubits on the authors' own architecture.
+Risk and timelines	2604.02311	A	Space-Efficient Quantum Algorithm for ECDLP	Lower logical-qubit count for elliptic curves.
+Risk and timelines	2611.31158	A	RSA-2048 Below One Billion Toffolis via LLM-Driven Compilation	Lower gate counts for the low-qubit RSA approach.
+Risk and timelines	2612.30844	A	Measured quantum attack kernels on superconducting processors: a pre-registered prediction study and its pairing with code-level cryptographic inventories	Pairs small quantum attack runs with code inventories; does not change resource estimates, but gives each finding a Mosca-style deadline
+Risk and timelines	2612.44965	A	Quantum Attacks on P-256 and secp256k1: An Apples-to-Apples Fault-Tolerant Cost Audit Through 2026	Re-costs 20 circuits from 11 studies for 256-bit curves; the under-500k-qubit figure holds only under leaner assumptions
+Risk and timelines	2612.28634	A	Shor Cuts: Factoring RSA-2048 with Fewer Logical Qubits and Fewer Shots	Up to 20% fewer Toffoli gates for RSA-2048 at the same qubit count
+SSH	2312.12422	A	Terrapin Attack	Prefix truncation in SSH; fixed by strict key exchange. Our checks do not look for it.
+SSH	2509.10895	P	Finding SSH Strict Key Exchange Violations	7 of 10 servers implement strict key exchange incorrectly.
+SSH	2609.26358	A	Formally Modeling the Terrapin Attack	Encrypt-then-MAC modes and ChaCha20-Poly1305 fail the model.
+SSH	2025/684	A	Post-quantum Cryptographic Analysis of SSH	Security proof for SSH's NTRU Prime hybrid, covering harvest-now-decrypt-later attacks
+Signing and supply chain	2505.22778	P	Machine Learning Models Have a Supply Chain Problem	Sign models with Sigstore and commit to training data. Relevant to P4.
+Signing and supply chain	2510.00554	A	Sentry: Authenticating ML Artifacts on the Fly	GPU-based signing and verification for models and datasets.
+Signing and supply chain	2412.05138	A	Supply Chain Insecurity: Integrity Protection in SBOMs	SBOM generation can be manipulated unnoticed. The same applies to CBOMs.
+Signing and supply chain	2406.08198	A	Interview Study of Software Signing	18 practitioners on why signing is hard to adopt.
+Signing and supply chain	2406.15596	A	Context-Aware Trust Verification (DiVerify)	Identity-based signatures do not show the conditions of signing.
+Signing and supply chain	2605.03309	A	Cryptographic Registry Provenance	Registry countersigns artifacts to stop dependency confusion.
+Signing and supply chain	2310.06300	A	Reference Architecture for Supply Chain Metadata	Architecture for creating, signing and consuming metadata.
+Signing and supply chain	2601.11095	A	Towards Quantum-Resistant Trusted Computing	PQ roadmap for secure boot, measured boot and attestation.
+Signing and supply chain	2512.00110	A	PQ-Resilient Audit Evidence for Regulated Systems	Definitions and migration patterns for long-lived signed logs.
+Signing and supply chain	2612.06716	A	PQ Attestation for Large-Scale PLC Deployments	ML-DSA sustains 3,630 attestations/s; SLH-DSA-128f saturates at 87.
+Signing and supply chain	2026/779	A	And TLS lived happily ever after	Fused classical and PQ signature meant to fit existing TLS with little change
+Signing and supply chain	2026/352	A	Post-Quantum Migration for Bitcoin and Ethereum: Hidden-Key Proofs, Finalization, and Enforcement	Bitcoin and Ethereum migration that treats exposed and hidden public keys separately
+Storage and keys	2610.21457	P	PQ Key Encapsulation in S3-Compatible Object Storage	ML-KEM cost 4.0-4.9% throughput, and only with a saturated client CPU. Adds 1,056 bytes per object. Directly relevant to P2.
+Storage and keys	2612.09285	P	Post-Quantum Encrypted Databases	Old snapshots and backups keep classical protection after migration. Attach a secrecy deadline to each data item.
+Storage and keys	2608.26777	P	Hybrid PQ Encryption with Self-Hosted Keys for SMEs	Every algorithm requirement passed; every gap was in the layers around it, such as client TLS libraries.
+Storage and keys	2605.17061	P	quantum-safe: Hybrid-by-Default Python Library	None of seven audited PQC libraries provides discovery or inventory.
+Storage and keys	2509.15653	A	Future-Proofing Cloud Security Against Quantum Attacks	STRIDE analysis over nine cloud layers, before, during and after transition.
+Storage and keys	2509.08740	A	Membrane: Cryptographic Access Control for Data Lakes	Encrypts the lake so each analyst can decrypt only permitted views.
+Storage and keys	2612.09968	A	Coffer: Per-Tenant Key Control in Lakehouse Tables	One table, one key per tenant, one tenant per file.
+Storage and keys	2312.01354	A	Protecting Sensitive Tabular Data in Hybrid Clouds	Parquet modular encryption with on-premises keys at acceptable cost.
+Storage and keys	2507.17655	A	HSM and TPM Failures in Cloud	Failures come from misconfiguration and APIs, not the hardware.
+Storage and keys	2612.50981	A	Which "Post-Quantum"? Measuring What Password Managers' Post-Quantum Claims Protect	Of 28 password-manager endpoints, 27 accept hybrid key exchange, yet several designs still expose stored vault keys through classical public keys
+Storage and keys	2026/1689	A	A Hybrid Post-Quantum Encryption Architecture with Self-Hosted Key Management for SME Cloud Data Protection	Client-side encryption with self-hosted ML-KEM key service for small firms, audited against 16 requirements
+TLS and transport	2612.12600	P	Predicting transport-induced latency thresholds in PQ TLS 1.3 and QUIC	The extra round trip starts below the nominal window: OpenSSL's writes leave part-filled segments. In their setup at MTU 1500 a 13,165-byte flight already stalled, against a 14,480-byte window.
+TLS and transport	2604.24869	P	Network Impact of PQ Certificate Chain Sizes on TTFB	TTFB rises in steps when the chain crosses a flight limit. Merkle tree certificates give 2-3x more room, CDN chain trimming up to about 1.6x.
+TLS and transport	2612.10400	P	PQC Migration: End-to-End Performance Profiling in QUIC	QUIC's 3x amplification limit decides round trips. A 3-certificate ML-DSA-44 chain needs two; a landmark Merkle tree certificate needs one, but only after a PQ-sized ClientHello.
+TLS and transport	2604.06100	P	Signature Placement in PQ TLS Certificate Hierarchies	SLH-DSA in the leaf costs about 1.4 s per handshake, over 1700x an all-ML-DSA chain. Placement matters more than depth.
+TLS and transport	2609.07849	P	Nothing Breaks: No Single Peer Can Soundly Gate PQ Delivery	Shipped SSH clients split into ML-KEM-only (Go) and NTRU-Prime-only (OpenSSH 8.9-9.7). Checking with one client misses the loss of the other family, and nothing fails when it happens.
+TLS and transport	2609.21273	P	Transcript-Bound Combiners for Downgrade-Resilient Hybrid Key Establishment	TLS 1.3's transcript already covers negotiation. A hybrid KEM used outside such a protocol must bind the transcript itself or it can be stripped.
+TLS and transport	2605.17955	P	Operationalising PQ TLS: Configuration Profiling in Financial Infrastructure	Parses nginx with crossplane and resolves inheritance; studied 8,443 public nginx configs. A possible external test corpus for our nginx rules.
+TLS and transport	2603.11006	A	Layered Performance Analysis of TLS 1.3 Handshakes	Measures classical, hybrid and pure PQ groups per layer behind a load balancer at up to 100 transactions/s.
+TLS and transport	2610.27766	A	Testing TLS 1.3 PQC on constrained devices	36 algorithm pairs in wolfSSL on microcontrollers. Elliptic-curve exchange is not always cheaper than ML-KEM there.
+TLS and transport	2604.04191	A	Merkle Tree Certificate PQ PKI for Kubernetes and 5G Core	Replaces a cluster CA with Merkle tree certificates, which drop on-wire CA signatures in landmark mode.
+TLS and transport	2603.28728	A	Study of PQ Status of Widely Used Protocols	Nine protocols surveyed. TLS and Signal lead; DNSSEC and BGP have structural size barriers.
+TLS and transport	2605.06932	A	Aquaman: Transparent Proxy for Quantum-Resilient Key Establishment	Adds PQ at the network edge for clients that cannot be changed.
+TLS and transport	2612.12038	A	Why Are Service Meshes Slow?	Traces per-request mesh overhead by source. Context for any mTLS cost claim.
+TLS and transport	2411.02267	A	Service Mesh Frameworks: the mTLS Test Case	Compares mTLS cost in Istio, Istio Ambient, Linkerd and Cilium (classical cryptography).
+TLS and transport	2612.48965	A	Post-Quantum TLS 1.3 for IEC 60870-5-104 Telecontrol: Wire-Level Overhead, TCP Congestion Window Stalls, and Mitigation Analysis	Hybrid key exchange added no WAN stall at 100 ms; larger ML-DSA chains passed the 10-packet window and added 100-200 ms; pruning the chain and coalescing writes help
+TLS and transport	2612.42945	A	Beyond Hybrid TLS: Fail-Closed Post-Quantum Tunnels to Web Sites from an Unmodified Browser	Tunnels that refuse to fall back to classical, from an unmodified browser; treats silent fallback and interception as the gaps in hybrid TLS
+TLS and transport	2024/039	A	X-Wing: The Hybrid KEM You’ve Been Looking For	Hybrid KEM of X25519 and ML-KEM-768 with a proof that it holds if either part does
+TLS and transport	2026/3320	A	Hybrid Post-Quantum Key Establishment: From Robust Combiners to End-to-End Security	Review: a secure KEM does not by itself give a secure hybrid, nor a secure protocol
+TLS and transport	2026/1703	A	Post-Quantum TLS Migration: A Systematization of Hybrid Handshakes, PSKs, KeyUpdate, and Certificate Strategies	Treats key exchange and authentication as separate migrations; KeyUpdate and resumption do not add PQ protection
+TLS and transport	2026/396	A	Anonymity of X-Wing and its Variants	First analysis of whether X-Wing hides who a ciphertext is for
+TLS and transport	2026/140	A	On the Necessity of Public Contexts in Hybrid KEMs: A Case Study of X-Wing	Guidance on which public inputs a hybrid combiner must hash
+TLS and transport	2019/921	A	Tree authenticated ephemeral keys	Merkle tree over ephemeral keys so that one signature covers many handshakes
+TLS and transport	2020/308	A	Post-Quantum TLS on Embedded Systems	Kyber and SPHINCS+ in mbed TLS, measured on four embedded platforms
+TLS and transport	2020/534	A	Post-quantum TLS without handshake signatures	KEMTLS: authenticates servers with KEMs instead of signatures, with under half the bandwidth in its size-optimised form
+TLS and transport	2018/903	A	Hybrid Key Encapsulation Mechanisms and Authenticated Key Exchange	Early formal model of hybrid key exchange against quantum attackers
+TLS and transport	2026/1581	A	Post-Quantum Internet Key Exchange via Authenticated Forward-Secure KEM	Signature-free authenticated key exchange built from two ML-KEM-style ciphertexts
+TLS and transport	2021/826	A	OpenSSLNTRU: Faster post-quantum TLS key exchange	Batch key generation makes sntrup761 fast enough for TLS 1.3
+TLS and transport	2024/2092	A	PQConnect: Automated Post-Quantum End-to-End Tunnels	Automatic PQ tunnels between hosts that need no application changes
+TLS and transport	2025/980	A	Formal Security and Functional Verification of Cryptographic Protocol Implementations in Rust	Bert13: a post-quantum TLS 1.3 implementation in Rust, verified for security and correctness
+TLS and transport	2026/1147	A	FATT Chance: On the Robustness of Standalone and Hybrid ML-KEM Key Exchange in TLS 1.3	Supplies the missing symbolic proof for TLS 1.3 with standalone and hybrid ML-KEM
+TLS and transport	2025/2052	A	SoK: Systematizing Hybrid Strategies for the Transition to Post-Quantum Cryptography	Review of hybrid strategies combining classical, PQ and quantum key distribution
+TLS and transport	2022/065	A	Practical (Post-Quantum) Key Combiners from One-Wayness and Applications to TLS	HKDF was never proven to be the two-input combiner that TLS and Signal assume
+TLS and transport	2023/1873	A	SoK: Post-Quantum TLS Handshake	Classifies PQ TLS handshake proposals and measures them
